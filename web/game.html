@@ -26,7 +26,7 @@ addEventListener('resize', size); size();
 const best = () => Number(localStorage.getItem('sloth-sprint-best') || 0);
 let holding = false, state = 'ready', t = 0, speed, score, beans, sloth, things, clouds, nextAt, shake = 0, newBest = false;
 function reset() {
-  speed = 4.6; score = 0; beans = 0; t = 0; newBest = false;
+  speed = 3.6; score = 0; beans = 0; t = 0; newBest = false;
   sloth = { y: 0, vy: 0, on: true, blink: 0 };
   things = []; nextAt = 60;
   clouds = Array.from({ length: 5 }, (_, i) => ({ x: i * 260 + Math.random() * 120, y: 40 + Math.random() * 120, s: 0.6 + Math.random() * 0.6 }));
@@ -36,7 +36,7 @@ reset();
 function jump() {
   if (state === 'ready') { state = 'run'; music.start(true); return; }
   if (state === 'over') { if (t > 30) { reset(); state = 'run'; music.start(true); } return; }
-  if (sloth.on) { sloth.vy = -12.5; sloth.on = false; holding = true; sfx('jump'); }
+  if (sloth.on) { sloth.vy = -10.5; sloth.on = false; holding = true; sfx('jump'); }
 }
 addEventListener('keyup', e => { if (e.code === 'Space' || e.code === 'ArrowUp') holding = false; });
 addEventListener('pointerup', () => holding = false);
@@ -56,7 +56,7 @@ const LEAD = [72,0,76,79,0,76,74,72, 69,0,72,74,76,0,74,0, 72,0,76,79,81,79,76,7
 const BASS = [48,48,55,55,45,45,52,52, 41,41,48,48,43,43,50,50, 48,48,55,55,45,45,52,52, 41,41,43,43,48,48,48,48];
 const music = { on: false, step: 0, next: 0, timer: null,
   start(again) { const a = ctx(); if (!a || this.on) return; this.on = true; if (again) this.step = 0; this.next = a.currentTime + 0.05;
-    this.timer = setInterval(() => { const a = ctx(); if (!a) return; const bpm = 150 + Math.min(40, (speed - 4.6) * 6), dt = 60 / bpm / 2;
+    this.timer = setInterval(() => { const a = ctx(); if (!a) return; const bpm = 150 + Math.min(40, (speed - 3.6) * 5), dt = 60 / bpm / 2;
       while (this.next < a.currentTime + 0.12) { const i = this.step % 32; if (LEAD[i]) tone(N(LEAD[i]), this.next, dt * 0.9, 0.05); if (BASS[i]) tone(N(BASS[i]), this.next, dt * 0.8, 0.045, 'triangle'); if (i % 4 === 2) tone(2000, this.next, 0.03, 0.015); this.next += dt; this.step++; } }, 25); },
   stop() { this.on = false; clearInterval(this.timer); } };
 function sfx(k) { const a = ctx(); if (!a || muted) return; const n = a.currentTime;
@@ -69,21 +69,22 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) music
 // spawn: cups and milk jugs to jump, beans to grab (some floating)
 function spawn() {
   const r = Math.random();
-  if (t > 600 && Math.random() < 0.28) { const hi = Math.random() < 0.5; things.push({ k: 'fly', x: W + 40, w: 54, h: 32, y: hi ? 62 : 14 }); nextAt = Math.max(50, 110 - speed * 4) + Math.random() * 50; return; }
+  if (t > 900 && Math.random() < 0.25) { const hi = Math.random() < 0.5; things.push({ k: 'fly', x: W + 40, w: 54, h: 32, y: hi ? 62 : 14 }); nextAt = Math.max(50, 110 - speed * 4) + Math.random() * 50; return; }
   if (r < 0.42) things.push({ k: 'cup', x: W + 40, w: 34, h: 44 });
   else if (r < 0.7) things.push({ k: 'jug', x: W + 40, w: 40, h: 58 });
   else if (r < 0.82) { things.push({ k: 'cup', x: W + 40, w: 34, h: 44 }); things.push({ k: 'cup', x: W + 80, w: 34, h: 44 }); }
   else things.push({ k: 'bean', x: W + 40, w: 22, h: 26, y: 60 + Math.random() * 90 });
   if (Math.random() < 0.35) things.push({ k: 'bean', x: W + 160 + Math.random() * 80, w: 22, h: 26, y: 20 + Math.random() * 120 });
-  nextAt = Math.max(38, 95 - speed * 4) + Math.random() * 60;
+  nextAt = Math.max(48, 110 - speed * 4) + Math.random() * 70;
 }
 
-function step() {
+function update() {
   t++;
   if (state === 'run') {
-    speed = Math.min(12.5, 4.6 + t / 1300);
+    speed = Math.min(11, 3.6 + t / 1500);
     score += speed / 30;
-    sloth.vy += (holding && sloth.vy < 0) ? 0.36 : 0.62; sloth.y += sloth.vy;
+    // gentle arc with a lazy, slothy hang at the top; holding floats a bit higher
+    sloth.vy += Math.abs(sloth.vy) < 2.5 ? 0.18 : (holding && sloth.vy < 0) ? 0.3 : 0.45; sloth.y += sloth.vy;
     if (sloth.y >= 0) { sloth.y = 0; sloth.vy = 0; sloth.on = true; }
     if (--nextAt <= 0) spawn();
     const sx = 70 * S, sw = 46 * S, sh = 50 * S, sy = G + sloth.y * S - sh;
@@ -100,9 +101,10 @@ function step() {
   }
   for (const c of clouds) { c.x -= (state === 'run' ? speed : 1) * 0.15 * c.s; if (c.x < -120) { c.x = W + Math.random() * 100; c.y = 40 + Math.random() * 120; } }
   if (shake > 0) shake--;
-  draw();
-  requestAnimationFrame(step);
 }
+// fixed 60 updates a second, whatever the screen's refresh rate (120 Hz phones would otherwise run double speed)
+let last = 0, acc = 0;
+function loop(now) { if (!last) last = now; acc += Math.min(100, now - last); last = now; while (acc >= 1000 / 60) { update(); acc -= 1000 / 60; } draw(); requestAnimationFrame(loop); }
 
 // ---------- drawing ----------
 function rr(px, py, w, h, r) { x.beginPath(); x.roundRect(px, py, w, h, r); }
@@ -201,7 +203,7 @@ function draw() {
   }
   x.restore();
 }
-requestAnimationFrame(step);
+requestAnimationFrame(loop);
 })();
 </script>
 </body>
