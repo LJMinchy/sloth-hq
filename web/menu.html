@@ -25,7 +25,7 @@ h2{font-family:Outfit,Inter,sans-serif;line-height:1;margin:0}
 .mb{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.mb span{border:1.5px solid #f0e3d566;border-radius:99px;padding:6px 14px;font-size:clamp(15px,1.8vw,20px)}
 .mn{font-size:clamp(18px,2.6vw,30px);max-width:40ch;margin:18px 0 0;line-height:1.35}
 .mbag{margin-top:16px;font-weight:600;font-size:clamp(15px,1.8vw,20px)}
-.mnext{border-top:1.5px solid #f0e3d533;padding-top:18px;font-size:clamp(16px,2vw,22px)}.mhouse{margin-bottom:18px}.mnext div+div{margin-top:6px}.mnext span{opacity:.75}
+.mnext{border-top:1.5px solid #f0e3d533;padding-top:18px;font-size:clamp(16px,2vw,22px)}.mnext div+div{margin-top:6px}.mnext span{opacity:.75}
 .rate{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.rate span{opacity:.75;width:100%;font-size:15px}
 .rate button{font:600 17px Inter,system-ui,sans-serif;color:#f0e3d5;background:transparent;border:1.5px solid #f0e3d599;border-radius:99px;padding:10px 20px;min-height:46px;cursor:pointer}
 .rate button:hover{background:#f0e3d51a}.rate button:disabled{opacity:.5;cursor:default}.rate p{margin:0;font-size:17px}
@@ -33,7 +33,7 @@ h2{font-family:Outfit,Inter,sans-serif;line-height:1;margin:0}
 </style>
 </head>
 <body>
-<div class="menu" id="m"><div class="mhead"><img src="logo.png" alt="Sloth Coffee Co" width="79" height="64"><div><b>Sloth Coffee Co</b><span>Guest coffee</span></div></div><p>Loading…</p></div>
+<div class="menu" id="m"><div class="mhead"><img src="logo.png" alt="Sloth Coffee Co" width="79" height="64"><div><b>Sloth Coffee Co</b><span>What’s on today</span></div></div><p>Loading…</p></div>
 <script>
 {
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -47,9 +47,8 @@ function render(){if(!snap)return;const t=today(),G=snap.guests||[],brews=snap.f
   const card=g=>{const bits=[g.origin,g.varietal,g.process].filter(Boolean);return `<div class="mnow"><div class="mk">${snap.filter?lab(g.brew)+' guest':'On guest now'}</div><h2>${esc(g.coffee)}</h2><div class="mr">${esc(g.roaster)}${g.place?' · '+esc(g.place):''}</div>
    ${bits.length?`<div class="mb">${bits.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}${g.notes?`<p class="mn">${esc(g.notes)}</p>`:''}
    ${g.bags&&g.bags.length?`<div class="mbag">Take some home: ${g.bags.map(x=>esc([x.size||'bag',x.price].filter(Boolean).join(' '))).join(', ')}</div>`:''}${rateBox(g)}</div>`};
-  document.getElementById('m').innerHTML=`<div class="mhead"><img src="logo.png" alt="" width="79" height="64"><div><b>${esc(snap.cafe||'Sloth Coffee Co')}</b><span>Guest coffee</span></div></div>
-   <div class="mgrid">${now.length?now.map(card).join(''):'<div class="mnow"><h2>New guest coming soon</h2></div>'}</div>
-   ${(h=>h&&h.name?`<div class="mnext mhouse"><div class="mk">House espresso${h.season?' · '+esc(h.season):''}</div><div><b>${esc([h.roaster,h.name].filter(Boolean).join(' '))}</b>${h.origins?` <span>${esc(h.origins)}</span>`:''}${h.notes?`<div><span>${esc(h.notes)}</span></div>`:''}</div></div>`:'')(snap.house)}
+  document.getElementById('m').innerHTML=`<div class="mhead"><img src="logo.png" alt="" width="79" height="64"><div><b>${esc(snap.cafe||'Sloth Coffee Co')}</b><span>What’s on today</span></div></div>
+   <div class="mgrid">${now.length?now.map(card).join(''):'<div class="mnow"><h2>New guest coming soon</h2></div>'}${(h=>h&&h.name?`<div class="mnow mhcard"><div class="mk">House espresso${h.season?' · '+esc(h.season):''}</div><h2>${esc(h.name)}</h2>${h.roaster?`<div class="mr">${esc(h.roaster)}</div>`:''}${(b=>b.length?`<div class="mb">${b.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'')([...String(h.origins||'').split(',').map(x=>x.trim()).filter(Boolean),h.varietal,h.process].filter(Boolean))}${h.notes?`<p class="mn">${esc(h.notes)}</p>`:''}</div>`:'')(snap.house)}</div>
    ${next.length?`<div class="mnext"><div class="mk">Coming up</div>${next.map(g=>`<div>${snap.filter?lab(g.brew)+': ':''}<b>${esc(g.coffee)}</b> <span>${esc(g.roaster)} · from ${nice(g.start)}</span></div>`).join('')}</div>`:''}
    <div class="foot">Ask us about it at the counter.</div>`}
 const voted=id=>{try{return localStorage.getItem('sloth-vote-'+id)}catch(_){return null}};

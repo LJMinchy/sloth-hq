@@ -175,7 +175,7 @@ input[type=range]{accent-color:var(--navy);border:0;background:none}
 .mb{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.mb span{border:1.5px solid #f0e3d566;border-radius:99px;padding:6px 14px;font-size:clamp(15px,1.8vw,20px)}
 .mn{font-size:clamp(18px,2.6vw,30px);max-width:40ch;margin:18px 0 0;line-height:1.35}
 .mbag{margin-top:16px;font-weight:600;font-size:clamp(15px,1.8vw,20px)}
-.mnext{border-top:1.5px solid #f0e3d533;padding-top:18px;font-size:clamp(16px,2vw,22px)}.mhouse{margin-bottom:18px}.mnext div+div{margin-top:6px}.mnext span{opacity:.75}
+.mnext{border-top:1.5px solid #f0e3d533;padding-top:18px;font-size:clamp(16px,2vw,22px)}.mhcard .mk::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.6;margin-right:8px;vertical-align:middle}.mnext div+div{margin-top:6px}.mnext span{opacity:.75}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,56px)}
 .mgrid .mnow h2{font-size:clamp(34px,6vw,76px)}
 #klogo{-webkit-touch-callout:none;user-select:none}
@@ -826,9 +826,8 @@ function vMenu(){const t=today(),now=usedBrews().map(bw=>S.rotation.filter(r=>br
     return `<div class="mnow"><div class="mk">${usedBrews().length>1?brewL(r)+' guest':'On guest now'}</div><h2>${esc(tidy(i.coffee))}</h2><div class="mr">${esc(nm(i.roaster))}${i.place?' · '+esc(i.place):''}</div>
     ${bits.length?`<div class="mb">${bits.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}${i.notes?`<p class="mn">${esc(i.notes)}</p>`:''}
     ${(b=>b.length?`<div class="mbag">Take some home: ${b.map(x=>esc(x.size||'bag')+(Number(x.price)?' '+money(x.price):'')).join(', ')}</div>`:'')(S.retail.filter(x=>Number(x.qty)>0&&x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee)))}</div>`};
-  return `<div class="menu"><div class="mhead"><img src="logo.png" alt="" width="79" height="64" id="klogo" draggable="false"><div><b>${esc(S.settings.cafe||'Sloth Coffee Co')}</b><span>Guest coffee</span></div></div>
-   <div class="mgrid">${now.length?now.map(card).join(''):'<div class="mnow"><h2>New guest coming soon</h2></div>'}</div>
-   ${(h=>h&&h.name?`<div class="mnext mhouse"><div class="mk">House espresso${h.season?' · '+esc(h.season):''}</div><div><b>${esc([h.roaster,h.name].filter(Boolean).join(' '))}</b>${h.origins?` <span>${esc(h.origins)}</span>`:''}${h.notes?`<div><span>${esc(h.notes)}</span></div>`:''}</div></div>`:'')(S.settings.house)}
+  return `<div class="menu"><div class="mhead"><img src="logo.png" alt="" width="79" height="64" id="klogo" draggable="false"><div><b>${esc(S.settings.cafe||'Sloth Coffee Co')}</b><span>What’s on today</span></div></div>
+   <div class="mgrid">${now.length?now.map(card).join(''):'<div class="mnow"><h2>New guest coming soon</h2></div>'}${(h=>h&&h.name?`<div class="mnow mhcard"><div class="mk">House espresso${h.season?' · '+esc(h.season):''}</div><h2>${esc(h.name)}</h2>${h.roaster?`<div class="mr">${esc(h.roaster)}</div>`:''}${(b=>b.length?`<div class="mb">${b.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'')([...String(h.origins||'').split(',').map(x=>x.trim()).filter(Boolean),h.varietal,h.process].filter(Boolean))}${h.notes?`<p class="mn">${esc(h.notes)}</p>`:''}</div>`:'')(S.settings.house)}</div>
    ${next.length?`<div class="mnext"><div class="mk">Coming up</div>${next.map(r=>`<div>${usedBrews().length>1?brewL(r)+': ':''}<b>${esc(r.coffee||'Guest coffee')}</b> <span>${esc(nm(rname(r.roasterId)))} · from ${nice(r.start)}</span></div>`).join('')}</div>`:''}
 </div>`}
 const pl=x=>/s$/.test(x)?x:x==='Chemex'?x+'es':x+'s';
@@ -1046,12 +1045,14 @@ function houseDlg(){const h=S.settings.house||{};formCtx={col:'house'};const yr=
   $('#frm').innerHTML=`<h2>House coffee</h2><p class="meta">Update this when the season changes. It shows on Today and on the customer page.</p>
    <div class="f2"><label><span>Roaster</span><input name="h-roaster" autocomplete="off" value="${esc(h.roaster??'Clifton Coffee')}"></label><label><span>Coffee</span><input name="h-name" autocomplete="off" required value="${esc(h.name??'Cadence')}"></label>
    <label><span>Season</span><select name="h-season">${opts.map(o=>`<option ${o===sn?'selected':''}>${esc(o)}</option>`).join('')}</select></label><label><span>On since</span><input name="h-since" type="date" value="${esc(h.since||today())}"></label>
-   <label style="grid-column:1/-1"><span>What’s in it this season</span><input name="h-origins" autocomplete="off" value="${esc(h.origins??'')}" placeholder="e.g. Brazil, Colombia, Ethiopia"></label>
+   <label style="grid-column:1/-1"><span>Origin(s) this season</span><input name="h-origins" autocomplete="off" list="dl-horig" value="${esc(h.origins??'')}" placeholder="e.g. Brazil, Colombia"><datalist id="dl-horig">${COMMON_ORIGINS.map(o=>`<option value="${esc(o)}">`).join('')}</datalist></label>
+   <label><span>Varietal(s)</span><input name="h-varietal" autocomplete="off" list="dl-hvar" value="${esc(h.varietal??'')}" placeholder="e.g. Red Catuai, Castillo"><datalist id="dl-hvar">${VARIETALS.map(o=>`<option value="${esc(o)}">`).join('')}</datalist></label>
+   <label><span>Process</span><input name="h-process" autocomplete="off" list="dl-hproc" value="${esc(h.process??'')}" placeholder="e.g. Washed, Natural"><datalist id="dl-hproc">${PROC.filter(x=>x[1]).map(x=>`<option value="${x[1]}">`).join('')}<option value="Washed &amp; natural"></datalist></label>
    <label style="grid-column:1/-1"><span>Tasting notes</span><input name="h-notes" autocomplete="off" value="${esc(h.notes??'')}" placeholder="e.g. milk chocolate, caramel, red apple"></label></div>
    ${(S.settings.houseLog||[]).length?`<p class="meta">Before: ${(S.settings.houseLog||[]).slice(-3).reverse().map(x=>esc(houseLine(x))+(x.origins?' ('+esc(x.origins)+')':'')).join('; ')}</p>`:''}
    <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">Save</button></div>`;
   if(!$('#dlg').open)$('#dlg').showModal()}
-async function saveHouse(e){const el=e.target.elements,v=k=>el['h-'+k].value.trim().replace(/[\s.]+$/,'');const old=S.settings.house,n={roaster:v('roaster'),name:v('name'),season:el['h-season'].value,since:el['h-since'].value||today(),origins:v('origins'),notes:v('notes')};
+async function saveHouse(e){const el=e.target.elements,v=k=>el['h-'+k].value.trim().replace(/[\s.]+$/,'');const old=S.settings.house,n={roaster:v('roaster'),name:v('name'),season:el['h-season'].value,since:el['h-since'].value||today(),origins:v('origins'),varietal:v('varietal'),process:v('process'),notes:v('notes')};
   const log=[...(S.settings.houseLog||[])];if(old&&old.name&&(old.season!==n.season||old.name!==n.name))log.push(old);
   if(!await put('settings','main',{...S.settings,house:n,houseLog:log.slice(-12)}))return;S.settings.house=n;S.settings.houseLog=log.slice(-12);$('#dlg').close();toast('House coffee updated');body()}
 function pinDlg(mode){formCtx={col:'pin',mode};
@@ -1330,7 +1331,7 @@ let menuWas='';
 function menuSnapshot(){if(!COLS.every(c=>got[c]))return;const t=today(),until=addDays(t,90);
   const guests=S.rotation.filter(r=>r.end>=t&&r.start<=until).map(r=>{const i=shelfInfo('rotation',r.id);return {id:r.id,brew:brewOf(r),start:r.start,end:r.end,coffee:tidy(i.coffee),roaster:i.roaster,place:i.place,origin:tidy(i.origin),varietal:tidy(i.varietal),process:tidy(i.process),notes:i.notes,
     bags:S.retail.filter(x=>Number(x.qty)>0&&x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee)).map(x=>({size:x.size||'',price:Number(x.price)?money(x.price):''}))}});
-  const hs=S.settings.house,snap={cafe:S.settings.cafe||'Sloth Coffee Co',filter:usedBrews().length>1,guests,house:hs&&hs.name?{roaster:hs.roaster||'',name:hs.name,season:hs.season||'',origins:hs.origins||'',notes:hs.notes||''}:null};const j=JSON.stringify(snap);if(j===menuWas)return;menuWas=j;
+  const hs=S.settings.house,snap={cafe:S.settings.cafe||'Sloth Coffee Co',filter:usedBrews().length>1,guests,house:hs&&hs.name?{roaster:hs.roaster||'',name:hs.name,season:hs.season||'',origins:hs.origins||'',varietal:hs.varietal||'',process:hs.process||'',notes:hs.notes||''}:null};const j=JSON.stringify(snap);if(j===menuWas)return;menuWas=j;
   clearTimeout(menuSnapshot.t);menuSnapshot.t=setTimeout(()=>sbc.from('public_menu').update({data:snap,updated_at:new Date().toISOString()}).eq('id',1).then(({error})=>{if(error)menuWas=''}),1500)}
 let started=false,keepMsg=false;
 async function startApp(session){if(started)return;started=true;myUid=myId=session.user.id;
