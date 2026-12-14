@@ -106,6 +106,7 @@ a{color:var(--cherry)}
 .sb .meter{margin:0;height:12px}
 .sb .meter i{background:var(--cherry)}
 pre.mail{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;font:15px/1.5 Inter,sans-serif;margin:0 0 12px}
+@media(max-width:600px){#me{display:none!important}}
 #me{display:block;font:500 13px Inter,sans-serif;opacity:.7;margin-top:2px}
 .sw{position:relative;flex:1 1 240px}
 .sugg{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0003;z-index:5;overflow:hidden}
@@ -229,6 +230,16 @@ nav a{display:inline-flex;align-items:center;gap:8px}
 .gcard .chips span{border:1.5px solid #f0e3d555;border-radius:99px;padding:2px 10px;font-size:13px}
 .gcard .facts{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;opacity:.9;margin-top:4px}.gcard .facts b{font-size:16px}
 .gcard .acts{margin-top:8px}.gcard .btn.ghost{color:#f0e3d5;border-color:#f0e3d555}
+.gcard .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.gcard .vr{font-size:13px;opacity:.75;line-height:1.35}
+.gcard .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.gcard .stats>div{background:#f0e3d50f;border:1px solid #f0e3d522;border-radius:12px;padding:8px 12px;display:flex;flex-direction:column}
+.gcard .stats b{font:700 20px/1.15 Outfit,sans-serif}.gcard .stats small{font-size:12px;opacity:.75}
+.gcard .stats .out{border-color:#e8806a;background:#e8806a22}.gcard .stats .out b{color:#ffb3a3}
+.gcard .stats .low{border-color:#e9b84f;background:#e9b84f1c}
+.gcard .gacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.gcard .gacts .btn{justify-content:center;gap:6px;width:100%}.gcard .gacts .btn b{background:#f0e3d522;border-radius:99px;padding:0 8px;font-size:13px;min-width:22px;text-align:center}
+.gcard .gacts .ic{width:17px;height:17px}
 .gcard .rec{background:#f0e3d514;border-radius:12px;padding:8px 12px;font-size:14px;margin-top:6px}
 .gcard.none{background:var(--card);color:var(--ink);border:2px dashed var(--line);align-items:flex-start;justify-content:center}
 .empty::before,.sloth::before{content:'';display:block;width:78px;height:64px;margin:0 auto 10px;background:var(--mute);opacity:.55;-webkit-mask:var(--sloth) center/contain no-repeat;mask:var(--sloth) center/contain no-repeat}
@@ -507,7 +518,7 @@ $('#frm').addEventListener('change',e=>{if(formCtx&&formCtx.col==='price'){if(e.
 $('#frm').addEventListener('submit',async e=>{
   e.preventDefault();if(!formCtx)return;if(formCtx.col==='cupsheet'){saveCup(e);return}if(formCtx.col==='recipe'){saveRecipe(e);return}if(formCtx.col==='price'){savePrice(e);return}if(formCtx.col==='pin'){savePin(e);return}const {col,id}=formCtx,def=F[col];
   const o=id?{...strip(find(col,id)||{})}:{createdOn:today()};
-  for(const f of def.f){if(f.t==='photo')continue;let x=FE()[f.k].value.trim();if(f.t==='stars')x=Number(x)||'';else if(f.t==='number')x=x===''?'':Number(x);o[f.k]=x}
+  for(const f of def.f){if(f.t==='photo')continue;let x=FE()[f.k].value.trim();if(['coffee','origin','varietal','name','location'].includes(f.k))x=x.replace(/[\s.]+$/,'');if(f.t==='stars')x=Number(x)||'';else if(f.t==='number')x=x===''?'':Number(x);o[f.k]=x}
   const fi=FE().photo,rm=e.target.elements.photo_rm;
   if(rm&&rm.checked)o.photo='';
   if(fi&&fi.files&&fi.files[0]){const sv=$('#fsave');sv.disabled=true;sv.textContent='Uploading photo…';
@@ -729,11 +740,12 @@ function vToday(){
   const gcard=bw=>{const n=nowSlot.filter(r=>brewOf(r)===bw).sort((a,b)=>b.start.localeCompare(a.start))[0],lab=bw==='filter'?'Filter guest':usedBrews().length>1?'Espresso guest':'On guest now';
     if(!n)return `<div class="gcard none"><div class="k" style="opacity:1;color:var(--mute)">${lab}</div><b>Nothing on right now</b><button class="btn sm" data-go="rotation" style="margin-top:6px">Plan one</button></div>`;
     const i=shelfInfo('rotation',n.id),bits=[i.origin,i.varietal,i.process].filter(Boolean),st=S.stock.filter(x=>x.roasterId===n.roasterId&&ckey(x.coffee)===ckey(n.coffee)).reduce((a,x)=>a+(Number(x.kg)||0),0),left=daysBetween(t,n.end);
-    return `<div class="gcard"><div class="k">${lab}</div><h3>${esc(n.coffee||'Guest coffee')}</h3><div class="r">${esc(rname(n.roasterId))}${i.place?' · '+esc(i.place):''}</div>
-     ${bits.length?`<div class="chips">${bits.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}
-     <div class="facts"><span><b>${+st.toFixed(2)} kg</b> in stock</span><span>${left>0?`<b>${left}</b> day${left===1?'':'s'} to go`:'<b>Last day</b> today'}</span><span><b>${Number(n.up)||0}</b> liked · <b>${Number(n.down)||0}</b> not keen</span></div>
+    const chips=[tidy(i.origin),tidy(i.process)].filter(Boolean),vr=tidy(i.varietal),lowAt=Math.max(0,...S.stock.filter(x=>x.roasterId===n.roasterId&&ckey(x.coffee)===ckey(n.coffee)).map(x=>Number(x.lowAt)||0)),low=st<=0?'out':st<lowAt?'low':'';
+    return `<div class="gcard"><div class="k">${lab}</div><h3>${esc(tidy(n.coffee)||'Guest coffee')}</h3><div class="r">${esc(rname(n.roasterId))}${i.place?' · '+esc(i.place):''}</div>
+     ${chips.length||vr?`<div class="chips">${chips.map(b=>`<span>${esc(b)}</span>`).join('')}</div>${vr?`<div class="vr">${esc(vr)}</div>`:''}`:''}
+     <div class="stats"><div class="${low}"><b>${st<=0?'None':+st.toFixed(2)+' kg'}</b><small>${st<=0?'in stock, reorder':'in stock'}</small></div><div><b>${left>0?left:'Last'}</b><small>${left>0?(left===1?'day':'days')+' left as guest':'day as guest'}</small></div></div>
      ${recipeBox(recipeFor(n.roasterId,n.coffee))}
-     <div class="acts">${fbBtns(n)}<button class="btn ghost sm" data-act="recipe" data-rid="${esc(n.roasterId)}" data-c="${esc(n.coffee||'')}">Recipe</button><button class="btn ghost sm" data-act="shelf" data-col="rotation" data-id="${n.id}">Shelf card</button></div></div>`};
+     <div class="gacts"><button class="btn ghost sm" data-act="fb" data-v="up" data-id="${n.id}" aria-label="Liked it">${ic('up')}<span>Liked</span><b>${Number(n.up)||0}</b></button><button class="btn ghost sm" data-act="fb" data-v="down" data-id="${n.id}" aria-label="Not keen">${ic('down')}<span>Not keen</span><b>${Number(n.down)||0}</b></button><button class="btn ghost sm" data-act="recipe" data-rid="${esc(n.roasterId)}" data-c="${esc(n.coffee||'')}">${ic('coffee')}<span>Recipe</span></button><button class="btn ghost sm" data-act="shelf" data-col="rotation" data-id="${n.id}">${ic('tag')}<span>Shelf card</span></button></div></div>`};
   return `<div class="guests">${usedBrews().map(gcard).join('')}</div><div class="hero">
     <div class="stat ${A.length?'hot':''}"><b>${A.length}</b>things to look at</div>
     <div class="stat"><b>${newR.length}</b>roasters to try</div>
@@ -747,6 +759,7 @@ function vToday(){
   <div class="list">${A.length?A.map(([c,h,d,g])=>`<div class="att"><span class="dot ${c==='r'?'r':c==='g'?'g':''}"></span><div><b>${esc(h)}</b><div class="meta">${esc(d)}</div></div><button class="btn ghost sm" data-go="${g}">Open</button></div>`).join(''):'<div class="att"><span class="dot g"></span><div><b>All good.</b><div class="meta">Nothing needs doing right now.</div></div></div>'}</div>${lastYear()}${variety()}`;
 }
 
+const tidy=v=>String(v??'').trim().replace(/[\s.]+$/,'');
 function fbBtns(r){return `<button class="btn ghost sm" data-act="fb" data-v="up" data-id="${r.id}">Liked it · ${Number(r.up)||0}</button><button class="btn ghost sm" data-act="fb" data-v="down" data-id="${r.id}">Not keen · ${Number(r.down)||0}</button>`}
 const cfield=(r,k)=>{if(r[k])return r[k];const c=ckey(r.coffee);const m=c&&S.samples.find(s=>ckey(s.coffee)===c&&s[k]);return m?m[k]:''};
 const PLAB=k=>(PROC.find(p=>p[0]===k)||['',k])[1];
@@ -1026,6 +1039,7 @@ document.addEventListener('click',async e=>{
     if(await put('cups',id,{...strip(c),sets:s,loose:l}))toast(act==='addset'?'Added a set of 4':'Noted. '+(s*4+l)+' left')}
   else if(act==='kg'){const s=find('stock',id);const old=Number(s.kg||0),n=Math.max(0,+(old+Number(v)).toFixed(2));await put('stock',id,{...strip(s),kg:n,log:addLog(s,n-old)})}
   else if(act==='qty'){const s=find('supplies',id);const n=Math.max(0,(Number(s.qty)||0)+Number(v));await put('supplies',id,{...strip(s),qty:n})}
+  else if(act==='signout'){await sbc.auth.signOut();location.reload();return}
   else if(act==='fb'){const r=find('rotation',id);await put('rotation',id,{...strip(r),[v]:(Number(r[v])||0)+1});toast(v==='up'?'Nice, noted a happy customer':'Noted')}
   else if(act==='cupsheet')cupSheet(id);
   else if(act==='recipe')recipeDlg(b.dataset.rid,b.dataset.c||'');
@@ -1140,7 +1154,7 @@ addEventListener('message',async e=>{const f=$('#gameframe');if(!f||e.source!==f
   if(d.type==='sloth-score'||d.type==='sloth-board-req'){try{const {data,error}=await sbc.from('game_scores').select('user_id,name,best').order('best',{ascending:false}).limit(8);if(error)throw error;
     f.contentWindow.postMessage({type:'sloth-board',rows:(data||[]).map(r=>({name:r.name||'Someone',best:r.best,me:r.user_id===myUid}))},'*')}catch(_){f.contentWindow.postMessage({type:'sloth-board',rows:null},'*')}}});
 /* Icons (simple line drawings, 24px grid) */
-const ICONS={today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+const ICONS={up:'<path d="M7 10v11"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.5l-2.3 8a2 2 0 0 1-1.9 1.5H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3 3 0 0 1 3 3.9Z"/>',down:'<g transform="rotate(180 12 12)"><path d="M7 10v11"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.5l-2.3 8a2 2 0 0 1-1.9 1.5H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3 3 0 0 1 3 3.9Z"/></g>',tag:'<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  coffee:'<path d="M4 9h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3c0 1.5 1.5 1.5 1.5 3M12 3c0 1.5 1.5 1.5 1.5 3"/><path d="M5 21h10"/>',
  stock:'<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>',
  settings:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
@@ -1161,6 +1175,7 @@ function menuDlg(){formCtx=null;const it=(act,icon,t,sub)=>`<button type="button
    ${it('export','table','Copy as spreadsheet','Paste any list into Sheets or Excel')}
    <button type="button" id="curbtn" data-cur="1">${ic('coin')}<span><b>Currency: <span id="curlab">${esc(cur())}</span></b><small>Tap to switch</small></span></button>
    ${it('tourm','tour','Take the tour','A one-minute walk round the app')}
+   ${it('signout','out','Sign out','Signed in as '+esc(NAMES[myId]||'you'))}
   </div><div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Close</button></div>`;if(!$('#dlg').open)$('#dlg').showModal()}
 /* First-time app tour */
 const TOUR=[
@@ -1243,7 +1258,7 @@ async function setupDlg(prefill){formCtx=null;const {data}=await sbc.from('docs'
 /* public menu snapshot for the customer page */
 let menuWas='';
 function menuSnapshot(){if(!COLS.every(c=>got[c]))return;const t=today(),until=addDays(t,90);
-  const guests=S.rotation.filter(r=>r.end>=t&&r.start<=until).map(r=>{const i=shelfInfo('rotation',r.id);return {id:r.id,brew:brewOf(r),start:r.start,end:r.end,coffee:i.coffee,roaster:i.roaster,place:i.place,origin:i.origin,varietal:i.varietal,process:i.process,notes:i.notes,
+  const guests=S.rotation.filter(r=>r.end>=t&&r.start<=until).map(r=>{const i=shelfInfo('rotation',r.id);return {id:r.id,brew:brewOf(r),start:r.start,end:r.end,coffee:tidy(i.coffee),roaster:i.roaster,place:i.place,origin:tidy(i.origin),varietal:tidy(i.varietal),process:tidy(i.process),notes:i.notes,
     bags:S.retail.filter(x=>Number(x.qty)>0&&x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee)).map(x=>({size:x.size||'',price:Number(x.price)?money(x.price):''}))}});
   const snap={cafe:S.settings.cafe||'Sloth Coffee Co',filter:usedBrews().length>1,guests};const j=JSON.stringify(snap);if(j===menuWas)return;menuWas=j;
   clearTimeout(menuSnapshot.t);menuSnapshot.t=setTimeout(()=>sbc.from('public_menu').update({data:snap,updated_at:new Date().toISOString()}).eq('id',1).then(({error})=>{if(error)menuWas=''}),1500)}
