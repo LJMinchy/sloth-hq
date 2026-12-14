@@ -7,11 +7,13 @@
 <style>
 html,body{margin:0;height:100%;background:#1d2740;color:#f0e3d5;font:16px/1.4 Inter,system-ui,sans-serif;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 canvas{display:block;width:100%;height:100%}
+#mute{position:fixed;top:max(12px,env(safe-area-inset-top));right:132px;background:#f0e3d51f;color:#f0e3d5;border:1.5px solid #f0e3d566;border-radius:99px;padding:8px 14px;font:600 15px Inter,sans-serif;cursor:pointer}
 #close{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;background:#f0e3d51f;color:#f0e3d5;border:1.5px solid #f0e3d566;border-radius:99px;padding:8px 16px;font:600 15px Inter,sans-serif;cursor:pointer}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="Sloth Sprint game. Tap or press space to jump."></canvas>
+<button id="mute" type="button" aria-label="Music on or off">♪ On</button>
 <button id="close" type="button">Back to HQ</button>
 <script>
 (() => {
@@ -22,9 +24,9 @@ function size() { const d = devicePixelRatio || 1; W = innerWidth; H = innerHeig
 addEventListener('resize', size); size();
 
 const best = () => Number(localStorage.getItem('sloth-sprint-best') || 0);
-let state = 'ready', t = 0, speed, score, beans, sloth, things, clouds, nextAt, shake = 0, newBest = false;
+let holding = false, state = 'ready', t = 0, speed, score, beans, sloth, things, clouds, nextAt, shake = 0, newBest = false;
 function reset() {
-  speed = 5; score = 0; beans = 0; t = 0; newBest = false;
+  speed = 4.6; score = 0; beans = 0; t = 0; newBest = false;
   sloth = { y: 0, vy: 0, on: true, blink: 0 };
   things = []; nextAt = 60;
   clouds = Array.from({ length: 5 }, (_, i) => ({ x: i * 260 + Math.random() * 120, y: 40 + Math.random() * 120, s: 0.6 + Math.random() * 0.6 }));
@@ -32,18 +34,42 @@ function reset() {
 reset();
 
 function jump() {
-  if (state === 'ready') { state = 'run'; return; }
-  if (state === 'over') { if (t > 30) { reset(); state = 'run'; } return; }
-  if (sloth.on) { sloth.vy = -15.5; sloth.on = false; }
+  if (state === 'ready') { state = 'run'; music.start(true); return; }
+  if (state === 'over') { if (t > 30) { reset(); state = 'run'; music.start(true); } return; }
+  if (sloth.on) { sloth.vy = -12.5; sloth.on = false; holding = true; sfx('jump'); }
 }
-addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); jump(); } if (e.key === 'Escape') leave(); });
+addEventListener('keyup', e => { if (e.code === 'Space' || e.code === 'ArrowUp') holding = false; });
+addEventListener('pointerup', () => holding = false);
+addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); jump(); } if (e.key === 'Escape') leave(); });
 cv.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
 function leave() { try { parent.postMessage('sloth-game-close', '*'); } catch (_) {} if (parent === window) location.href = './'; }
 document.getElementById('close').onclick = leave;
 
+// ---------- 8-bit sound (Web Audio square waves; an original little tune) ----------
+let ac = null, muted = localStorage.getItem('sloth-sprint-mute') === '1';
+const mbtn = document.getElementById('mute'); const mlab = () => mbtn.textContent = muted ? '♪ Off' : '♪ On'; mlab();
+function ctx() { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); } if (ac.state === 'suspended') ac.resume(); return ac; }
+function tone(f, at, dur, vol, type = 'square') { const a = ctx(); if (!a || muted) return; const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.setValueAtTime(f, at); g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.0001, at + dur); o.connect(g).connect(a.destination); o.start(at); o.stop(at + dur + 0.02); }
+const N = n => 440 * Math.pow(2, (n - 69) / 12); // MIDI note to Hz
+// 32 steps of eighth notes; 0 = rest
+const LEAD = [72,0,76,79,0,76,74,72, 69,0,72,74,76,0,74,0, 72,0,76,79,81,79,76,74, 76,74,72,69,72,0,0,0];
+const BASS = [48,48,55,55,45,45,52,52, 41,41,48,48,43,43,50,50, 48,48,55,55,45,45,52,52, 41,41,43,43,48,48,48,48];
+const music = { on: false, step: 0, next: 0, timer: null,
+  start(again) { const a = ctx(); if (!a || this.on) return; this.on = true; if (again) this.step = 0; this.next = a.currentTime + 0.05;
+    this.timer = setInterval(() => { const a = ctx(); if (!a) return; const bpm = 150 + Math.min(40, (speed - 4.6) * 6), dt = 60 / bpm / 2;
+      while (this.next < a.currentTime + 0.12) { const i = this.step % 32; if (LEAD[i]) tone(N(LEAD[i]), this.next, dt * 0.9, 0.05); if (BASS[i]) tone(N(BASS[i]), this.next, dt * 0.8, 0.045, 'triangle'); if (i % 4 === 2) tone(2000, this.next, 0.03, 0.015); this.next += dt; this.step++; } }, 25); },
+  stop() { this.on = false; clearInterval(this.timer); } };
+function sfx(k) { const a = ctx(); if (!a || muted) return; const n = a.currentTime;
+  if (k === 'jump') { tone(N(76), n, 0.06, 0.06); tone(N(83), n + 0.05, 0.08, 0.05); }
+  if (k === 'bean') { tone(N(88), n, 0.05, 0.05); tone(N(93), n + 0.05, 0.1, 0.05); }
+  if (k === 'crash') { [64, 60, 55, 48].forEach((m, i) => tone(N(m), n + i * 0.09, 0.12, 0.07)); } }
+mbtn.onclick = e => { e.stopPropagation(); muted = !muted; localStorage.setItem('sloth-sprint-mute', muted ? '1' : '0'); mlab(); if (muted) music.stop(); else if (state === 'run') music.start(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) music.stop(); });
+
 // spawn: cups and milk jugs to jump, beans to grab (some floating)
 function spawn() {
   const r = Math.random();
+  if (t > 600 && Math.random() < 0.28) { const hi = Math.random() < 0.5; things.push({ k: 'fly', x: W + 40, w: 54, h: 32, y: hi ? 62 : 14 }); nextAt = Math.max(50, 110 - speed * 4) + Math.random() * 50; return; }
   if (r < 0.42) things.push({ k: 'cup', x: W + 40, w: 34, h: 44 });
   else if (r < 0.7) things.push({ k: 'jug', x: W + 40, w: 40, h: 58 });
   else if (r < 0.82) { things.push({ k: 'cup', x: W + 40, w: 34, h: 44 }); things.push({ k: 'cup', x: W + 80, w: 34, h: 44 }); }
@@ -55,18 +81,19 @@ function spawn() {
 function step() {
   t++;
   if (state === 'run') {
-    speed = Math.min(14, 5 + t / 900);
+    speed = Math.min(12.5, 4.6 + t / 1300);
     score += speed / 30;
-    sloth.vy += 0.8; sloth.y += sloth.vy;
+    sloth.vy += (holding && sloth.vy < 0) ? 0.36 : 0.62; sloth.y += sloth.vy;
     if (sloth.y >= 0) { sloth.y = 0; sloth.vy = 0; sloth.on = true; }
     if (--nextAt <= 0) spawn();
     const sx = 70 * S, sw = 46 * S, sh = 50 * S, sy = G + sloth.y * S - sh;
     for (const o of things) {
       o.x -= speed;
-      const ow = o.w * S, oh = o.h * S, oy = o.k === 'bean' ? G - o.y * S - oh : G - oh;
-      if (!o.hit && sx + sw - 10 * S > o.x && sx + 8 * S < o.x + ow && sy + sh - 4 * S > oy && sy + 6 * S < oy + oh) {
-        if (o.k === 'bean') { o.hit = true; beans++; score += 10; }
-        else { state = 'over'; t = 0; shake = 12; const sc = Math.floor(score); if (sc > best()) { localStorage.setItem('sloth-sprint-best', sc); newBest = true; } }
+      if (o.k === 'fly') o.x -= speed * 0.25;
+      const ow = o.w * S, oh = o.h * S, oy = (o.k === 'bean' || o.k === 'fly') ? G - o.y * S - oh : G - oh;
+      if (!o.hit && sx + sw - 14 * S > o.x + 4 * S && sx + 10 * S < o.x + ow - 4 * S && sy + sh - 6 * S > oy + 4 * S && sy + 10 * S < oy + oh) {
+        if (o.k === 'bean') { o.hit = true; beans++; score += 10; sfx('bean'); }
+        else { state = 'over'; t = 0; shake = 12; sfx('crash'); music.stop(); const sc = Math.floor(score); if (sc > best()) { localStorage.setItem('sloth-sprint-best', sc); newBest = true; } }
       }
     }
     things = things.filter(o => o.x > -80 && !(o.k === 'bean' && o.hit));
@@ -134,6 +161,15 @@ function drawBean(o) {
   x.strokeStyle = '#2e1c10'; x.lineWidth = 2 * s; x.beginPath(); x.moveTo(0, -h / 2 + 3 * s); x.quadraticCurveTo(-4 * s, 0, 0, h / 2 - 3 * s); x.stroke();
   x.restore();
 }
+function drawFly(o) { // a flying croissant
+  const s = S, w = o.w * s, h = o.h * s, cx = o.x + w / 2, cy = G - o.y * s - h / 2 + Math.sin((t + o.x) * 0.15) * 3 * s, flap = Math.sin(t * 0.5);
+  x.save(); x.translate(cx, cy);
+  x.fillStyle = '#f0e3d5cc'; x.beginPath(); x.ellipse(-2 * s, -h * 0.35, 9 * s, (4 + 4 * flap) * s, -0.5, 0, 7); x.ellipse(6 * s, -h * 0.35, 9 * s, (4 + 4 * flap) * s, 0.5, 0, 7); x.fill();
+  x.fillStyle = '#d99a4e'; x.beginPath(); x.moveTo(-w / 2, 2 * s); x.quadraticCurveTo(0, -h * 0.9, w / 2, 2 * s); x.quadraticCurveTo(0, h * 0.5, -w / 2, 2 * s); x.fill();
+  x.strokeStyle = '#a8692c'; x.lineWidth = 2 * s; for (const k of [-0.5, -0.15, 0.2]) { x.beginPath(); x.moveTo(k * w, -h * 0.3); x.lineTo(k * w + 5 * s, h * 0.2); x.stroke(); }
+  x.fillStyle = '#111'; x.beginPath(); x.arc(-w * 0.36, -2 * s, 1.8 * s, 0, 7); x.fill();
+  x.restore();
+}
 function cloud(c) { x.fillStyle = '#f0e3d514'; const r = 22 * c.s * S; x.beginPath(); x.arc(c.x, c.y, r, 0, 7); x.arc(c.x + r, c.y - r * 0.4, r * 1.2, 0, 7); x.arc(c.x + r * 2.2, c.y, r, 0, 7); x.fill(); }
 function text(str, px, py, sizePx, weight = 700, align = 'center', col = CREAM) { x.fillStyle = col; x.font = `${weight} ${sizePx}px Outfit, Inter, sans-serif`; x.textAlign = align; x.fillText(str, px, py); }
 
@@ -147,7 +183,7 @@ function draw() {
   x.fillStyle = '#f0e3d533'; x.fillRect(0, G, W, 3);
   const off = (t * (state === 'run' ? speed : 0)) % 60;
   x.fillStyle = '#f0e3d514'; for (let i = -off; i < W; i += 60) x.fillRect(i, G + 22, 28, 3);
-  for (const o of things) o.k === 'cup' ? drawCup(o) : o.k === 'jug' ? drawJug(o) : drawBean(o);
+  for (const o of things) o.k === 'cup' ? drawCup(o) : o.k === 'jug' ? drawJug(o) : o.k === 'fly' ? drawFly(o) : drawBean(o);
   drawSloth(70 * S, G + sloth.y * S, state === 'run' && sloth.on);
   // HUD
   const pad = 18;
@@ -155,7 +191,7 @@ function draw() {
   text(`Best ${String(best()).padStart(5, '0')}  ·  ☕ ${beans}`, pad, 58 + (innerWidth < 500 ? 36 : 0), 14, 500, 'left', '#f0e3d5aa');
   if (state === 'ready') {
     text('Sloth Sprint', W / 2, H * 0.3, 40 * S);
-    text('Tap or press space to jump. Dodge the cups and jugs, grab the beans.', W / 2, H * 0.3 + 34 * S, Math.max(13, 15 * S), 500, 'center', '#f0e3d5cc');
+    text('Tap or press space to jump (hold for higher). Dodge cups, jugs and flying croissants.', W / 2, H * 0.3 + 34 * S, Math.max(13, 15 * S), 500, 'center', '#f0e3d5cc');
     text('Tap to start', W / 2, H * 0.3 + 70 * S, 18 * S, 600);
   }
   if (state === 'over') {
