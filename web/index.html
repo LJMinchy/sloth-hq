@@ -438,6 +438,14 @@ $('#frm').addEventListener('focusin',e=>{if(e.target.name==='f-name')namePick()}
 $('#frm').addEventListener('focusout',e=>{if(e.target.name==='f-name')setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest('#nsugg'))namePick()},150)});
 $('#frm').addEventListener('input',e=>{if(e.target.type==='range'){const o=$('#o-'+e.target.name.slice(2));if(o)o.textContent=e.target.value;return}const n=e.target.name;if(n)delete e.target.dataset.auto;if(n==='f-name')namePick();
   if(n==='f-name'&&formCtx&&formCtx.col==='roasters'&&KNOWN.some(x=>x[0].toLowerCase()===e.target.value.trim().toLowerCase())&&e.target.dataset.looked!==e.target.value){e.target.dataset.looked=e.target.value;autoFill('roasters','name')}});
+$('#frm').addEventListener('change',async e=>{if(e.target.id!=='restorefile'||!e.target.files[0])return;const m=$('#bkmsg');let j;try{j=JSON.parse(await e.target.files[0].text())}catch(_){m.textContent='That file isn’t a Sloth HQ backup';return}
+  if(!j||j.app!=='sloth-hq'||!j.collections){m.textContent='That file isn’t a Sloth HQ backup';return}
+  const rows=[];Object.entries(j.collections).forEach(([c,L])=>{if(COLS.includes(c))(L||[]).forEach(x=>x&&x.id&&rows.push({collection:c,id:String(x.id),data:x.data||{},updated_by:myUid}))});if(j.settings)rows.push({collection:'settings',id:'main',data:j.settings,updated_by:myUid});
+  if(!rows.length){m.textContent='That backup is empty';return}
+  if(!confirmRestore(rows.length,j.exportedAt))return;
+  for(let i=0;i<rows.length;i+=200){m.textContent=`Restoring ${Math.min(i+200,rows.length)} of ${rows.length}…`;const {error}=await sbc.from('docs').upsert(rows.slice(i,i+200));if(error){m.textContent='Stopped: '+error.message;return}}
+  m.textContent=`Restored ${rows.length} items. Reloading…`;setTimeout(()=>location.reload(),1200)});
+function confirmRestore(n,at){const m=$('#bkmsg'),k=n+'|'+at;if(confirmRestore.k===k)return true;confirmRestore.k=k;m.textContent=`This backup has ${n} items${at?' from '+new Date(at).toLocaleDateString('en-GB'):''}. Items with the same id will be replaced, nothing else is deleted. Choose the same file again to go ahead.`;$('#restorefile').value='';return false}
 $('#frm').addEventListener('input',e=>{if(formCtx&&formCtx.col==='recipe')ratioMsg();if(formCtx&&formCtx.col==='price')priceOut()});
 $('#frm').addEventListener('change',e=>{if(formCtx&&formCtx.col==='price'){if(e.target.name==='p-pick')pricePick();priceOut();return}const n=(e.target.name||'').replace(/^f-/,'');if(n&&formCtx)autoFill(formCtx.col,n)});
 $('#frm').addEventListener('submit',async e=>{
@@ -962,6 +970,10 @@ document.addEventListener('click',async e=>{
   else if(act==='qr'){qrDlg();return}
   else if(act==='tour'){tourGo(0);return}
   else if(act==='pinchange'){pinDlg('change');return}
+  else if(act==='backup'){const m=$('#bkmsg');b.disabled=true;m.textContent='Gathering everything…';try{const rows=[];for(let f=0;;f+=1000){const {data,error}=await sbc.from('docs').select('collection,id,data').order('collection').order('id').range(f,f+999);if(error)throw error;rows.push(...data);if(data.length<1000)break}
+    const col={};let settings=null;rows.forEach(r=>{if(r.collection==='settings'){if(r.id==='main')settings=r.data;return}if(!COLS.includes(r.collection))return;(col[r.collection]=col[r.collection]||[]).push({id:r.id,data:r.data})});
+    const blob=new Blob([JSON.stringify({app:'sloth-hq',version:2,exportedAt:new Date().toISOString(),collections:col,settings},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`sloth-hq-backup-${today()}.json`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+    m.textContent=`Saved ${rows.length} items to sloth-hq-backup-${today()}.json in your Downloads.`;if(await put('settings','main',{...S.settings,lastBackup:today()})){}}catch(e){m.textContent='Backup failed: '+(e.message||e)}b.disabled=false;return}
   else if(act==='qrprint'){qrPrint();return}
   else if(act==='qrsave'){const u=$('#frm [name=q-url]').value.trim();if(u&&!/^https:\/\/\S+$/.test(u)){toast('Use a full https:// address');return}if(await put('settings','main',{...S.settings,siteUrl:u}))toast('Saved. Print the new code');qrDlg();return}
   else if(act==='setup'){setupDlg();return}
@@ -1036,6 +1048,8 @@ async function teamDlg(){formCtx=null;const {data,error}=await sbc.from('staff')
   $('#frm').innerHTML=`<h2>Team</h2><p class="meta">Everyone here can sign in with their email.${admin?'':' Only admins can add or remove people.'}</p>
    <div class="list" style="margin-bottom:14px">${(data||[]).map(x=>`<div class="att"><div><b>${esc(x.name||x.email)}</b><div class="meta">${esc(x.email)}${x.is_admin?' · admin':''}</div></div>${admin&&!x.is_admin?`<button type="button" class="btn ghost sm" data-act="rmstaff" data-v="${esc(x.email)}">Remove</button>`:''}</div>`).join('')}</div>
    ${admin?`<div class="f2"><label><span>Name</span><input name="t-name" autocomplete="off"></label><label><span>Email</span><input name="t-email" type="email" autocomplete="off"></label></div><button type="button" class="btn" data-act="addstaff">Add to team</button>`:''}
+   ${admin?`<h3 style="margin:18px 0 4px">Backup</h3><p class="meta">Saves everything (roasters, samples, orders, stock, recipes, settings) to a file. Keep it somewhere safe, like Google Drive. Do this every week or so: the free database plan keeps no backups of its own.</p>
+   <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn sm" data-act="backup">Download backup</button><label class="btn ghost sm" style="cursor:pointer">Restore from a backup<input type="file" accept=".json,application/json" id="restorefile" hidden></label></div><p class="meta" id="bkmsg"></p>`:''}
    ${admin?'<p class="meta" style="margin-top:16px">Customer screen PIN: <button type="button" class="linkbtn" data-act="pinchange">change it</button></p>':''}
    <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Close</button></div>`;if(!$('#dlg').open)$('#dlg').showModal()}
 /* First-time app tour */
