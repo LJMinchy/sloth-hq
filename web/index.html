@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sloth HQ</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="menu.css">
 <meta name="theme-color" content="#1d2740">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,6 +14,7 @@
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
 <script src="facts.js"></script>
+<script src="menu-ui.js"></script>
 <script src="vendor/supabase-2.120.0.js"></script>
 <script src="vendor/qrcode-1.4.4.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -168,49 +170,7 @@ input[type=range]{accent-color:var(--navy);border:0;background:none}
 .subnav a.on{background:var(--navy);color:var(--navyink);border-color:var(--navy)}
 .kiosk header,.kiosk .note{display:none}
 .kiosk main.wrap{max-width:none;padding:0}
-.menu{min-height:100vh;background:#1d2740;color:#f0e3d5;padding:clamp(20px,5vw,64px);display:flex;flex-direction:column;gap:clamp(18px,3vw,36px)}
-.mhead{display:flex;align-items:center;gap:14px}.mhead img{height:clamp(48px,7vw,80px);width:auto}
-.mhead b{display:block;font:700 clamp(20px,3vw,30px) Outfit,sans-serif}.mhead span{opacity:.75}
-.mk{text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.4vw,15px);opacity:.75;margin-bottom:8px}
-.mnow h2{font-size:clamp(36px,8vw,96px);line-height:1}
-.mr{font-size:clamp(18px,2.4vw,28px);margin-top:10px;opacity:.9}
-.mb{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.mb span{border:1.5px solid #f0e3d566;border-radius:99px;padding:6px 14px;font-size:clamp(15px,1.8vw,20px)}
-.mn{font-size:clamp(18px,2.6vw,30px);max-width:40ch;margin:18px 0 0;line-height:1.35}
-.mbag{margin-top:16px;font-weight:600;font-size:clamp(15px,1.8vw,20px)}
-.mnext{border-top:1.5px solid #f0e3d533;padding-top:18px;font-size:clamp(16px,2vw,22px)}.mnext div+div{margin-top:6px}.mnext span{opacity:.75}
 .sfact{max-width:640px;margin:28px auto 8px;text-align:center;font-size:13px;color:var(--mute);line-height:1.5}.sfact b{text-transform:uppercase;letter-spacing:.1em;font-size:11px;margin-right:6px}
-.menu .sfact{color:inherit;opacity:.55;margin:clamp(20px,3vw,36px) 0 0;text-align:left;max-width:none;font-size:clamp(13px,1.3vw,16px)}
-.mhstrip{font-size:clamp(13px,1.4vw,16px);opacity:.72;margin:0 0 clamp(16px,2.5vw,28px);line-height:1.5}.mhstrip span{text-transform:uppercase;letter-spacing:.12em;font-size:.8em;margin-right:6px}.mhstrip b{font-weight:600}
-.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,56px)}
-.mgrid .mnow h2{font-size:clamp(34px,6vw,76px)}
-.mtop{display:flex;flex-direction:column;gap:clamp(10px,2vw,18px)}.mtop .mhstrip{margin:0}
-.mask{margin:0;opacity:.72;font-size:clamp(14px,1.6vw,18px)}
-.mbot{display:flex;flex-direction:column;gap:clamp(16px,3vw,28px);margin-top:auto}.mbot .sfact{margin:0}
-.mhstrip{opacity:.92;font-size:clamp(14px,1.7vw,18px)}.mhstrip span{opacity:.75}.mhstrip b{font-weight:700;font-size:1.12em;color:#f0e3d5}.mhstrip em{display:block;font-style:italic;opacity:.85;margin-top:2px}
-@media (orientation:landscape) and (min-width:900px){.mtop .mhstrip{font-size:clamp(14px,2.2vh,19px)}.mtop .mhstrip span{display:block;margin:0 0 2px}}
-@media (orientation:portrait) and (max-width:600px){.mtop .mhstrip{margin-bottom:10px}}
-
-@media (orientation:portrait){.mgrid .mnow+.mnow{border-top:1.5px solid #f0e3d533;padding-top:clamp(24px,4vw,40px)}}
-@media (orientation:portrait) and (max-width:600px){.menu{padding:max(28px,calc(env(safe-area-inset-top) + 16px)) 22px max(28px,env(safe-area-inset-bottom))}.mhead img{height:52px}.mhstrip span{display:block;margin:0 0 2px}.mnow h2{font-size:clamp(34px,11vw,52px)}.mgrid{gap:36px}.mgrid .mnow+.mnow{border-top:1.5px solid #f0e3d533;padding-top:28px}.mb{gap:0;margin-top:10px}.mb span{border:0;padding:0;font-size:16px;opacity:.85}.mb span+span::before{content:"·";margin:0 8px;opacity:.6}.mask{text-align:center}.mbot{border-top:1.5px solid #f0e3d533;padding-top:20px}.mnext{border:0;padding:0}}
-@media (orientation:landscape) and (min-width:900px){
- .menu{min-height:100vh;min-height:100dvh;padding:clamp(24px,4.5vh,56px) clamp(32px,4.5vw,72px);gap:clamp(14px,3vh,32px)}
- .mtop{flex-direction:row;align-items:center;justify-content:space-between;gap:32px}
- .mtop .mhstrip{text-align:right;max-width:55%;font-size:clamp(13px,1.9vh,17px)}
- .mhead img{height:clamp(44px,8vh,76px)}.mhead b{font-size:clamp(20px,3.4vh,30px)}
- .mgrid{grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:clamp(32px,5vw,72px);flex:1;align-content:center}
- .mgrid .mnow h2,.mnow h2{font-size:clamp(36px,min(5.4vw,8.6vh),88px)}
- .mk{font-size:clamp(11px,1.7vh,15px)}
- .mr{font-size:clamp(17px,min(2.2vw,3.3vh),30px);margin-top:8px}
- .mb{margin-top:clamp(10px,1.8vh,18px)}.mb span{font-size:clamp(14px,min(1.6vw,2.4vh),20px);padding:4px 12px}
- .mn{font-size:clamp(17px,min(2.2vw,3.4vh),30px);margin-top:clamp(10px,1.8vh,18px)}
- .mbag{margin-top:clamp(8px,1.6vh,16px);font-size:clamp(14px,min(1.6vw,2.4vh),20px)}
- .rate{margin-top:clamp(10px,2vh,20px)}.rate span{font-size:14px}.rate button{min-height:40px;padding:8px 18px;font-size:15px}
- .mask{font-size:clamp(14px,2vh,18px)}
- .mask{text-align:center}
- .mbot{display:grid;grid-template-columns:1.2fr 1fr;align-items:end;gap:clamp(24px,4vw,64px);border-top:1.5px solid #f0e3d533;padding-top:clamp(12px,2.2vh,22px)}
- .mbot .mnext{border:0;padding:0;font-size:clamp(14px,min(1.7vw,2.4vh),20px)}.mbot .sfact{font-size:clamp(12px,1.8vh,15px)}
- .mbot>:only-child{grid-column:1/-1}
-}
 #klogo{-webkit-touch-callout:none;user-select:none}
 .linkbtn{background:none;border:0;color:inherit;opacity:.75;text-decoration:underline;font:500 12px Inter,sans-serif;padding:0;margin-left:8px;min-height:0}
 .login{max-width:420px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
@@ -885,16 +845,12 @@ function variety(){
    <div class="meta">Taken from the guest calendar. Fill in origin, varietal and process when you plan a guest, or they’re copied from the matching sample.</div></div>`;
 }
 function vMenu(){const t=today(),now=usedBrews().map(bw=>S.rotation.filter(r=>brewOf(r)===bw&&r.start<=t&&r.end>=t).sort((a,b)=>b.start.localeCompare(a.start))[0]).filter(Boolean);
-  const next=S.rotation.filter(r=>r.start>t).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,3);
+  const next=S.rotation.filter(r=>r.start>t).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,3),two=usedBrews().length>1;
   const nm=x=>x.replace(/ \(example\)$/,'');
-  const card=r=>{const i=shelfInfo('rotation',r.id),bits=[i.origin,i.varietal,i.process].map(tidy).filter(Boolean);
-    return `<div class="mnow"><div class="mk">${usedBrews().length>1?brewL(r)+' guest':'On guest now'}</div><h2>${esc(tidy(i.coffee))}</h2><div class="mr">${esc(nm(i.roaster))}${i.place?' · '+esc(i.place):''}</div>
-    ${bits.length?`<div class="mb">${bits.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}${i.notes?`<p class="mn">${esc(i.notes)}</p>`:''}
-    ${(b=>b.length?`<div class="mbag">Take some home: ${b.map(x=>esc(x.size||'bag')+(Number(x.price)?' '+money(x.price):'')).join(', ')}</div>`:'')(S.retail.filter(x=>Number(x.qty)>0&&x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee)))}</div>`};
-  return `<div class="menu"><div class="mtop"><div class="mhead"><img src="logo.png" alt="" width="79" height="64" id="klogo" draggable="false"><div><b>${esc(S.settings.cafe||'Sloth Coffee Co')}</b><span>What’s on today</span></div></div>
-   ${(h=>h&&h.name?`<div class="mhstrip"><span>House espresso${h.season?' · '+esc(h.season):''}</span> <b>${esc([h.roaster,h.name].filter(Boolean).join(' '))}</b>${[h.origins,h.varietal,h.process].filter(Boolean).map(x=>' · '+esc(x)).join('')}${h.notes?`<em>${esc(h.notes)}</em>`:''}</div>`:'')(S.settings.house)}</div><div class="mgrid">${now.length?now.map(card).join(''):'<div class="mnow"><h2>New guest coming soon</h2></div>'}</div>
-   ${now.length?'<p class="mask">Want to know more about these coffees? Ask us at the counter.</p>':''}<div class="mbot">${next.length?`<div class="mnext"><div class="mk">Coming up</div>${next.map(r=>`<div>${usedBrews().length>1?brewL(r)+': ':''}<b>${esc(r.coffee||'Guest coffee')}</b> <span>${esc(nm(rname(r.roasterId)))} · from ${nice(r.start)}</span></div>`).join('')}</div>`:''}
-${window.slothFact?`<p class="sfact"><b>Sloth fact of the day</b> ${esc(window.slothFact())}</p>`:''}</div></div>`}
+  return '<div class="menu">'+menuHTML({cafe:S.settings.cafe,house:S.settings.house,logoId:'klogo',
+    guests:now.map(r=>{const i=shelfInfo('rotation',r.id);return {label:two?brewL(r)+' guest':'On guest now',coffee:i.coffee,roaster:nm(i.roaster),place:i.place,origin:i.origin,varietal:i.varietal,process:i.process,notes:i.notes,
+      bags:S.retail.filter(x=>Number(x.qty)>0&&x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee)).map(x=>(x.size||'bag')+(Number(x.price)?' '+money(x.price):''))}}),
+    next:next.map(r=>({label:two?brewL(r):'',coffee:r.coffee||'Guest coffee',roaster:nm(rname(r.roasterId)),from:nice(r.start)}))})+'</div>'}
 const pl=x=>/s$/.test(x)?x:x==='Chemex'?x+'es':x+'s';
 function vMerch(col='merch'){const L0=S[col],TY=col==='gear'?GEART:MERCHT,what=col==='gear'?'equipment':'merch';
   if(!L0.length)return col==='gear'?'<div class="empty">No equipment logged yet.<div class="acts" style="justify-content:center"><button class="btn" data-act="gearstart">Start with V60s, mini mills and cold brewers</button></div></div>':'<div class="empty">No merch logged yet.<div class="acts" style="justify-content:center"><button class="btn" data-act="merchstart">Start with beanies, caps and reusable cups</button></div></div>';

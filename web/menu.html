@@ -11,59 +11,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <script src="facts.js"></script>
+<script src="menu-ui.js"></script>
 <script src="vendor/supabase-2.120.0.js"></script>
-<style>
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:#1d2740;color:#f0e3d5;font:16px/1.5 Inter,system-ui,sans-serif}
-h2{font-family:Outfit,Inter,sans-serif;line-height:1;margin:0}
-.menu{min-height:100vh;padding:clamp(20px,5vw,64px);padding-top:max(clamp(20px,5vw,64px),env(safe-area-inset-top));display:flex;flex-direction:column;gap:clamp(18px,3vw,36px)}
-.mhead{display:flex;align-items:center;gap:14px}.mhead img{height:clamp(48px,7vw,80px);width:auto}
-.mhead b{display:block;font:700 clamp(20px,3vw,30px) Outfit,sans-serif}.mhead span{opacity:.75}
-.mk{text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.4vw,15px);opacity:.75;margin-bottom:8px}
-.mhstrip{font-size:clamp(13px,1.4vw,16px);opacity:.72;margin:0 0 clamp(16px,2.5vw,28px);line-height:1.5}.mhstrip span{text-transform:uppercase;letter-spacing:.12em;font-size:.8em;margin-right:6px}.mhstrip b{font-weight:600}
-.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,56px)}
-.mnow h2{font-size:clamp(34px,6vw,76px)}
-.mr{font-size:clamp(18px,2.4vw,28px);margin-top:10px;opacity:.9}
-.mb{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.mb span{border:1.5px solid #f0e3d566;border-radius:99px;padding:6px 14px;font-size:clamp(15px,1.8vw,20px)}
-.mn{font-size:clamp(18px,2.6vw,30px);max-width:40ch;margin:18px 0 0;line-height:1.35}
-.mbag{margin-top:16px;font-weight:600;font-size:clamp(15px,1.8vw,20px)}
-.mnext{border-top:1.5px solid #f0e3d533;padding-top:18px;font-size:clamp(16px,2vw,22px)}.mnext div+div{margin-top:6px}.mnext span{opacity:.75}
-.rate{margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.rate span{opacity:.75;width:100%;font-size:15px}
-.rate button{font:600 17px Inter,system-ui,sans-serif;color:#f0e3d5;background:transparent;border:1.5px solid #f0e3d599;border-radius:99px;padding:10px 20px;min-height:46px;cursor:pointer}
-.rate button:hover{background:#f0e3d51a}.rate button:disabled{opacity:.5;cursor:default}.rate p{margin:0;font-size:17px}
-.sfact{opacity:.6;font-size:clamp(13px,1.3vw,16px);line-height:1.5;margin:clamp(20px,3vw,36px) 0 12px}.sfact b{text-transform:uppercase;letter-spacing:.1em;font-size:.8em;margin-right:6px}
-.mtop{display:flex;flex-direction:column;gap:clamp(10px,2vw,18px)}.mtop .mhstrip{margin:0}
-.mask{margin:0;opacity:.72;font-size:clamp(14px,1.6vw,18px)}
-.mbot{display:flex;flex-direction:column;gap:clamp(16px,3vw,28px);margin-top:auto}.mbot .sfact{margin:0}
-.mhstrip{opacity:.92;font-size:clamp(14px,1.7vw,18px)}.mhstrip span{opacity:.75}.mhstrip b{font-weight:700;font-size:1.12em;color:#f0e3d5}.mhstrip em{display:block;font-style:italic;opacity:.85;margin-top:2px}
-@media (orientation:landscape) and (min-width:900px){.mtop .mhstrip{font-size:clamp(14px,2.2vh,19px)}.mtop .mhstrip span{display:block;margin:0 0 2px}}
-@media (orientation:portrait) and (max-width:600px){.mtop .mhstrip{margin-bottom:10px}}
-
-@media (orientation:portrait){.mgrid .mnow+.mnow{border-top:1.5px solid #f0e3d533;padding-top:clamp(24px,4vw,40px)}}
-@media (orientation:portrait) and (max-width:600px){.menu{padding:max(28px,calc(env(safe-area-inset-top) + 16px)) 22px max(28px,env(safe-area-inset-bottom))}.mhead img{height:52px}.mhstrip span{display:block;margin:0 0 2px}.mnow h2{font-size:clamp(34px,11vw,52px)}.mgrid{gap:36px}.mgrid .mnow+.mnow{border-top:1.5px solid #f0e3d533;padding-top:28px}.mb{gap:0;margin-top:10px}.mb span{border:0;padding:0;font-size:16px;opacity:.85}.mb span+span::before{content:"·";margin:0 8px;opacity:.6}.mask{text-align:center}.mbot{border-top:1.5px solid #f0e3d533;padding-top:20px}.mnext{border:0;padding:0}}
-@media (orientation:landscape) and (min-width:900px){
- .menu{min-height:100vh;min-height:100dvh;padding:clamp(24px,4.5vh,56px) clamp(32px,4.5vw,72px);gap:clamp(14px,3vh,32px)}
- .mtop{flex-direction:row;align-items:center;justify-content:space-between;gap:32px}
- .mtop .mhstrip{text-align:right;max-width:55%;font-size:clamp(13px,1.9vh,17px)}
- .mhead img{height:clamp(44px,8vh,76px)}.mhead b{font-size:clamp(20px,3.4vh,30px)}
- .mgrid{grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:clamp(32px,5vw,72px);flex:1;align-content:center}
- .mgrid .mnow h2,.mnow h2{font-size:clamp(36px,min(5.4vw,8.6vh),88px)}
- .mk{font-size:clamp(11px,1.7vh,15px)}
- .mr{font-size:clamp(17px,min(2.2vw,3.3vh),30px);margin-top:8px}
- .mb{margin-top:clamp(10px,1.8vh,18px)}.mb span{font-size:clamp(14px,min(1.6vw,2.4vh),20px);padding:4px 12px}
- .mn{font-size:clamp(17px,min(2.2vw,3.4vh),30px);margin-top:clamp(10px,1.8vh,18px)}
- .mbag{margin-top:clamp(8px,1.6vh,16px);font-size:clamp(14px,min(1.6vw,2.4vh),20px)}
- .rate{margin-top:clamp(10px,2vh,20px)}.rate span{font-size:14px}.rate button{min-height:40px;padding:8px 18px;font-size:15px}
- .mask{font-size:clamp(14px,2vh,18px)}
- .mask{text-align:center}
- .mbot{display:grid;grid-template-columns:1.2fr 1fr;align-items:end;gap:clamp(24px,4vw,64px);border-top:1.5px solid #f0e3d533;padding-top:clamp(12px,2.2vh,22px)}
- .mbot .mnext{border:0;padding:0;font-size:clamp(14px,min(1.7vw,2.4vh),20px)}.mbot .sfact{font-size:clamp(12px,1.8vh,15px)}
- .mbot>:only-child{grid-column:1/-1}
-}
-</style>
+<link rel="stylesheet" href="menu.css">
+<style>html,body{margin:0;background:#1d2740}</style>
 </head>
 <body>
-<div class="menu" id="m"><div class="mhead"><img src="logo.png" alt="Sloth Coffee Co" width="79" height="64"><div><b>Sloth Coffee Co</b><span>What’s on today</span></div></div><p>Loading…</p></div>
+<div class="menu" id="m"><div class="mbrand"><img src="logo.png" alt="Sloth Coffee Co" width="120" height="97"><div><b>Sloth Coffee Co</b><span>What’s on today</span></div></div></div>
 <script>
 {
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -74,13 +28,9 @@ let snap=null;
 function render(){if(!snap)return;const t=today(),G=snap.guests||[],brews=snap.filter?['espresso','filter']:['espresso'],lab=b=>b==='filter'?'Filter':'Espresso';
   const now=brews.map(b=>G.filter(g=>g.brew===b&&g.start<=t&&g.end>=t).sort((a,c)=>c.start.localeCompare(a.start))[0]).filter(Boolean);
   const next=G.filter(g=>g.start>t).sort((a,c)=>a.start.localeCompare(c.start)).slice(0,3);
-  const card=g=>{const bits=[g.origin,g.varietal,g.process].filter(Boolean);return `<div class="mnow"><div class="mk">${snap.filter?lab(g.brew)+' guest':'On guest now'}</div><h2>${esc(g.coffee)}</h2><div class="mr">${esc(g.roaster)}${g.place?' · '+esc(g.place):''}</div>
-   ${bits.length?`<div class="mb">${bits.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}${g.notes?`<p class="mn">${esc(g.notes)}</p>`:''}
-   ${g.bags&&g.bags.length?`<div class="mbag">Take some home: ${g.bags.map(x=>esc([x.size||'bag',x.price].filter(Boolean).join(' '))).join(', ')}</div>`:''}${rateBox(g)}</div>`};
-  document.getElementById('m').innerHTML=`<div class="mtop"><div class="mhead"><img src="logo.png" alt="" width="79" height="64"><div><b>${esc(snap.cafe||'Sloth Coffee Co')}</b><span>What’s on today</span></div></div>
-   ${(h=>h&&h.name?`<div class="mhstrip"><span>House espresso${h.season?' · '+esc(h.season):''}</span> <b>${esc([h.roaster,h.name].filter(Boolean).join(' '))}</b>${[h.origins,h.varietal,h.process].filter(Boolean).map(x=>' · '+esc(x)).join('')}${h.notes?`<em>${esc(h.notes)}</em>`:''}</div>`:'')(snap.house)}</div><div class="mgrid">${now.length?now.map(card).join(''):'<div class="mnow"><h2>New guest coming soon</h2></div>'}</div>
-   ${now.length?'<p class="mask">Want to know more about these coffees? Ask us at the counter.</p>':''}<div class="mbot">${next.length?`<div class="mnext"><div class="mk">Coming up</div>${next.map(g=>`<div>${snap.filter?lab(g.brew)+': ':''}<b>${esc(g.coffee)}</b> <span>${esc(g.roaster)} · from ${nice(g.start)}</span></div>`).join('')}</div>`:''}
-   ${window.slothFact?`<p class="sfact"><b>Sloth fact of the day</b> ${esc(window.slothFact())}</p>`:''}</div>`}
+  document.getElementById('m').innerHTML=menuHTML({cafe:snap.cafe,house:snap.house,
+    guests:now.map(g=>({label:snap.filter?lab(g.brew)+' guest':'On guest now',coffee:g.coffee,roaster:g.roaster,place:g.place,origin:g.origin,varietal:g.varietal,process:g.process,notes:g.notes,bags:(g.bags||[]).map(x=>[x.size||'bag',x.price].filter(Boolean).join(' ')),rate:rateBox(g)})),
+    next:next.map(g=>({label:snap.filter?lab(g.brew):'',coffee:g.coffee,roaster:g.roaster,from:nice(g.start)}))})}
 const voted=id=>{try{return localStorage.getItem('sloth-vote-'+id)}catch(_){return null}};
 function rateBox(g){if(!g.id)return '';const v=voted(g.id);return `<div class="rate" data-id="${esc(g.id)}">${v?`<p>Thanks for telling us${v==='up'?'. Glad you loved it!':'. Noted for next time.'}</p>`:`<span>Tried it? Tell us what you think</span><button data-v="up">Loved it</button><button data-v="down">Not for me</button>`}</div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('.rate button');if(!b)return;const box=b.closest('.rate'),id=box.dataset.id,v=b.dataset.v;
