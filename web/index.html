@@ -275,6 +275,7 @@ nav a{display:inline-flex;align-items:center;gap:8px}
 .gcard .acts{margin-top:8px}.gcard .btn.ghost{color:#f0e3d5;border-color:#f0e3d555}
 .gcard .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .gcard .vr{font-size:13px;opacity:.75;line-height:1.35}
+.gcard .tn{background:#f0e3d50f;border:1px solid #f0e3d526;border-radius:12px;padding:10px 12px;margin-top:6px;position:relative}.gcard .tn p{margin:2px 0 0;font-size:16px;line-height:1.35}.gcard .tn .linkbtn{position:absolute;top:8px;right:10px;color:#f0e3d5;opacity:.8;font-size:13px;margin:0}.gcard .tadd{align-self:flex-start;margin-top:6px}
 .gcard summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:4px}.gcard summary::-webkit-details-marker{display:none}
 .gcard .gtop{display:flex;justify-content:space-between;align-items:center}.gcard .gtop .ic{width:20px;height:20px;opacity:.7;transition:transform .2s}.gcard[open] .gtop .ic{transform:rotate(180deg)}
 .gcard .gline{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;font-size:13px}
@@ -610,7 +611,7 @@ $('#frm').addEventListener('change',e=>{if(e.target.name==='rp-roaster'||e.targe
 $('#frm').addEventListener('input',e=>{if(e.target.name==='ri-location'){const g=regionFor(e.target.value),rs=$('#frm [name=ri-region]');if(g&&rs&&(rs.value===''||rs.dataset.auto)){rs.value=g;rs.dataset.auto=1}}if(e.target.name==='f-location'&&formCtx&&formCtx.col==='roasters'){const g=regionFor(e.target.value),rs=FE().region;if(g&&rs&&(rs.value===''||rs.dataset.auto)){rs.value=g;rs.dataset.auto=1}}if(formCtx&&formCtx.col==='recipe')ratioMsg();if(formCtx&&formCtx.col==='price')priceOut()});
 $('#frm').addEventListener('change',e=>{if(formCtx&&formCtx.col==='price'){if(e.target.name==='p-pick')pricePick();priceOut();return}const n=(e.target.name||'').replace(/^f-/,'');if(n&&formCtx)autoFill(formCtx.col,n)});
 $('#frm').addEventListener('submit',async e=>{
-  e.preventDefault();if(!formCtx)return;if(formCtx.col==='cupsheet'){saveCup(e);return}if(formCtx.col==='recipe'){saveRecipe(e);return}if(formCtx.col==='price'){savePrice(e);return}if(formCtx.col==='house'){saveHouse(e);return}if(formCtx.col==='pin'){savePin(e);return}const {col,id}=formCtx,def=F[col];
+  e.preventDefault();if(!formCtx)return;if(formCtx.col==='cupsheet'){saveCup(e);return}if(formCtx.col==='recipe'){saveRecipe(e);return}if(formCtx.col==='price'){savePrice(e);return}if(formCtx.col==='house'){saveHouse(e);return}if(formCtx.col==='pin'){savePin(e);return}if(formCtx.col==='taste'){saveTaste(e);return}const {col,id}=formCtx,def=F[col];
   const o=id?{...strip(find(col,id)||{})}:{createdOn:today()};
   for(const f of def.f){if(f.t==='photo')continue;let x=FE()[f.k].value.trim();if(['coffee','origin','varietal','name','location'].includes(f.k))x=x.replace(/[\s.]+$/,'');if(f.t==='stars')x=Number(x)||'';else if(f.t==='number')x=x===''?'':Number(x);o[f.k]=x}
   const fi=FE().photo,rm=e.target.elements.photo_rm;
@@ -845,6 +846,7 @@ function vToday(){
     return `<details class="gcard" data-bw="${bw}" ${GOPEN[bw]?'open':''}><summary><div class="gtop"><div class="k">${lab}</div>${ic('chev')}</div><h3>${esc(tidy(n.coffee)||'Guest coffee')}</h3><div class="r">${esc(rname(n.roasterId))}${i.place?' · '+esc(i.place):''}</div>
      <div class="gline"><span class="pill ${low}">${stockTxt}</span><span class="pill">${daysTxt}</span><span class="fbc">${ic('up')}${Number(n.up)||0} ${ic('down')}${Number(n.down)||0}</span></div></summary>
      <div class="gbody">${chips.length?`<div class="chips">${chips.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}${vr?`<div class="vr">${esc(vr)}</div>`:''}
+     ${i.notes?`<div class="tn"><div class="k">Tasting notes</div><p>${esc(i.notes)}</p><button class="linkbtn" data-act="taste" data-id="${n.id}">Edit</button></div>`:`<button class="btn ghost sm tadd" data-act="taste" data-id="${n.id}">+ Add tasting notes</button>`}
      ${recipeBox(recipeFor(n.roasterId,n.coffee))}
      <div class="gacts"><button class="btn ghost sm" data-act="fb" data-v="up" data-id="${n.id}" aria-label="Liked it">${ic('up')}<b>${Number(n.up)||0}</b></button><button class="btn ghost sm" data-act="fb" data-v="down" data-id="${n.id}" aria-label="Not keen">${ic('down')}<b>${Number(n.down)||0}</b></button><button class="btn ghost sm" data-act="recipe" data-rid="${esc(n.roasterId)}" data-c="${esc(n.coffee||'')}">${ic('coffee')}<span>Recipe</span></button><button class="btn ghost sm" data-act="shelf" data-col="rotation" data-id="${n.id}">${ic('tag')}<span>Shelf</span></button></div></div></details>`};
   const hs=S.settings.house,stale=hs&&hs.season&&!hs.season.startsWith(seasonNow());
@@ -1118,6 +1120,12 @@ function houseDlg(){const h=S.settings.house||{};formCtx={col:'house'};const yr=
 async function saveHouse(e){const el=e.target.elements,v=k=>el['h-'+k].value.trim().replace(/[\s.]+$/,'');const old=S.settings.house,n={roaster:v('roaster'),name:v('name'),season:el['h-season'].value,since:el['h-since'].value||today(),origins:v('origins'),varietal:v('varietal'),process:v('process'),notes:v('notes')};
   const log=[...(S.settings.houseLog||[])];if(old&&old.name&&(old.season!==n.season||old.name!==n.name))log.push(old);
   if(!await put('settings','main',{...S.settings,house:n,houseLog:log.slice(-12)}))return;S.settings.house=n;S.settings.houseLog=log.slice(-12);$('#dlg').close();toast('House coffee updated');body()}
+function tasteDlg(id){const r=find('rotation',id);if(!r)return;const i=shelfInfo('rotation',id);formCtx={col:'taste',id};
+  $('#frm').innerHTML=`<h2>Tasting notes</h2><p class="meta">${esc(tidy(r.coffee)||'Guest coffee')} · ${esc(rname(r.roasterId))}. These show on the customer screen and the QR page.</p>
+   <label><span>Tasting notes</span><input name="t-taste" autocomplete="off" value="${esc(r.taste||i.notes||'')}" placeholder="e.g. strawberry jam, milk chocolate, jasmine" maxlength="160"></label>
+   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">Save</button></div>`;
+  if(!$('#dlg').open)$('#dlg').showModal();$('#frm [name=t-taste]').focus()}
+async function saveTaste(e){const r=find('rotation',formCtx.id);if(!r)return;const v=e.target.elements['t-taste'].value.trim().slice(0,160);if(await put('rotation',r.id,{...r,taste:v})){$('#dlg').close();toast(v?'Tasting notes saved':'Tasting notes cleared')}}
 function pinDlg(mode){formCtx={col:'pin',mode};
   $('#frm').innerHTML=`<h2>${mode==='set'?'Set a staff PIN':mode==='change'?'Change the staff PIN':'Staff PIN'}</h2><p class="meta">${mode==='change'?'Type the new 4-digit PIN. Staff use it to unlock the customer screen.':mode==='set'?'The customer screen stays locked until someone enters this PIN. To leave it, press and hold the logo for 2 seconds.':'Enter the PIN to go back to Sloth HQ.'}</p>
    <label><span>4-digit PIN</span><input name="p-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required style="font-size:24px;letter-spacing:.4em;max-width:180px"></label><p class="meta" id="pinmsg"></p>
@@ -1173,6 +1181,7 @@ document.addEventListener('click',async e=>{
   else if(act==='cupsheet')cupSheet(id);
   else if(act==='recipe')recipeDlg(b.dataset.rid,b.dataset.c||'');
   else if(act==='recipeadd')recipeDlg('','',1);
+  else if(act==='taste')tasteDlg(id);
   else if(act==='recipedel'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}if(await del('recipes',id)){toast('Recipe deleted');if($('#dlg').open)$('#dlg').close()}}
   else if(act==='price')priceDlg(b.dataset.rid,b.dataset.c);
   else if(act==='wish')openForm('samples',null,{status:'wish'});
