@@ -158,3 +158,17 @@ begin
 end $$;
 revoke all on function public.submit_score(int, int, text) from public;
 grant execute on function public.submit_score(int, int, text) to authenticated;
+
+-- ===================== Admin "Reset password" on the Team page =====================
+-- Removes a teammate's login (not their team membership or any data) so they can "Create your password" again.
+create or replace function public.reset_login(em text) returns boolean
+language plpgsql security definer set search_path = public, auth as $$
+begin
+  if not public.is_admin() then return false; end if;
+  if lower(em) = lower(auth.jwt() ->> 'email') then return false; end if;
+  if not exists (select 1 from public.staff where lower(email) = lower(em)) then return false; end if;
+  delete from auth.users where lower(email) = lower(em);
+  return true;
+end $$;
+revoke all on function public.reset_login(text) from public;
+grant execute on function public.reset_login(text) to authenticated;
