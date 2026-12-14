@@ -175,7 +175,7 @@ input[type=range]{accent-color:var(--navy);border:0;background:none}
 .mb{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.mb span{border:1.5px solid #f0e3d566;border-radius:99px;padding:6px 14px;font-size:clamp(15px,1.8vw,20px)}
 .mn{font-size:clamp(18px,2.6vw,30px);max-width:40ch;margin:18px 0 0;line-height:1.35}
 .mbag{margin-top:16px;font-weight:600;font-size:clamp(15px,1.8vw,20px)}
-.mnext{border-top:1.5px solid #f0e3d533;padding-top:18px;font-size:clamp(16px,2vw,22px)}.mnext div+div{margin-top:6px}.mnext span{opacity:.75}
+.mnext{border-top:1.5px solid #f0e3d533;padding-top:18px;font-size:clamp(16px,2vw,22px)}.mhouse{margin-bottom:18px}.mnext div+div{margin-top:6px}.mnext span{opacity:.75}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,56px)}
 .mgrid .mnow h2{font-size:clamp(34px,6vw,76px)}
 #klogo{-webkit-touch-callout:none;user-select:none}
@@ -229,6 +229,10 @@ nav a{display:inline-flex;align-items:center;gap:8px}
 .hdrbtn:hover{background:#f0e3d51a}.hdrbtn .ic{width:22px;height:22px}
 .greet h2{font-size:30px}.greet .meta{margin-top:4px;font-size:15px}
 .guests{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-bottom:14px;align-items:start}
+.house{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px;color:var(--ink);font:inherit;cursor:pointer}
+.house .ic{width:20px;height:20px;flex:none;opacity:.8}.house span{flex:1;min-width:0;display:flex;flex-direction:column;font-size:14px;line-height:1.35}.house span>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.house small{display:block}
+.house small{text-transform:uppercase;letter-spacing:.1em;font-size:11px;font-weight:700;color:var(--mute);margin-right:4px}.house i{font-style:normal;color:var(--mute)}
+.house em{font-style:normal;font-size:12px;font-weight:600;background:var(--amberbg,#f6e3b8);color:#7a5200;border-radius:99px;padding:2px 8px;flex:none}
 .gcard{background:var(--brew);color:var(--brewink);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
 .gcard .k{text-transform:uppercase;letter-spacing:.12em;font-size:12px;opacity:.7;font-weight:600}
 .gcard h3{font:700 26px/1.1 Outfit,sans-serif}
@@ -537,7 +541,7 @@ function confirmRestore(n,at){const m=$('#bkmsg'),k=n+'|'+at;if(confirmRestore.k
 $('#frm').addEventListener('input',e=>{if(formCtx&&formCtx.col==='recipe')ratioMsg();if(formCtx&&formCtx.col==='price')priceOut()});
 $('#frm').addEventListener('change',e=>{if(formCtx&&formCtx.col==='price'){if(e.target.name==='p-pick')pricePick();priceOut();return}const n=(e.target.name||'').replace(/^f-/,'');if(n&&formCtx)autoFill(formCtx.col,n)});
 $('#frm').addEventListener('submit',async e=>{
-  e.preventDefault();if(!formCtx)return;if(formCtx.col==='cupsheet'){saveCup(e);return}if(formCtx.col==='recipe'){saveRecipe(e);return}if(formCtx.col==='price'){savePrice(e);return}if(formCtx.col==='pin'){savePin(e);return}const {col,id}=formCtx,def=F[col];
+  e.preventDefault();if(!formCtx)return;if(formCtx.col==='cupsheet'){saveCup(e);return}if(formCtx.col==='recipe'){saveRecipe(e);return}if(formCtx.col==='price'){savePrice(e);return}if(formCtx.col==='house'){saveHouse(e);return}if(formCtx.col==='pin'){savePin(e);return}const {col,id}=formCtx,def=F[col];
   const o=id?{...strip(find(col,id)||{})}:{createdOn:today()};
   for(const f of def.f){if(f.t==='photo')continue;let x=FE()[f.k].value.trim();if(['coffee','origin','varietal','name','location'].includes(f.k))x=x.replace(/[\s.]+$/,'');if(f.t==='stars')x=Number(x)||'';else if(f.t==='number')x=x===''?'':Number(x);o[f.k]=x}
   const fi=FE().photo,rm=e.target.elements.photo_rm;
@@ -773,7 +777,8 @@ function vToday(){
      <div class="gbody">${chips.length?`<div class="chips">${chips.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}${vr?`<div class="vr">${esc(vr)}</div>`:''}
      ${recipeBox(recipeFor(n.roasterId,n.coffee))}
      <div class="gacts"><button class="btn ghost sm" data-act="fb" data-v="up" data-id="${n.id}" aria-label="Liked it">${ic('up')}<b>${Number(n.up)||0}</b></button><button class="btn ghost sm" data-act="fb" data-v="down" data-id="${n.id}" aria-label="Not keen">${ic('down')}<b>${Number(n.down)||0}</b></button><button class="btn ghost sm" data-act="recipe" data-rid="${esc(n.roasterId)}" data-c="${esc(n.coffee||'')}">${ic('coffee')}<span>Recipe</span></button><button class="btn ghost sm" data-act="shelf" data-col="rotation" data-id="${n.id}">${ic('tag')}<span>Shelf</span></button></div></div></details>`};
-  return `<div class="guests">${usedBrews().map(gcard).join('')}</div><div class="hero">
+  const hs=S.settings.house,stale=hs&&hs.season&&!hs.season.startsWith(seasonNow());
+  return `<button type="button" class="house" data-act="house">${ic('coffee')}<span><small>House espresso</small>${hs&&hs.name?`<b>${esc([hs.roaster,hs.name].filter(Boolean).join(' '))}</b><i>${esc([hs.season,hs.origins].filter(Boolean).join(' · '))}</i>`:'<b>Set your house coffee</b>'}</span>${stale?'<em>New season? Update it</em>':''}</button><div class="guests">${usedBrews().map(gcard).join('')}</div><div class="hero">
     <div class="stat ${A.length?'hot':''}"><b>${A.length}</b>things to look at</div>
     <div class="stat"><b>${newR.length}</b>roasters to try</div>
     <div class="stat"><b>${S.samples.filter(s=>['requested','arrived','cupped'].includes(s.status)).length}</b>samples on the go</div>
@@ -810,12 +815,13 @@ function variety(){
 function vMenu(){const t=today(),now=usedBrews().map(bw=>S.rotation.filter(r=>brewOf(r)===bw&&r.start<=t&&r.end>=t).sort((a,b)=>b.start.localeCompare(a.start))[0]).filter(Boolean);
   const next=S.rotation.filter(r=>r.start>t).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,3);
   const nm=x=>x.replace(/ \(example\)$/,'');
-  const card=r=>{const i=shelfInfo('rotation',r.id),bits=[i.origin,i.varietal,i.process].filter(Boolean);
-    return `<div class="mnow"><div class="mk">${usedBrews().length>1?brewL(r)+' guest':'On guest now'}</div><h2>${esc(i.coffee)}</h2><div class="mr">${esc(nm(i.roaster))}${i.place?' · '+esc(i.place):''}</div>
+  const card=r=>{const i=shelfInfo('rotation',r.id),bits=[i.origin,i.varietal,i.process].map(tidy).filter(Boolean);
+    return `<div class="mnow"><div class="mk">${usedBrews().length>1?brewL(r)+' guest':'On guest now'}</div><h2>${esc(tidy(i.coffee))}</h2><div class="mr">${esc(nm(i.roaster))}${i.place?' · '+esc(i.place):''}</div>
     ${bits.length?`<div class="mb">${bits.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}${i.notes?`<p class="mn">${esc(i.notes)}</p>`:''}
     ${(b=>b.length?`<div class="mbag">Take some home: ${b.map(x=>esc(x.size||'bag')+(Number(x.price)?' '+money(x.price):'')).join(', ')}</div>`:'')(S.retail.filter(x=>Number(x.qty)>0&&x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee)))}</div>`};
   return `<div class="menu"><div class="mhead"><img src="logo.png" alt="" width="79" height="64" id="klogo" draggable="false"><div><b>${esc(S.settings.cafe||'Sloth Coffee Co')}</b><span>Guest coffee</span></div></div>
    <div class="mgrid">${now.length?now.map(card).join(''):'<div class="mnow"><h2>New guest coming soon</h2></div>'}</div>
+   ${(h=>h&&h.name?`<div class="mnext mhouse"><div class="mk">House espresso${h.season?' · '+esc(h.season):''}</div><div><b>${esc([h.roaster,h.name].filter(Boolean).join(' '))}</b>${h.origins?` <span>${esc(h.origins)}</span>`:''}${h.notes?`<div><span>${esc(h.notes)}</span></div>`:''}</div></div>`:'')(S.settings.house)}
    ${next.length?`<div class="mnext"><div class="mk">Coming up</div>${next.map(r=>`<div>${usedBrews().length>1?brewL(r)+': ':''}<b>${esc(r.coffee||'Guest coffee')}</b> <span>${esc(nm(rname(r.roasterId)))} · from ${nice(r.start)}</span></div>`).join('')}</div>`:''}
 </div>`}
 const pl=x=>/s$/.test(x)?x:x==='Chemex'?x+'es':x+'s';
@@ -1023,6 +1029,22 @@ async function fillNames(){const els=[...document.querySelectorAll('[data-who]')
 let kioskLocked=false;try{kioskLocked=localStorage.getItem('slothKiosk')==='1'}catch(_){}
 function setKiosk(on){kioskLocked=on;try{on?localStorage.setItem('slothKiosk','1'):localStorage.removeItem('slothKiosk')}catch(_){}}
 function onHash(){if(!started)return;const h=location.hash.slice(1);if(kioskLocked&&h!=='menu'){if($('#dlg').open)$('#dlg').close();location.hash='menu';if(route!=='menu'){route='menu';shell()}return}route=BODY[h]?h:'today';shell()}
+const SEASONS=['Spring','Summer','Autumn','Winter'];
+const seasonNow=()=>{const m=new Date().getMonth();return SEASONS[m<2||m===11?3:m<5?0:m<8?1:2]};
+const houseLine=h=>h&&h.name?[[h.roaster,h.name].filter(Boolean).join(' '),h.season].filter(Boolean).join(' · '):'';
+function houseDlg(){const h=S.settings.house||{};formCtx={col:'house'};const yr=new Date().getFullYear(),sn=h.season||seasonNow()+' '+yr;
+  const opts=[...new Set([sn,...[yr-1,yr,yr+1].flatMap(y=>SEASONS.map(x=>x+' '+y))])];
+  $('#frm').innerHTML=`<h2>House coffee</h2><p class="meta">Update this when the season changes. It shows on Today and on the customer page.</p>
+   <div class="f2"><label><span>Roaster</span><input name="h-roaster" autocomplete="off" value="${esc(h.roaster??'Clifton Coffee')}"></label><label><span>Coffee</span><input name="h-name" autocomplete="off" required value="${esc(h.name??'Cadence')}"></label>
+   <label><span>Season</span><select name="h-season">${opts.map(o=>`<option ${o===sn?'selected':''}>${esc(o)}</option>`).join('')}</select></label><label><span>On since</span><input name="h-since" type="date" value="${esc(h.since||today())}"></label>
+   <label style="grid-column:1/-1"><span>What’s in it this season</span><input name="h-origins" autocomplete="off" value="${esc(h.origins??'')}" placeholder="e.g. Brazil, Colombia, Ethiopia"></label>
+   <label style="grid-column:1/-1"><span>Tasting notes</span><input name="h-notes" autocomplete="off" value="${esc(h.notes??'')}" placeholder="e.g. milk chocolate, caramel, red apple"></label></div>
+   ${(S.settings.houseLog||[]).length?`<p class="meta">Before: ${(S.settings.houseLog||[]).slice(-3).reverse().map(x=>esc(houseLine(x))+(x.origins?' ('+esc(x.origins)+')':'')).join('; ')}</p>`:''}
+   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">Save</button></div>`;
+  if(!$('#dlg').open)$('#dlg').showModal()}
+async function saveHouse(e){const el=e.target.elements,v=k=>el['h-'+k].value.trim().replace(/[\s.]+$/,'');const old=S.settings.house,n={roaster:v('roaster'),name:v('name'),season:el['h-season'].value,since:el['h-since'].value||today(),origins:v('origins'),notes:v('notes')};
+  const log=[...(S.settings.houseLog||[])];if(old&&old.name&&(old.season!==n.season||old.name!==n.name))log.push(old);
+  if(!await put('settings','main',{...S.settings,house:n,houseLog:log.slice(-12)}))return;S.settings.house=n;S.settings.houseLog=log.slice(-12);$('#dlg').close();toast('House coffee updated');body()}
 function pinDlg(mode){formCtx={col:'pin',mode};
   $('#frm').innerHTML=`<h2>${mode==='set'?'Set a staff PIN':mode==='change'?'Change the staff PIN':'Staff PIN'}</h2><p class="meta">${mode==='change'?'Type the new 4-digit PIN. Staff use it to unlock the customer screen.':mode==='set'?'The customer screen stays locked until someone enters this PIN. To leave it, press and hold the logo for 2 seconds.':'Enter the PIN to go back to Sloth HQ.'}</p>
    <label><span>4-digit PIN</span><input name="p-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required style="font-size:24px;letter-spacing:.4em;max-width:180px"></label><p class="meta" id="pinmsg"></p>
@@ -1092,6 +1114,7 @@ document.addEventListener('click',async e=>{
   else if(act==='team'){teamDlg();return}
   else if(act==='qr'){qrDlg();return}
   else if(act==='tour'){tourGo(0);return}
+  else if(act==='house'){houseDlg();return}
   else if(act==='tourm'){$('#dlg').close();tourGo(0);return}
   else if(act==='menu'){menuDlg();return}
   else if(act==='pinchange'){pinDlg('change');return}
@@ -1207,6 +1230,7 @@ const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||
 function menuDlg(){formCtx=null;const it=(act,icon,t,sub)=>`<button type="button" data-act="${act}">${ic(icon)}<span><b>${t}</b><small>${sub}</small></span></button>`;
   $('#frm').innerHTML=`<h2>Settings</h2><div class="menu-list">
    ${it('team','team','Team','Staff, backups, customer screen PIN')}
+   ${it('house','coffee','House coffee',esc(houseLine(S.settings.house)||'Set your seasonal house coffee'))}
    ${it('setup','bell','Alerts &amp; Square','Low-stock alerts, morning email, Square sales')}
    ${it('qr','qr','QR code for customers','Print or download it')}
    ${it('export','table','Copy as spreadsheet','Paste any list into Sheets or Excel')}
@@ -1297,7 +1321,7 @@ let menuWas='';
 function menuSnapshot(){if(!COLS.every(c=>got[c]))return;const t=today(),until=addDays(t,90);
   const guests=S.rotation.filter(r=>r.end>=t&&r.start<=until).map(r=>{const i=shelfInfo('rotation',r.id);return {id:r.id,brew:brewOf(r),start:r.start,end:r.end,coffee:tidy(i.coffee),roaster:i.roaster,place:i.place,origin:tidy(i.origin),varietal:tidy(i.varietal),process:tidy(i.process),notes:i.notes,
     bags:S.retail.filter(x=>Number(x.qty)>0&&x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee)).map(x=>({size:x.size||'',price:Number(x.price)?money(x.price):''}))}});
-  const snap={cafe:S.settings.cafe||'Sloth Coffee Co',filter:usedBrews().length>1,guests};const j=JSON.stringify(snap);if(j===menuWas)return;menuWas=j;
+  const hs=S.settings.house,snap={cafe:S.settings.cafe||'Sloth Coffee Co',filter:usedBrews().length>1,guests,house:hs&&hs.name?{roaster:hs.roaster||'',name:hs.name,season:hs.season||'',origins:hs.origins||'',notes:hs.notes||''}:null};const j=JSON.stringify(snap);if(j===menuWas)return;menuWas=j;
   clearTimeout(menuSnapshot.t);menuSnapshot.t=setTimeout(()=>sbc.from('public_menu').update({data:snap,updated_at:new Date().toISOString()}).eq('id',1).then(({error})=>{if(error)menuWas=''}),1500)}
 let started=false,keepMsg=false;
 async function startApp(session){if(started)return;started=true;myUid=myId=session.user.id;
