@@ -185,7 +185,7 @@ input[type=range]{accent-color:var(--navy);border:0;background:none}
 .mtop{display:flex;flex-direction:column;gap:clamp(10px,2vw,18px)}.mtop .mhstrip{margin:0}
 .mask{margin:0;opacity:.72;font-size:clamp(14px,1.6vw,18px)}
 .mbot{display:flex;flex-direction:column;gap:clamp(16px,3vw,28px);margin-top:auto}.mbot .sfact{margin:0}
-.mhstrip{opacity:.92;font-size:clamp(14px,1.7vw,18px)}.mhstrip span{opacity:.75}.mhstrip b{font-weight:700;font-size:1.12em;color:#f0e3d5}
+.mhstrip{opacity:.92;font-size:clamp(14px,1.7vw,18px)}.mhstrip span{opacity:.75}.mhstrip b{font-weight:700;font-size:1.12em;color:#f0e3d5}.mhstrip em{display:block;font-style:italic;opacity:.85;margin-top:2px}
 @media (orientation:landscape) and (min-width:900px){.mtop .mhstrip{font-size:clamp(14px,2.2vh,19px)}.mtop .mhstrip span{display:block;margin:0 0 2px}}
 @media (orientation:portrait) and (max-width:600px){.mtop .mhstrip{margin-bottom:10px}}
 
@@ -408,8 +408,9 @@ const F={
   {k:'supplier',l:'Supplier'},{k:'notes',l:'Notes',t:'textarea',w:1}]},
  rotation:{title:'guest slot',f:[
   {k:'brew',l:'Served as',t:'select',o:()=>BREWS,d:'espresso'},{k:'roasterId',l:'Roaster',t:'select',o:rOpts,req:1},{k:'coffee',l:'Coffee',dl:'coffees'},{k:'origin',l:'Origin',dl:'origins'},{k:'varietal',l:'Varietal',dl:'varietals'},{k:'process',l:'Process',t:'select',o:()=>PROC},
+  {k:'taste',l:'Tasting notes (shown to customers)',w:1,ph:'e.g. strawberry jam, milk chocolate, jasmine'},
   {k:'start',l:'On from',t:'date',req:1},{k:'end',l:'Until',t:'date',req:1},
-  {k:'notes',l:'Notes',t:'textarea',w:1}]}
+  {k:'notes',l:'Notes (staff only)',t:'textarea',w:1}]}
 };
 
 const uniq=a=>[...new Map(a.map(x=>String(x||'').trim()).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()].sort((a,b)=>a.localeCompare(b));
@@ -562,6 +563,7 @@ function autoFill(col,changed,quiet){
     if(el.roasterId&&!el.roasterId.value)el.roasterId.value=m.roasterId;
     const s=match.find(x=>x.origin)||{};set('origin',s.origin,'origin');{const sv=match.find(x=>x.varietal);if(sv)set('varietal',sv.varietal,'varietal')}if(el.process&&!el.process.value&&s.process){el.process.value=s.process;done.push('process')}
     if(col==='stock'){const o=match.find(x=>x.kg);if(o)set('kg',o.kg,'kg')}}
+  if(col==='rotation'&&el.taste&&(changed==='coffee'||changed==='roasterId')){const cf=el.coffee.value.trim().toLowerCase();if(cf){const tp=S.rotation.find(x=>x.taste&&String(x.coffee||'').trim().toLowerCase()===cf),sp=S.samples.find(x=>x.notes&&String(x.coffee||'').trim().toLowerCase()===cf);set('taste',(tp&&tp.taste)||(sp&&sp.notes),'tasting notes')}}
   if(col==='orders'&&(changed==='kg'||changed==='roasterId'||changed==='coffee')){const kg=Number(el.kg.value);const pr=(match&&match.find(x=>x.price)||{}).price||(r&&r.price);if(kg&&pr)set('cost',+(kg*pr).toFixed(2),'cost')}
   if(col==='orders'&&changed==='orderedOn'&&r&&r.lead)set('expectedOn',addDays(el.orderedOn.value,Number(r.lead)),'expected date');
   if(col==='rotation'&&changed==='start'&&el.start.value)set('end',addDays(el.start.value,13),'end date');
@@ -864,7 +866,7 @@ function vMenu(){const t=today(),now=usedBrews().map(bw=>S.rotation.filter(r=>br
     ${bits.length?`<div class="mb">${bits.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}${i.notes?`<p class="mn">${esc(i.notes)}</p>`:''}
     ${(b=>b.length?`<div class="mbag">Take some home: ${b.map(x=>esc(x.size||'bag')+(Number(x.price)?' '+money(x.price):'')).join(', ')}</div>`:'')(S.retail.filter(x=>Number(x.qty)>0&&x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee)))}</div>`};
   return `<div class="menu"><div class="mtop"><div class="mhead"><img src="logo.png" alt="" width="79" height="64" id="klogo" draggable="false"><div><b>${esc(S.settings.cafe||'Sloth Coffee Co')}</b><span>What’s on today</span></div></div>
-   ${(h=>h&&h.name?`<div class="mhstrip"><span>House espresso${h.season?' · '+esc(h.season):''}</span> <b>${esc([h.roaster,h.name].filter(Boolean).join(' '))}</b>${[h.origins,h.varietal,h.process].filter(Boolean).map(x=>' · '+esc(x)).join('')}</div>`:'')(S.settings.house)}</div><div class="mgrid">${now.length?now.map(card).join(''):'<div class="mnow"><h2>New guest coming soon</h2></div>'}</div>
+   ${(h=>h&&h.name?`<div class="mhstrip"><span>House espresso${h.season?' · '+esc(h.season):''}</span> <b>${esc([h.roaster,h.name].filter(Boolean).join(' '))}</b>${[h.origins,h.varietal,h.process].filter(Boolean).map(x=>' · '+esc(x)).join('')}${h.notes?`<em>${esc(h.notes)}</em>`:''}</div>`:'')(S.settings.house)}</div><div class="mgrid">${now.length?now.map(card).join(''):'<div class="mnow"><h2>New guest coming soon</h2></div>'}</div>
    ${now.length?'<p class="mask">Want to know more about these coffees? Ask us at the counter.</p>':''}<div class="mbot">${next.length?`<div class="mnext"><div class="mk">Coming up</div>${next.map(r=>`<div>${usedBrews().length>1?brewL(r)+': ':''}<b>${esc(r.coffee||'Guest coffee')}</b> <span>${esc(nm(rname(r.roasterId)))} · from ${nice(r.start)}</span></div>`).join('')}</div>`:''}
 ${window.slothFact?`<p class="sfact"><b>Sloth fact of the day</b> ${esc(window.slothFact())}</p>`:''}</div></div>`}
 const pl=x=>/s$/.test(x)?x:x==='Chemex'?x+'es':x+'s';
@@ -898,7 +900,7 @@ function dialogText(title,sub,text,extra){formCtx=null;
    <div class="acts" style="justify-content:flex-end">${extra||''}<button type="button" class="btn ghost" id="fcancel">Close</button><button type="button" class="btn" id="fcopy">Copy</button></div>`;
   $('#mailtxt').textContent=text;$('#fcopy').dataset.t=text;if(!$('#dlg').open)$('#dlg').showModal()}
 function shelfInfo(col,id){const x=find(col,id)||{},r=find('roasters',x.roasterId)||{},c=String(x.coffee||'').toLowerCase().trim();
-  const s=S.samples.find(q=>String(q.coffee).toLowerCase().trim()===c)||{};return {coffee:x.coffee||'Guest coffee',roaster:r.name?r.name.replace(/ \(example\)$/,''):'',place:r.location||'',origin:x.origin||s.origin||'',varietal:x.varietal||s.varietal||'',process:PLAB(x.process||s.process||''),notes:s.notes||''}}
+  const s=S.samples.find(q=>String(q.coffee).toLowerCase().trim()===c)||{};return {coffee:x.coffee||'Guest coffee',roaster:r.name?r.name.replace(/ \(example\)$/,''):'',place:r.location||'',origin:x.origin||s.origin||'',varietal:x.varietal||s.varietal||'',process:PLAB(x.process||s.process||''),notes:x.taste||s.notes||''}}
 function shelfText(i){return ['GUEST COFFEE',i.coffee,[i.roaster,i.place].filter(Boolean).join(' · '),[i.origin&&'Origin: '+i.origin,i.varietal&&'Varietal: '+i.varietal,i.process&&'Process: '+i.process].filter(Boolean).join(' · '),i.notes&&'Tasting notes: '+i.notes].filter(Boolean).join('\n')}
 function shelfCard(col,id){const i=shelfInfo(col,id);shelfCard.i=i;
   dialogText('Shelf card','For the menu board, a counter card or Instagram.',shelfText(i),sampler?'<button type="button" class="btn ghost" id="fnice">Write it nicer</button>':'')}
