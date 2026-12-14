@@ -29,7 +29,7 @@ addEventListener('message', e => { if (e.source === parent && e.data && e.data.t
 if (parent !== window) parent.postMessage({ type: 'sloth-board-req' }, '*');
 let lastArrive = -999, holding = false, state = 'ready', t = 0, speed, score, beans, sloth, things, clouds, nextAt, shake = 0, newBest = false;
 function reset() {
-  speed = 3.6; score = 0; beans = 0; t = 0; newBest = false;
+  speed = 4.2; score = 0; beans = 0; t = 0; newBest = false;
   sloth = { y: 0, vy: 0, on: true, blink: 0 };
   things = []; nextAt = 60; lastArrive = -999;
   clouds = Array.from({ length: 5 }, (_, i) => ({ x: i * 260 + Math.random() * 120, y: 40 + Math.random() * 120, s: 0.6 + Math.random() * 0.6 }));
@@ -59,7 +59,7 @@ const LEAD = [72,0,76,79,0,76,74,72, 69,0,72,74,76,0,74,0, 72,0,76,79,81,79,76,7
 const BASS = [48,48,55,55,45,45,52,52, 41,41,48,48,43,43,50,50, 48,48,55,55,45,45,52,52, 41,41,43,43,48,48,48,48];
 const music = { on: false, step: 0, next: 0, timer: null,
   start(again) { const a = ctx(); if (!a || this.on) return; this.on = true; if (again) this.step = 0; this.next = a.currentTime + 0.05;
-    this.timer = setInterval(() => { const a = ctx(); if (!a) return; const bpm = 150 + Math.min(40, (speed - 3.6) * 5), dt = 60 / bpm / 2;
+    this.timer = setInterval(() => { const a = ctx(); if (!a) return; const bpm = 150 + Math.min(40, (speed - 4.2) * 4), dt = 60 / bpm / 2;
       while (this.next < a.currentTime + 0.12) { const i = this.step % 32; if (LEAD[i]) tone(N(LEAD[i]), this.next, dt * 0.9, 0.05); if (BASS[i]) tone(N(BASS[i]), this.next, dt * 0.8, 0.045, 'triangle'); if (i % 4 === 2) tone(2000, this.next, 0.03, 0.015); this.next += dt; this.step++; } }, 25); },
   stop() { this.on = false; clearInterval(this.timer); } };
 function sfx(k) { const a = ctx(); if (!a || muted) return; const n = a.currentTime;
@@ -72,26 +72,26 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) music
 // spawn: cups and milk jugs to jump, beans to grab (some floating)
 // Every obstacle reaches the sloth at least one full jump (plus a breather) after the last one,
 // so there's always somewhere to land. Flying croissants move faster, so they're timed by arrival, not by spawn.
-const AIR = 66, BREATHE = 16;
+const AIR = 64, BREATHE = 4;
 function arriveAt(v) { return t + (W + 40 - 70 * S) / v; }
 function spawn() {
-  const r = Math.random(), fly = t > 900 && Math.random() < Math.min(0.4, 0.2 + t / 36000);
+  const r = Math.random(), fly = t > 480 && Math.random() < Math.min(0.45, 0.25 + t / 24000);
   const arr = arriveAt(fly ? speed * 1.25 : speed), gapNeed = AIR + BREATHE + (fly ? 10 : 0);
   if (arr - lastArrive < gapNeed) { nextAt = Math.ceil(gapNeed - (arr - lastArrive)) + 1; return; }
   const prevArrive = lastArrive; lastArrive = arr + (r >= 0.7 && r < 0.9 && !fly ? 40 * S / speed : 0);
   if (fly) { const hi = Math.random() < 0.5; things.push({ k: 'fly', x: W + 40, w: 54, h: 32, y: hi ? 62 : 14 }); }
   else if (r < 0.42) things.push({ k: 'cup', x: W + 40, w: 34, h: 44 });
   else if (r < 0.7) things.push({ k: 'jug', x: W + 40, w: 44, h: 56 });
-  else if (r < 0.82 || (t > 5400 && r < 0.9)) { things.push({ k: 'cup', x: W + 40, w: 34, h: 44 }); things.push({ k: 'cup', x: W + 80, w: 34, h: 44 }); }
+  else if (r < 0.82 || (t > 3600 && r < 0.9)) { things.push({ k: 'cup', x: W + 40, w: 34, h: 44 }); things.push({ k: 'cup', x: W + 80, w: 34, h: 44 }); }
   else { things.push({ k: 'bean', x: W + 40, w: 22, h: 26, y: 60 + Math.random() * 90 }); lastArrive = prevArrive; }
   if (Math.random() < 0.35) things.push({ k: 'bean', x: W + 160 + Math.random() * 80, w: 22, h: 26, y: 20 + Math.random() * 120 });
-  nextAt = Math.max(34, 110 - speed * 5) + Math.random() * Math.max(30, 80 - speed * 3);
+  nextAt = Math.max(20, 90 - speed * 5) + Math.random() * Math.max(20, 60 - speed * 3);
 }
 
 function update() {
   t++;
   if (state === 'run') {
-    speed = Math.min(16, 3.6 + t / 1500 + Math.max(0, t - 7200) / 2600);
+    speed = Math.min(18, 4.2 + t / 900 + Math.max(0, t - 5400) / 1800);
     score += speed / 30;
     // gentle arc with a lazy, slothy hang at the top; holding floats a bit higher
     sloth.vy += Math.abs(sloth.vy) < 2.5 ? 0.18 : (holding && sloth.vy < 0) ? 0.3 : 0.45; sloth.y += sloth.vy;
