@@ -8,7 +8,7 @@ The back-of-house app for Sloth Coffee Co: guest coffees, roasters, samples, ord
 | **Customer page** (QR code) | https://ljminchy.github.io/sloth-hq/menu/ |
 | **Windows / Mac installers** | [Releases](https://github.com/LJMinchy/sloth-hq/releases) |
 
-New here? Sign in and the app gives you a one-minute tour. You can replay it with **Tour** at the bottom of any page.
+New here? Sign in and the app gives you a one-minute tour. You can replay it from **Settings** (top right).
 
 ---
 
@@ -22,9 +22,9 @@ New here? Sign in and the app gives you a one-minute tour. You can replay it wit
 - Windows: at "Windows protected your PC", click **More info**, then **Run anyway**.
 - Mac: right-click the app, choose **Open**, then **Open** again.
 
-**Add staff:** an admin opens **Team** at the bottom of any page and adds the person's name and email. The first time they sign in, they choose **Create your password**. To reset someone's password, delete them in Supabase under **Authentication > Users**. They can then create a new one.
+**Add staff:** an admin opens **Settings > Team** and adds the person's name and email. The first time they sign in, they choose **Create your password**. To reset someone's password, delete them in Supabase under **Authentication > Users**. They can then create a new one.
 
-**QR code:** tap **QR code** on Today to print or download it. Customers see what's on now and what's coming up, and can vote **Loved it** or **Not for me**. Votes count towards the guest's feedback. The page never links into HQ.
+**QR code:** tap **QR code** on Today (or in Settings) to print or download it. Customers see what's on now and what's coming up, and can vote **Loved it** or **Not for me**. Votes count towards the guest's feedback. The page never links into HQ.
 
 ---
 
@@ -39,7 +39,7 @@ A scheduled job checks every 30 minutes, between about 6am and 10pm. It does thr
 
 1. Add the secrets below in GitHub, under **Settings > Secrets and variables > Actions > New repository secret**.
 2. Run the job once by hand: **Actions > Alerts and Square sync > Run workflow**.
-3. In the app, open **Alerts & Square**. Turn on alerts on your phone (on iPhone, from the home-screen app), and add the morning email addresses.
+3. In the app, open **Settings > Alerts & Square**. Turn on alerts on your phone (on iPhone, from the home-screen app), and add the morning email addresses.
 
 | Secret | Needed for | Where to get it |
 |---|---|---|
@@ -47,7 +47,7 @@ A scheduled job checks every 30 minutes, between about 6am and 10pm. It does thr
 | `RESEND_API_KEY` | Morning email | A free account at resend.com, then **API Keys** |
 | `SQUARE_TOKEN` | Square sync | The Square account owner: developer.squareup.com, create an app, then **Credentials > Production access token** |
 
-**Square rules:** in **Alerts & Square**, tell the app what each Square item uses. For example, "Guest flat white" uses 18g of the espresso guest, and "Beanie" takes 1 off a beanie. Anything sold with no rule shows up as a button, so you can add a rule in one tap. Counting starts from the first sync, so older sales aren't taken off.
+**Square rules:** in **Settings > Alerts & Square**, tell the app what each Square item uses. For example, "Guest flat white" uses 18g of the espresso guest, and "Beanie" takes 1 off a beanie. Anything sold with no rule shows up as a button, so you can add a rule in one tap. Counting starts from the first sync, so older sales aren't taken off.
 
 **Email from your own address:** until you verify a domain in Resend, the email can only go to the address you signed up to Resend with. After verifying one, add a repository **variable** (not a secret) called `ALERT_FROM`, for example `Sloth HQ <hq@slothcoffeeco.com>`.
 
