@@ -22,7 +22,7 @@ New here? Sign in and the app gives you a one-minute tour. You can replay it fro
 - Windows: at "Windows protected your PC", click **More info**, then **Run anyway**.
 - Mac: right-click the app, choose **Open**, then **Open** again.
 
-**Add staff:** an admin opens **Settings > Team** and adds the person's name and email. The first time they sign in, they choose **Create your password**. To reset someone's password, delete them in Supabase under **Authentication > Users**. They can then create a new one.
+**Add staff:** an admin opens **Settings > Team** and adds the person's name and email. The first time they sign in, they choose **Create your password**. To reset a password, an admin taps **Reset password** next to them in Team. They then choose **Create your password** again.
 
 **QR code:** tap **QR code** on Today (or in Settings) to print or download it. Customers see what's on now and what's coming up, and can vote **Loved it** or **Not for me**. Votes count towards the guest's feedback. The page never links into HQ.
 
