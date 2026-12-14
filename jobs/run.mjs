@@ -50,8 +50,8 @@ const num = v => Number(v) || 0;
 let D = {}; // collection -> [{id, ...data}]
 let settings = {};
 async function loadAll() {
-  const rows = await getDocs(['stock', 'cups', 'retail', 'merch', 'supplies', 'rotation', 'roasters', 'settings']);
-  D = { stock: [], cups: [], retail: [], merch: [], supplies: [], rotation: [], roasters: [] };
+  const rows = await getDocs(['stock', 'cups', 'retail', 'merch', 'gear', 'supplies', 'rotation', 'roasters', 'settings']);
+  D = { stock: [], cups: [], retail: [], merch: [], gear: [], supplies: [], rotation: [], roasters: [] };
   for (const r of rows) {
     if (r.collection === 'settings') { if (r.id === 'main') settings = r.data || {}; continue; }
     D[r.collection].push({ id: r.id, ...(r.data || {}) });
@@ -144,6 +144,7 @@ function lowItems() {
   for (const s of D.stock) { const lo = num(s.lowAt); if (num(s.kg) <= lo) L.push({ key: 'stock:' + s.id, text: `${s.coffee || 'Coffee'}${rn(s.roasterId) ? ' (' + rn(s.roasterId) + ')' : ''}: ${num(s.kg)} kg left` }); }
   for (const x of D.retail) if (set(x.lowAt) && num(x.qty) < num(x.lowAt)) L.push({ key: 'retail:' + x.id, text: `Retail bags, ${x.coffee || ''}${x.size ? ' ' + x.size : ''}: ${num(x.qty)} left` });
   for (const x of D.merch) if (set(x.lowAt) && num(x.qty) < num(x.lowAt)) L.push({ key: 'merch:' + x.id, text: `${[x.type, x.name, x.size].filter(Boolean).join(' ')}: ${num(x.qty)} left` });
+  for (const x of D.gear) if (set(x.lowAt) && num(x.qty) < num(x.lowAt)) L.push({ key: 'gear:' + x.id, text: `${[x.type, x.name, x.size].filter(Boolean).join(' ')}: ${num(x.qty)} left` });
   for (const x of D.supplies) if (set(x.lowAt) && num(x.qty) < num(x.lowAt)) L.push({ key: 'supplies:' + x.id, text: `${x.name}: ${num(x.qty)} ${x.unit || ''} left`.trim() });
   for (const c of D.cups) { const lo = num(c.lowAt), p = num(c.sets) * 4 + num(c.loose); if (lo && p < lo) L.push({ key: 'cups:' + c.id, text: `${c.type || 'Cups'} ${c.colourway || ''}: ${p} pieces left`.replace(/\s+/g, ' ') }); }
   return L;

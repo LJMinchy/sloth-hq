@@ -289,8 +289,8 @@ nav a{display:inline-flex;align-items:center;gap:8px}
 <div class="toast" id="toast"></div>
 <script>
 {
-const COLS=['roasters','samples','orders','stock','rotation','cups','supplies','recipes','retail','merch'];
-const S={merch:[],recipes:[],retail:[],supplies:[],cups:[],roasters:[],samples:[],orders:[],stock:[],rotation:[],settings:{}};
+const COLS=['roasters','samples','orders','stock','rotation','cups','supplies','recipes','retail','merch','gear'];
+const S={gear:[],merch:[],recipes:[],retail:[],supplies:[],cups:[],roasters:[],samples:[],orders:[],stock:[],rotation:[],settings:{}};
 const got={};let desk=null,db=null,offline=false,user=null,myId='',assets=null,sampler=null;const NAMES={};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -307,6 +307,7 @@ const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Mat
 const rname=id=>S.roasters.find(r=>r.id===id)?.name||'Unknown roaster';
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3200)};
 
+const GEART=['V60','Mini mill','Cold brewer','AeroPress','Chemex','Kettle','Scales','Filter papers','Other'];
 const MERCHT=['Beanie','Cap','Reusable cup','Tote bag','T-shirt','Hoodie','Sticker','Other'];
 const CUPT=['Cappuccino mug','Flat white cup','Latte cup','Espresso cup','Saucer','Other'];
 const pcs=c=>(Number(c.sets)||0)*4+(Number(c.loose)||0);
@@ -358,6 +359,12 @@ const F={
   {k:'size',l:'Size',ph:'One size, S/M/L, 12oz…'},{k:'qty',l:'How many we have',t:'number',d:'0'},
   {k:'price',l:'We sell each for',t:'number'},{k:'cost',l:'We pay each',t:'number'},
   {k:'lowAt',l:'Warn me below',t:'number',d:'3'},{k:'supplier',l:'Supplier'},
+  {k:'notes',l:'Notes',t:'textarea',w:1},{k:'photo',l:'Photo',t:'photo',w:1}]},
+ gear:{title:'equipment',f:[
+  {k:'type',l:'Type',t:'select',o:()=>GEART.map(x=>[x,x]),d:'V60'},{k:'name',l:'Brand / model',ph:'e.g. Hario V60 02 ceramic, white'},
+  {k:'size',l:'Size / colour',ph:'02, black…'},{k:'qty',l:'How many we have',t:'number',d:'0'},
+  {k:'price',l:'We sell each for',t:'number'},{k:'cost',l:'We pay each',t:'number'},
+  {k:'lowAt',l:'Warn me below',t:'number',d:'2'},{k:'supplier',l:'Supplier'},
   {k:'notes',l:'Notes',t:'textarea',w:1},{k:'photo',l:'Photo',t:'photo',w:1}]},
  supplies:{title:'item',f:[
   {k:'name',l:'Item',req:1,dl:'supplies',ph:'e.g. Oat milk'},{k:'unit',l:'Counted in',d:'units',ph:'cartons, sleeves, boxes…'},
@@ -721,8 +728,8 @@ function deskSetup(){if(!desk)return;
       const w=180,h=w*img.naturalHeight/img.naturalWidth;x.drawImage(img,(256-w)/2,(256-h)/2+6,w,h);desk.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{})}catch(_){}};img.src='logo.png';notifSlot();dockBadge();return}
   appSlot()}
 /* ---------- views ---------- */
-const VIEWS=[['today','Needs attention'],['recipes','Recipes'],['roasters','Roasters'],['samples','Samples'],['orders','Orders'],['stock','Stock'],['rotation','Guest calendar'],['cups','HKliving'],['merch','Merch'],['supplies','Supplies']];
-const GROUPS=[['today','Today',[['today','Needs attention']]],['coffee','Coffee',[['roasters','Roasters'],['samples','Samples'],['orders','Orders'],['rotation','Calendar'],['recipes','Recipes']]],['stock','Stock',[['stock','Coffee & retail'],['merch','Merch'],['cups','HKliving'],['supplies','Supplies']]]];
+const VIEWS=[['today','Needs attention'],['recipes','Recipes'],['roasters','Roasters'],['samples','Samples'],['orders','Orders'],['stock','Stock'],['rotation','Guest calendar'],['cups','HKliving'],['merch','Merch'],['gear','Equipment'],['supplies','Supplies']];
+const GROUPS=[['today','Today',[['today','Needs attention']]],['coffee','Coffee',[['roasters','Roasters'],['samples','Samples'],['orders','Orders'],['rotation','Calendar'],['recipes','Recipes']]],['stock','Stock',[['stock','Coffee & retail'],['merch','Merch'],['gear','Equipment'],['cups','HKliving'],['supplies','Supplies']]]];
 const lastIn={};
 let route='today',rFilter='all',rSearch='';
 function go(r){location.hash=r}
@@ -736,6 +743,7 @@ function attention(){
   S.supplies.forEach(x=>{const lo=x.lowAt===''||x.lowAt==null?null:Number(x.lowAt);if(lo!=null&&Number(x.qty)<lo)A.push(['a',`Low on ${x.name}`,`${x.qty} ${x.unit||''} left${x.supplier?' (from '+x.supplier+')':''}.`,'supplies'])});
   S.retail.forEach(x=>{const lo=x.lowAt===''||x.lowAt==null?null:Number(x.lowAt);if(lo!=null&&Number(x.qty)<lo)A.push(['a',`Retail bags low: ${x.coffee}`,`${Number(x.qty)||0} ${x.size||''} bags left on the shelf.`,'stock'])});
   S.merch.forEach(x=>{const lo=x.lowAt===''||x.lowAt==null?null:Number(x.lowAt);if(lo!=null&&Number(x.qty)<lo)A.push(['a',`Merch running low: ${x.type}${x.name?' ('+x.name+')':''}`,`${Number(x.qty)||0} left${x.size?' in '+x.size:''}.`,'merch'])});
+  S.gear.forEach(x=>{const lo=x.lowAt===''||x.lowAt==null?null:Number(x.lowAt);if(lo!=null&&Number(x.qty)<lo)A.push(['a',`Equipment running low: ${x.type}${x.name?' ('+x.name+')':''}`,`${Number(x.qty)||0} left${x.size?' in '+x.size:''}.`,'gear'])});
   S.cups.forEach(c=>{const lo=Number(c.lowAt)||0;if(lo&&pcs(c)<lo)A.push(['a',`Low on ${String(c.type).toLowerCase()}s: ${c.colourway||''}`,`${pcs(c)} pieces left. Time to order another set of 4.`,'cups'])});
   S.orders.filter(o=>o.status==='ordered'&&o.expectedOn&&o.expectedOn<t).forEach(o=>A.push(['r',`Late delivery: ${o.coffee}`,`Expected ${nice(o.expectedOn)} from ${rname(o.roasterId)}. Worth a nudge.`,'orders']));
   S.orders.filter(o=>o.status==='ordered'&&o.expectedOn&&o.expectedOn>=t&&daysBetween(t,o.expectedOn)<=2).forEach(o=>A.push(['g',`Arriving soon: ${o.coffee}`,`${o.kg} kg from ${rname(o.roasterId)}, due ${nice(o.expectedOn)}.`,'orders']));
@@ -810,20 +818,22 @@ function vMenu(){const t=today(),now=usedBrews().map(bw=>S.rotation.filter(r=>br
    <div class="mgrid">${now.length?now.map(card).join(''):'<div class="mnow"><h2>New guest coming soon</h2></div>'}</div>
    ${next.length?`<div class="mnext"><div class="mk">Coming up</div>${next.map(r=>`<div>${usedBrews().length>1?brewL(r)+': ':''}<b>${esc(r.coffee||'Guest coffee')}</b> <span>${esc(nm(rname(r.roasterId)))} · from ${nice(r.start)}</span></div>`).join('')}</div>`:''}
 </div>`}
-function vMerch(){
-  if(!S.merch.length)return '<div class="empty">No merch logged yet.<div class="acts" style="justify-content:center"><button class="btn" data-act="merchstart">Start with beanies, caps and reusable cups</button></div></div>';
-  const t=today(),from=addDays(t,-30),types=MERCHT.filter(x=>S.merch.some(m=>m.type===x));
+const pl=x=>/s$/.test(x)?x:x==='Chemex'?x+'es':x+'s';
+function vMerch(col='merch'){const L0=S[col],TY=col==='gear'?GEART:MERCHT,what=col==='gear'?'equipment':'merch';
+  if(!L0.length)return col==='gear'?'<div class="empty">No equipment logged yet.<div class="acts" style="justify-content:center"><button class="btn" data-act="gearstart">Start with V60s, mini mills and cold brewers</button></div></div>':'<div class="empty">No merch logged yet.<div class="acts" style="justify-content:center"><button class="btn" data-act="merchstart">Start with beanies, caps and reusable cups</button></div></div>';
+  const t=today(),from=addDays(t,-30),types=TY.filter(x=>L0.some(m=>m.type===x));
   const sold=m=>-(m.log||[]).filter(l=>l.n<0&&l.d>=from).reduce((a,l)=>a+l.n,0);
-  const tot=S.merch.reduce((a,m)=>a+sold(m)*(Number(m.price)||0),0);
-  return `<div class="hero">${types.map(x=>{const L=S.merch.filter(m=>m.type===x);return `<div class="stat"><b>${L.reduce((a,m)=>a+(Number(m.qty)||0),0)}</b>${esc(x.toLowerCase())}${x.endsWith('s')?'':'s'} in stock<small>${L.reduce((a,m)=>a+sold(m),0)} sold in 30 days</small></div>`}).join('')}${tot?`<div class="stat"><b>${money(tot)}</b>merch sales in 30 days</div>`:''}</div>`+
-  types.map(x=>`<h2 class="sec">${esc(x)}${x.endsWith('s')?'':'s'}</h2><div class="grid" style="margin-bottom:22px">${S.merch.filter(m=>m.type===x).sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(m=>{const q=Number(m.qty)||0,lo=m.lowAt===''||m.lowAt==null?null:Number(m.lowAt),low=lo!=null&&q<lo,pr=Number(m.price),co=Number(m.cost),n=sold(m);
-   return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(m.name||'Design to add')}</h3>${low?'<span class="tag bad">Low</span>':''}</div>
+  const tot=L0.reduce((a,m)=>a+sold(m)*(Number(m.price)||0),0);
+  return `<div class="hero">${types.map(x=>{const L=L0.filter(m=>m.type===x);return `<div class="stat"><b>${L.reduce((a,m)=>a+(Number(m.qty)||0),0)}</b>${esc(/^[A-Z0-9]+\d/.test(x)?pl(x):pl(x).toLowerCase())} in stock<small>${L.reduce((a,m)=>a+sold(m),0)} sold in 30 days</small></div>`}).join('')}${tot?`<div class="stat"><b>${money(tot)}</b>${what} sales in 30 days</div>`:''}</div>`+
+  types.map(x=>`<h2 class="sec">${esc(pl(x))}</h2><div class="grid" style="margin-bottom:22px">${L0.filter(m=>m.type===x).sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(m=>{const q=Number(m.qty)||0,lo=m.lowAt===''||m.lowAt==null?null:Number(m.lowAt),low=lo!=null&&q<lo,pr=Number(m.price),co=Number(m.cost),n=sold(m);
+   return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(m.name||(col==='gear'?'Model to add':'Design to add'))}</h3>${low?'<span class="tag bad">Low</span>':''}</div>
    <div class="meta">${[m.size,m.supplier].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</div>${pic(m)}
    <div class="row" style="justify-content:space-between;margin-top:6px"><b style="font:700 28px Outfit,sans-serif">${q} left</b><span class="meta">${[pr?money(pr)+' each':'',pr&&co?money(pr-co)+' profit':''].filter(Boolean).join(' · ')}</span></div>
    <div class="meta">${n?'Sold '+n+' in the last 30 days':'No sales logged yet'}</div>
    ${m.notes?`<p class="meta" style="margin:6px 0 0">${esc(m.notes)}</p>`:''}
-   <div class="acts"><button class="btn sm" data-act="msold" data-id="${m.id}">Sold one</button><button class="btn ghost sm" data-act="madd" data-id="${m.id}">+1</button><button class="btn ghost sm" data-act="edit" data-col="merch" data-id="${m.id}">Edit</button></div>${who(m)}</div>`}).join('')}</div>`).join('');
+   <div class="acts"><button class="btn sm" data-act="msold" data-col="${col}" data-id="${m.id}">Sold one</button><button class="btn ghost sm" data-act="madd" data-col="${col}" data-id="${m.id}">+1</button><button class="btn ghost sm" data-act="edit" data-col="${col}" data-id="${m.id}">Edit</button></div>${who(m)}</div>`}).join('')}</div>`).join('');
 }
+function vGear(){return vMerch('gear')}
 function vSupplies(){
   if(!S.supplies.length)return '<div class="empty">Nothing here yet.<div class="acts" style="justify-content:center"><button class="btn" data-act="usual">Add the usual café items</button></div></div>';
   const L=S.supplies.slice().sort((a,b)=>{const la=a.lowAt!==''&&a.lowAt!=null&&Number(a.qty)<Number(a.lowAt),lb=b.lowAt!==''&&b.lowAt!=null&&Number(b.qty)<Number(b.lowAt);return (lb-la)||String(a.name).localeCompare(String(b.name))});
@@ -869,6 +879,7 @@ const EXP={roasters:['Roasters',[['name','Name'],['status','Status'],['location'
  rotation:['Guest calendar',[['brew','Served as'],['start','From'],['end','Until'],['coffee','Coffee'],['roasterId','Roaster'],['origin','Origin'],['varietal','Varietal'],['process','Process'],['up','Liked'],['down','Not keen']]],
  cups:['HKliving',[['type','Type'],['colourway','Colourway'],['sets','Sets of 4'],['loose','Loose'],['lowAt','Warn below']]],
  retail:['Retail bags',[['coffee','Coffee'],['roasterId','Roaster'],['size','Size'],['qty','Bags'],['price','Sell price'],['cost','Our cost'],['lowAt','Warn below'],['roastDate','Roast date']]],
+ gear:['Equipment',[['type','Type'],['name','Model'],['size','Size'],['qty','Qty'],['price','Sell price'],['cost','Our cost'],['lowAt','Warn below'],['supplier','Supplier']]],
  merch:['Merch',[['type','Type'],['name','Design'],['size','Size'],['qty','Qty'],['price','Sell price'],['cost','Our cost'],['lowAt','Warn below'],['supplier','Supplier']]],
  supplies:['Supplies',[['name','Item'],['qty','Qty'],['unit','Unit'],['lowAt','Warn below'],['supplier','Supplier']]]};
 function exportDlg(){formCtx=null;$('#frm').innerHTML=`<h2>Copy as spreadsheet</h2><p class="meta">Pick a section. It copies as a table you can paste straight into Google Sheets, Excel or Numbers. Handy as a backup too.</p>
@@ -991,10 +1002,11 @@ const HEAD={
  supplies:()=>`<div class="bar"><h2>Other supplies</h2><button class="btn" data-act="add" data-col="supplies">Add an item</button></div>`,
  menu:()=>'',
  merch:()=>`<div class="bar"><h2>Merch</h2><button class="btn" data-act="add" data-col="merch">Add merch</button></div>`,
+ gear:()=>`<div class="bar"><h2>Equipment</h2><button class="btn" data-act="add" data-col="gear">Add equipment</button></div>`,
  cups:()=>`<div class="bar"><h2>HKliving cups &amp; mugs</h2><button class="btn" data-act="add" data-col="cups">Add a colourway</button></div>`,
  rotation:()=>`<div class="bar"><h2>Guest calendar</h2><button class="btn" data-act="add" data-col="rotation">Plan a guest</button></div>`
 };
-const BODY={recipes:vRecipes,menu:vMenu,merch:vMerch,supplies:vSupplies,cups:vCups,today:vToday,roasters:vRoasters,samples:vSamples,orders:vOrders,stock:vStock,rotation:vRotation};
+const BODY={recipes:vRecipes,menu:vMenu,merch:vMerch,gear:vGear,supplies:vSupplies,cups:vCups,today:vToday,roasters:vRoasters,samples:vSamples,orders:vOrders,stock:vStock,rotation:vRotation};
 
 function shell(){
   document.body.classList.toggle('kiosk',route==='menu');
@@ -1069,8 +1081,9 @@ document.addEventListener('click',async e=>{
   else if(act==='price')priceDlg(b.dataset.rid,b.dataset.c);
   else if(act==='wish')openForm('samples',null,{status:'wish'});
   else if(act==='reqit'){const s=find('samples',id);if(await put('samples',id,{...strip(s),status:'requested',requestedOn:today()})){toast('Moved to Requested');emailFor(s.roasterId,s.coffee==='Roaster’s choice'?'':s.coffee)}}
-  else if(act==='msold'||act==='madd'){const x=find('merch',id);const d=act==='msold'?-1:1,n=Math.max(0,(Number(x.qty)||0)+d);if(n===Number(x.qty)&&d<0)return;
-    if(await put('merch',id,{...strip(x),qty:n,log:[...(x.log||[]),{d:today(),n:d}].slice(-200)}))toast(d<0?'Sold one. '+n+' left':'Added one')}
+  else if(act==='msold'||act==='madd'){const mc=b.dataset.col||'merch',x=find(mc,id);const d=act==='msold'?-1:1,n=Math.max(0,(Number(x.qty)||0)+d);if(n===Number(x.qty)&&d<0)return;
+    if(await put(mc,id,{...strip(x),qty:n,log:[...(x.log||[]),{d:today(),n:d}].slice(-200)}))toast(d<0?'Sold one. '+n+' left':'Added one')}
+  else if(act==='gearstart'){for(const t of ['V60','Mini mill','Cold brewer'])await put('gear',uid(),{type:t,name:'',size:'',qty:0,price:'',cost:'',lowAt:2,supplier:'',notes:'',createdOn:today()});toast('Added V60s, mini mills and cold brewers. Tap Edit to fill in models and prices.')}
   else if(act==='merchstart'){for(const t of ['Beanie','Cap','Reusable cup'])await put('merch',uid(),{type:t,name:'',size:t==='Reusable cup'?'12oz':'One size',qty:0,price:'',cost:'',lowAt:3,supplier:'',notes:'',createdOn:today()});toast('Added beanies, caps and reusable cups. Set your counts')}
   else if(act==='sold'||act==='bag'){const x=find('retail',id);const d=act==='sold'?-1:1,n=Math.max(0,(Number(x.qty)||0)+d);if(n===Number(x.qty)&&d<0)return;
     if(await put('retail',id,{...strip(x),qty:n,log:[...(x.log||[]),{d:today(),n:d}].slice(-200)}))toast(d<0?'Sold one, nice. '+n+' left':'Added a bag')}
@@ -1094,7 +1107,7 @@ document.addEventListener('click',async e=>{
   else if(act==='mailsave'){const v=$('#frm [name=s-mail]').value.split(/[,;\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean),bad=v.find(x=>!/^\S+@\S+\.\S+$/.test(x));if(bad){toast('Check this address: '+bad);return}
     if(await put('settings','main',{...S.settings,alertEmails:v,alertHour:Number($('#frm [name=s-hour]').value)||7}))toast(v.length?'Saved. The email goes out each morning when something is low':'Morning email is off');return}
   else if(act==='sqadd'){const f=n=>($('#frm [name='+n+']')||{}).value||'';const m=f('q-match').trim(),k=f('q-kind'),t=f('q-target'),a=Number(f('q-amt'));
-    if(!m){toast('Type the item name exactly as it shows in Square');return}if(['stock','retail','merch'].includes(k)&&!t){toast('Pick which item it takes from');return}if(!(a>0)){toast('Enter how much each sale uses');return}
+    if(!m){toast('Type the item name exactly as it shows in Square');return}if(['stock','retail','merch','gear'].includes(k)&&!t){toast('Pick which item it takes from');return}if(!(a>0)){toast('Enter how much each sale uses');return}
     if(await put('settings','main',{...S.settings,squareRules:[...(S.settings.squareRules||[]),{match:m,kind:k,target:t,amt:a}]}))toast('Rule added');setupDlg();return}
   else if(act==='sqdel'){const L=(S.settings.squareRules||[]).slice();L.splice(Number(v),1);if(await put('settings','main',{...S.settings,squareRules:L}))toast('Rule removed');setupDlg();return}
   else if(act==='squse'){setupDlg(v);return}
@@ -1204,7 +1217,7 @@ function menuDlg(){formCtx=null;const it=(act,icon,t,sub)=>`<button type="button
 /* First-time app tour */
 const TOUR=[
  {t:'Welcome to Sloth HQ',b:'A one-minute tour of where everything lives. You can skip it and replay it any time from Settings.'},
- {h:'today',sel:'#nav',t:'Three areas',b:'Today is your daily check. Coffee covers roasters, samples, orders and the guest calendar. Stock covers beans, retail bags, merch, cups and supplies.'},
+ {h:'today',sel:'#nav',t:'Three areas',b:'Today is your daily check. Coffee covers roasters, samples, orders and the guest calendar. Stock covers beans, retail bags, merch, equipment, cups and supplies.'},
  {h:'today',sel:'#body',t:'Start here each day',b:'Anything that’s running low, needs ordering, or has no guest lined up shows here first, most urgent at the top.'},
  {h:'today',sel:'[data-act=qr]',t:'Customer QR code',b:'Print this for the counter. Customers see what’s on and can vote “Loved it” or “Not for me”. It never opens HQ.'},
  {h:'today',sel:'[data-act=kiosk]',t:'Counter screen',b:'Shows the guest coffees full-screen on a tablet or TV. It’s locked with a PIN, so customers can’t get into HQ.'},
@@ -1253,12 +1266,12 @@ async function pushOn(){const pub=SYNC.push&&SYNC.push.publicKey;if(!pub)return 
   try{const r=await swReg();if(!r)throw new Error('the app isn’t installed properly, reload and try again');const sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(pub)});const j=sub.toJSON();
     const {error}=await sbc.from('push_subs').upsert({endpoint:j.endpoint,sub:j,user_id:myUid});if(error)throw error;return 'Alerts are on for this device'}catch(e){return 'Couldn’t turn alerts on: '+(e.message||e)}}
 async function pushOff(){try{const r=await swReg();const sub=r&&await r.pushManager.getSubscription();if(sub){await sbc.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(_){}}
-const SQK=[['espresso','Espresso guest beans (grams)'],['filter','Filter guest beans (grams)'],['stock','A coffee in stock (grams)'],['retail','A retail bag (how many)'],['merch','A merch item (how many)']];
-function sqTargetName(r){if(r.kind==='espresso')return 'whichever espresso guest is on';if(r.kind==='filter')return 'whichever filter guest is on';const x=find(r.kind,r.target);if(!x)return 'an item that’s been deleted';return r.kind==='merch'?[x.type,x.name,x.size].filter(Boolean).join(' '):x.coffee+(x.size?' '+x.size:'')}
+const SQK=[['espresso','Espresso guest beans (grams)'],['filter','Filter guest beans (grams)'],['stock','A coffee in stock (grams)'],['retail','A retail bag (how many)'],['merch','A merch item (how many)'],['gear','Equipment (how many)']];
+function sqTargetName(r){if(r.kind==='espresso')return 'whichever espresso guest is on';if(r.kind==='filter')return 'whichever filter guest is on';const x=find(r.kind,r.target);if(!x)return 'an item that’s been deleted';return r.kind==='merch'||r.kind==='gear'?[x.type,x.name,x.size].filter(Boolean).join(' '):x.coffee+(x.size?' '+x.size:'')}
 async function setupDlg(prefill){formCtx=null;const {data}=await sbc.from('docs').select('id,data').eq('collection','sync');SYNC={};(data||[]).forEach(r=>SYNC[r.id]=r.data||{});
   const ps=await pushState(),ios=/iphone|ipad/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   const al=SYNC.alerts||{},sq=SYNC.square||{},rules=S.settings.squareRules||[],when=t=>t?new Date(t).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'}):'';
-  const opts=k=>k==='stock'?S.stock.map(x=>[x.id,x.coffee+' · '+rname(x.roasterId)]):k==='retail'?S.retail.map(x=>[x.id,x.coffee+(x.size?' '+x.size:'')]):k==='merch'?S.merch.map(x=>[x.id,[x.type,x.name,x.size].filter(Boolean).join(' ')]):[];
+  const opts=k=>k==='stock'?S.stock.map(x=>[x.id,x.coffee+' · '+rname(x.roasterId)]):k==='retail'?S.retail.map(x=>[x.id,x.coffee+(x.size?' '+x.size:'')]):k==='merch'||k==='gear'?S[k].map(x=>[x.id,[x.type,x.name,x.size].filter(Boolean).join(' ')]):[];
   $('#frm').innerHTML=`<h2>Alerts &amp; Square</h2>
    <h3 style="margin:14px 0 4px">Low-stock alerts on this device</h3>
    <p class="meta">${!al.at?'The alerts job hasn’t run yet, so nothing is sent. The setup steps are in the README on GitHub.':`Checked ${esc(when(al.at))}. ${esc(al.msg||'')}`}</p>
@@ -1277,7 +1290,7 @@ async function setupDlg(prefill){formCtx=null;const {data}=await sbc.from('docs'
    <p class="meta" style="margin-top:6px">A rule matches the item name, the item plus its variation (like “Flat white (Oat)”), or a modifier with that name.</p>
    <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Close</button></div>`;
   const ks=$('#frm [name=q-kind]'),ts=$('#frm [name=q-target]'),tl=$('#q-tl'),am=$('#frm [name=q-amt]');
-  ks.onchange=()=>{const k=ks.value,o=opts(k);tl.hidden=!o.length&&!['stock','retail','merch'].includes(k);ts.innerHTML='<option value="">Pick…</option>'+o.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');am.value=['retail','merch'].includes(k)?1:k==='filter'?15:(S.settings.dose||18)};
+  ks.onchange=()=>{const k=ks.value,o=opts(k);tl.hidden=!o.length&&!['stock','retail','merch','gear'].includes(k);ts.innerHTML='<option value="">Pick…</option>'+o.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');am.value=['retail','merch','gear'].includes(k)?1:k==='filter'?15:(S.settings.dose||18)};
   if(!$('#dlg').open)$('#dlg').showModal();if(prefill)$('#frm [name=q-match]').focus()}
 /* public menu snapshot for the customer page */
 let menuWas='';
