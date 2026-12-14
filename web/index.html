@@ -559,6 +559,10 @@ function recipeLines(r){if(!r)return [];const e=r.e||{},f=r.f||{},L=[];
   const fs=[f.grind&&'grind '+f.grind,f.bloom&&lmh(f.bloom)+' bloom',f.flow&&lmh(f.flow)+' flow',f.temp!==''&&f.temp!=null&&f.temp+'°C'].filter(Boolean);
   if(fs.length)L.push(['Filter',fs.join(' · ')]);if(r.notes)L.push(['Notes',r.notes]);return L}
 const recipeBox=r=>{const L=recipeLines(r);return L.length?`<div class="rec">${L.map(([a,b])=>`<div><b>${a}:</b> ${esc(b)}</div>`).join('')}</div>`:''};
+function vRecipes(){const L=S.recipes.slice().sort((a,b)=>String(a.coffee).localeCompare(String(b.coffee)));
+  if(!L.length)return '<div class="empty">No recipes yet. Add one from a coffee’s stock card (“Add recipe”) or the guest card on Today.</div>';
+  return `<div class="grid">${L.map(r=>`<div class="card"><h3>${esc(r.coffee)}</h3><div class="meta">${esc(rname(r.roasterId))}${r.changedOn?' · updated '+nice(r.changedOn):''}</div>${recipeBox(r)||'<p class="meta">Nothing filled in yet.</p>'}
+   <div class="acts"><button class="btn ghost sm" data-act="recipe" data-rid="${esc(r.roasterId)}" data-c="${esc(r.coffee)}">Edit</button><button class="btn ghost sm" data-act="recipedel" data-id="${r.id}">Delete</button></div>${who(r)}</div>`).join('')}</div>`}
 function recipeDlg(rid,coffee){if(!coffee){toast('Add the coffee’s name first');return}const r=recipeFor(rid,coffee)||{},e=r.e||{},f=r.f||{};formCtx={col:'recipe',rid,coffee,id:r.roasterId===rid?r.id:null};
   const num=(n,l,v,ph)=>`<label><span>${l}</span><input name="${n}" type="number" step="any" min="0" inputmode="decimal" value="${esc(v??'')}" placeholder="${ph}"></label>`;
   $('#frm').innerHTML=`<h2>Recipe</h2><p class="meta">${esc(coffee)} · ${esc(rname(rid))}. The team sees the latest dial-in on the stock card and the Today page.</p>
@@ -569,8 +573,8 @@ function recipeDlg(rid,coffee){if(!coffee){toast('Add the coffee’s name first'
    <h3 class="rh">Filter</h3><div class="f2"><label><span>Grind size</span><input name="r-fgrind" autocomplete="off" value="${esc(f.grind??'')}" placeholder="e.g. 22 clicks"></label>${num('r-ftemp','Water temp (°C)',f.temp,'e.g. 94')}</div>
    <div class="f2"><div><div class="lbl">Bloom</div>${seg('r-fbloom',LMH,f.bloom)}</div><div><div class="lbl">Flow rate</div>${seg('r-fflow',LMH,f.flow)}</div></div>
    <label><span>Notes</span><textarea name="r-notes" placeholder="e.g. tastes best a touch coarser in the afternoon">${esc(r.notes||'')}</textarea></label>
-   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">Save recipe</button></div>`;
-  $('#dlg').showModal();ratioMsg()}
+   <div class="acts" style="justify-content:space-between"><div>${formCtx.id?`<button type="button" class="btn no" data-act="recipedel" data-id="${formCtx.id}">Delete</button>`:''}</div><div class="row"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">Save recipe</button></div></div>`;
+  if(!$('#dlg').open)$('#dlg').showModal();ratioMsg()}
 function ratioMsg(){const el=$('#frm').elements,m=$('#ratio');if(!m)return;const d=Number(el['r-edose'].value),y=Number(el['r-eyield'].value),t=Number(el['r-etime'].value);
   m.textContent=d&&y?`Ratio 1:${(y/d).toFixed(1)}${t?', '+(y/t).toFixed(1)+' g a second':''}`:''}
 async function saveRecipe(e){const el=e.target.elements,{rid,coffee,id}=formCtx,v=k=>String(el['r-'+k].value||'').trim(),n=k=>v(k)===''?'':Number(v(k));
@@ -663,8 +667,8 @@ function deskSetup(){if(!desk)return;
       const w=180,h=w*img.naturalHeight/img.naturalWidth;x.drawImage(img,(256-w)/2,(256-h)/2+6,w,h);desk.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{})}catch(_){}};img.src='logo.png';notifSlot();dockBadge();return}
   appSlot()}
 /* ---------- views ---------- */
-const VIEWS=[['today','Needs attention'],['roasters','Roasters'],['samples','Samples'],['orders','Orders'],['stock','Stock'],['rotation','Guest calendar'],['cups','HKliving'],['merch','Merch'],['supplies','Supplies']];
-const GROUPS=[['today','Today',[['today','Needs attention']]],['coffee','Coffee',[['roasters','Roasters'],['samples','Samples'],['orders','Orders'],['rotation','Guest calendar']]],['stock','Stock',[['stock','Coffee & retail'],['merch','Merch'],['cups','HKliving'],['supplies','Supplies']]]];
+const VIEWS=[['today','Needs attention'],['recipes','Recipes'],['roasters','Roasters'],['samples','Samples'],['orders','Orders'],['stock','Stock'],['rotation','Guest calendar'],['cups','HKliving'],['merch','Merch'],['supplies','Supplies']];
+const GROUPS=[['today','Today',[['today','Needs attention']]],['coffee','Coffee',[['roasters','Roasters'],['samples','Samples'],['orders','Orders'],['rotation','Guest calendar'],['recipes','Recipes']]],['stock','Stock',[['stock','Coffee & retail'],['merch','Merch'],['cups','HKliving'],['supplies','Supplies']]]];
 const lastIn={};
 let route='today',rFilter='all',rSearch='';
 function go(r){location.hash=r}
@@ -916,6 +920,7 @@ function vRotation(){
 }
 
 const HEAD={
+ recipes:()=>`<div class="bar"><h2>Recipes</h2></div>`,
  today:()=>{const h=new Date().getHours(),nm=(NAMES[myId]||'').split(' ')[0];return `<div class="bar"><div class="greet" style="flex:1 1 220px"><h2>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}${nm?', '+esc(nm):''}</h2><div class="meta">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div></div><div class="row" style="gap:8px"><button class="btn ghost" data-act="qr">${ic('qr')}QR code</button><button class="btn ghost" data-act="kiosk">${ic('screen')}Customer screen</button></div></div>`},
  roasters:()=>`<div class="bar"><h2>Roasters</h2><button class="btn" data-act="add" data-col="roasters">Add roaster</button></div>
   <div class="bar"><div class="sw"><input id="rq" type="search" autocomplete="off" placeholder="Search name, origin, place, notes…" value="${esc(rSearch)}" aria-controls="sugg"><div id="sugg" class="sugg" role="listbox"></div></div>
@@ -929,7 +934,7 @@ const HEAD={
  cups:()=>`<div class="bar"><h2>HKliving cups &amp; mugs</h2><button class="btn" data-act="add" data-col="cups">Add a colourway</button></div>`,
  rotation:()=>`<div class="bar"><h2>Guest calendar</h2><button class="btn" data-act="add" data-col="rotation">Plan a guest</button></div>`
 };
-const BODY={menu:vMenu,merch:vMerch,supplies:vSupplies,cups:vCups,today:vToday,roasters:vRoasters,samples:vSamples,orders:vOrders,stock:vStock,rotation:vRotation};
+const BODY={recipes:vRecipes,menu:vMenu,merch:vMerch,supplies:vSupplies,cups:vCups,today:vToday,roasters:vRoasters,samples:vSamples,orders:vOrders,stock:vStock,rotation:vRotation};
 
 function shell(){
   document.body.classList.toggle('kiosk',route==='menu');
@@ -999,6 +1004,7 @@ document.addEventListener('click',async e=>{
   else if(act==='fb'){const r=find('rotation',id);await put('rotation',id,{...strip(r),[v]:(Number(r[v])||0)+1});toast(v==='up'?'Nice, noted a happy customer':'Noted')}
   else if(act==='cupsheet')cupSheet(id);
   else if(act==='recipe')recipeDlg(b.dataset.rid,b.dataset.c||'');
+  else if(act==='recipedel'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}if(await del('recipes',id)){toast('Recipe deleted');if($('#dlg').open)$('#dlg').close()}}
   else if(act==='price')priceDlg(b.dataset.rid,b.dataset.c);
   else if(act==='wish')openForm('samples',null,{status:'wish'});
   else if(act==='reqit'){const s=find('samples',id);if(await put('samples',id,{...strip(s),status:'requested',requestedOn:today()})){toast('Moved to Requested');emailFor(s.roasterId,s.coffee==='Roaster’s choice'?'':s.coffee)}}
