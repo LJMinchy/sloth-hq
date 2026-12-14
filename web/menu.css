@@ -2,6 +2,7 @@
 .menu{--cr:#f0e3d5;--nv:#1d2740;--hair:#f0e3d52b;min-height:100vh;min-height:100dvh;background:var(--nv);color:var(--cr);font:16px/1.5 Inter,system-ui,sans-serif;
   padding:max(32px,calc(env(safe-area-inset-top) + 20px)) clamp(18px,5vw,56px) max(32px,calc(env(safe-area-inset-bottom) + 20px));display:flex;flex-direction:column;gap:clamp(22px,4vw,34px);-webkit-font-smoothing:antialiased}
 .menu,.menu *{box-sizing:border-box;min-width:0}
+.menu img{-webkit-touch-callout:none;-webkit-user-drag:none;user-select:none}
 .menu h2{font-family:Outfit,Inter,sans-serif;margin:0}
 .menu .mbrand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
 .menu .mbrand img{height:clamp(84px,22vw,120px);width:auto;margin-bottom:4px;-webkit-touch-callout:none;user-select:none}
