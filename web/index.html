@@ -527,7 +527,8 @@ async function saveRecipe(e){const el=e.target.elements,{rid,coffee,id}=formCtx,
 
 /* ---------- pricing ---------- */
 const TIERS=[0.5,1,1.5];
-const pp=v=>{v=Math.abs(v);return cur()==='£'&&v<1?Math.round(v*100)+'p':cur()+v.toFixed(2)};
+const pp=v=>{const n=Math.round(Math.abs(v)*100);return cur()==='£'&&n<100?n+'p':cur()+(n/100).toFixed(2)};
+const SAME=0.005;
 const tierL=t=>'+'+(cur()==='£'&&t<1?Math.round(t*100)+'p':cur()+t.toFixed(2));
 function guestKg(rid,coffee){const c=ckey(coffee);
   const o=S.orders.filter(o=>o.roasterId===rid&&ckey(o.coffee)===c&&o.status!=='cancelled'&&Number(o.cost)>0&&Number(o.kg)>0).sort((a,b)=>(b.orderedOn||'').localeCompare(a.orderedOn||''))[0];
@@ -537,7 +538,7 @@ function guestKg(rid,coffee){const c=ckey(coffee);
 const doseFor=(rid,c)=>{const r=recipeFor(rid,c);return Number(r&&r.e&&r.e.dose)||Number(S.settings.dose)||18};
 function calc(g,h,dose,vat){const extra=(g-h)*dose/1000,net=t=>vat?t/1.2:t;const tiers=TIERS.map(t=>({t,gain:net(t)-extra,ok:net(t)>=extra-1e-9}));return {extra,tiers,pick:tiers.find(x=>x.ok)||null,need:extra*(vat?1.2:1)}}
 function priceLine(rid,c){const h=Number(S.settings.houseKg),[g]=guestKg(rid,c);if(!h||!g)return '';const r=calc(g,h,doseFor(rid,c),S.settings.vat!==false);
-  return `<div class="fc ${r.pick?'':'hot'}">${r.pick?`Price it at <b>${tierL(r.pick.t)}</b> on top of house.`:`Even ${tierL(1.5)} makes ${pp(r.tiers[2].gain)} less a cup than house.`} <button class="chip" style="min-height:30px;padding:2px 10px" data-act="price" data-rid="${esc(rid)}" data-c="${esc(c)}">Why?</button></div>`}
+  return `<div class="fc ${r.pick?'':'hot'}">${r.pick?(r.extra<SAME?`Costs no more than house: <b>${tierL(r.pick.t)}</b> on top is all extra profit.`:`Price it at <b>${tierL(r.pick.t)}</b> on top of house.`):`Even ${tierL(1.5)} makes ${pp(r.tiers[2].gain)} less profit a cup than house.`} <button class="chip" style="min-height:30px;padding:2px 10px" data-act="price" data-rid="${esc(rid)}" data-c="${esc(c)}">Why?</button></div>`}
 function priceDlg(rid,coffee){formCtx={col:'price'};
   const opts=uniq([...S.stock,...S.rotation.filter(r=>r.end>=today()),...S.samples.filter(s=>s.status==='approved')].filter(x=>x.coffee&&x.roasterId).map(x=>x.roasterId+'|'+x.coffee));
   const cur0=rid&&coffee?rid+'|'+coffee:(opts[0]||'');if(cur0&&!opts.includes(cur0))opts.unshift(cur0);
@@ -556,9 +557,10 @@ function pricePick(){const el=$('#frm').elements,p=el['p-pick'],src=$('#psrc');i
 function priceOut(){const el=$('#frm').elements,o=$('#pout');if(!o)return;const g=Number(el['p-g'].value),h=Number(el['p-h'].value),d=Number(el['p-d'].value)||18,vat=el['p-v'].checked;
   if(!g||!h){o.innerHTML='<p class="meta">Fill in both prices per kg to see which surcharge fits.</p>';return}
   const r=calc(g,h,d,vat);
-  o.innerHTML=`<p style="margin:6px 0">${r.extra>0?`The guest costs <b>${pp(r.extra)} more</b> a cup than house (${d}g).`:`The guest is <b>${pp(r.extra)} cheaper</b> a cup than house, so any surcharge is extra profit.`}</p>
-   <div class="tiers">${r.tiers.map(x=>`<div class="tier ${x===r.pick?'best':x.ok?'ok':'no'}"><b>${tierL(x.t)}</b>${x===r.pick?'<small><strong>Go with this</strong></small>':''}<small>${x.gain>=0?pp(x.gain)+' more':pp(x.gain)+' less'} a cup than house</small></div>`).join('')}</div>
-   <p class="meta">${r.pick?`To break even you’d need ${pp(Math.max(0,r.need))} on top${vat?' (after VAT)':''}. `:`None of the three covers it: you’d need about ${pp(r.need)} on top${vat?' (after VAT)':''}. Fine for a special, or keep it for filter. `}Beans are zero-rated, so VAT only comes off the drink price.</p>`}
+  const same=Math.abs(r.extra)<SAME,keep=vat?' after VAT':'';
+  o.innerHTML=`<p style="margin:6px 0">${same?`Guest and house beans cost <b>the same</b> per cup (${d}g), so whatever you add on top is extra profit.`:r.extra>0?`The guest beans cost <b>${pp(r.extra)} more</b> per cup than house (${d}g).`:`The guest beans are <b>${pp(r.extra)} cheaper</b> per cup than house (${d}g), so whatever you add on top is extra profit.`}</p>
+   <div class="tiers">${r.tiers.map(x=>`<div class="tier ${x===r.pick?'best':x.ok?'ok':'no'}"><b>${tierL(x.t)}</b>${x===r.pick?'<small><strong>Go with this</strong></small>':''}<small>${Math.abs(x.gain)<SAME?'Same profit as house':x.gain>0?pp(x.gain)+' more profit a cup than house'+keep:pp(x.gain)+' less profit a cup than house'+keep}</small></div>`).join('')}</div>
+   <p class="meta">${!r.pick?`None of the three covers it: you’d need about ${pp(r.need)} on the menu price${vat?' (VAT included)':''} to match house profit. Fine for a special, or keep it for filter. `:r.extra<SAME?`The guest costs no more than house, so the smallest surcharge is all extra profit. `:`To match house profit you’d need ${pp(r.need)} on the menu price${vat?' (VAT included)':''}, so ${tierL(r.pick.t)} is the smallest step that covers it. `}${vat?'Profit figures take off the 20% VAT on the drink; beans are zero-rated, so there’s no VAT to reclaim on them.':''}</p>`}
 async function savePrice(e){const el=e.target.elements,h=el['p-h'].value.trim(),d=el['p-d'].value.trim();
   if(await put('settings','main',{...S.settings,houseKg:h===''?'':Number(h),dose:d===''?18:Number(d),vat:el['p-v'].checked})){toast('Saved. Stock cards now show the surcharge');$('#dlg').close()}}
 
