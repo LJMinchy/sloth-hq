@@ -19,6 +19,7 @@ h2{font-family:Outfit,Inter,sans-serif;line-height:1;margin:0}
 .mhead{display:flex;align-items:center;gap:14px}.mhead img{height:clamp(48px,7vw,80px);width:auto}
 .mhead b{display:block;font:700 clamp(20px,3vw,30px) Outfit,sans-serif}.mhead span{opacity:.75}
 .mk{text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.4vw,15px);opacity:.75;margin-bottom:8px}
+.mhstrip{font-size:clamp(13px,1.4vw,16px);opacity:.72;margin:0 0 clamp(16px,2.5vw,28px);line-height:1.5}.mhstrip span{text-transform:uppercase;letter-spacing:.12em;font-size:.8em;margin-right:6px}.mhstrip b{font-weight:600}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,56px)}
 .mnow h2{font-size:clamp(34px,6vw,76px)}
 .mr{font-size:clamp(18px,2.4vw,28px);margin-top:10px;opacity:.9}
@@ -48,7 +49,7 @@ function render(){if(!snap)return;const t=today(),G=snap.guests||[],brews=snap.f
    ${bits.length?`<div class="mb">${bits.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}${g.notes?`<p class="mn">${esc(g.notes)}</p>`:''}
    ${g.bags&&g.bags.length?`<div class="mbag">Take some home: ${g.bags.map(x=>esc([x.size||'bag',x.price].filter(Boolean).join(' '))).join(', ')}</div>`:''}${rateBox(g)}</div>`};
   document.getElementById('m').innerHTML=`<div class="mhead"><img src="logo.png" alt="" width="79" height="64"><div><b>${esc(snap.cafe||'Sloth Coffee Co')}</b><span>What’s on today</span></div></div>
-   <div class="mgrid">${now.length?now.map(card).join(''):'<div class="mnow"><h2>New guest coming soon</h2></div>'}${(h=>h&&h.name?`<div class="mnow mhcard"><div class="mk">House espresso${h.season?' · '+esc(h.season):''}</div><h2>${esc(h.name)}</h2>${h.roaster?`<div class="mr">${esc(h.roaster)}</div>`:''}${(b=>b.length?`<div class="mb">${b.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'')([...String(h.origins||'').split(',').map(x=>x.trim()).filter(Boolean),h.varietal,h.process].filter(Boolean))}${h.notes?`<p class="mn">${esc(h.notes)}</p>`:''}</div>`:'')(snap.house)}</div>
+   ${(h=>h&&h.name?`<div class="mhstrip"><span>House espresso${h.season?' · '+esc(h.season):''}</span> <b>${esc([h.roaster,h.name].filter(Boolean).join(' '))}</b>${[h.origins,h.varietal,h.process].filter(Boolean).map(x=>' · '+esc(x)).join('')}</div>`:'')(snap.house)}<div class="mgrid">${now.length?now.map(card).join(''):'<div class="mnow"><h2>New guest coming soon</h2></div>'}</div>
    ${next.length?`<div class="mnext"><div class="mk">Coming up</div>${next.map(g=>`<div>${snap.filter?lab(g.brew)+': ':''}<b>${esc(g.coffee)}</b> <span>${esc(g.roaster)} · from ${nice(g.start)}</span></div>`).join('')}</div>`:''}
    <div class="foot">Ask us about it at the counter.</div>`}
 const voted=id=>{try{return localStorage.getItem('sloth-vote-'+id)}catch(_){return null}};

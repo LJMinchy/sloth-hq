@@ -175,7 +175,8 @@ input[type=range]{accent-color:var(--navy);border:0;background:none}
 .mb{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.mb span{border:1.5px solid #f0e3d566;border-radius:99px;padding:6px 14px;font-size:clamp(15px,1.8vw,20px)}
 .mn{font-size:clamp(18px,2.6vw,30px);max-width:40ch;margin:18px 0 0;line-height:1.35}
 .mbag{margin-top:16px;font-weight:600;font-size:clamp(15px,1.8vw,20px)}
-.mnext{border-top:1.5px solid #f0e3d533;padding-top:18px;font-size:clamp(16px,2vw,22px)}.mhcard .mk::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.6;margin-right:8px;vertical-align:middle}.mnext div+div{margin-top:6px}.mnext span{opacity:.75}
+.mnext{border-top:1.5px solid #f0e3d533;padding-top:18px;font-size:clamp(16px,2vw,22px)}.mnext div+div{margin-top:6px}.mnext span{opacity:.75}
+.mhstrip{font-size:clamp(13px,1.4vw,16px);opacity:.72;margin:0 0 clamp(16px,2.5vw,28px);line-height:1.5}.mhstrip span{text-transform:uppercase;letter-spacing:.12em;font-size:.8em;margin-right:6px}.mhstrip b{font-weight:600}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,56px)}
 .mgrid .mnow h2{font-size:clamp(34px,6vw,76px)}
 #klogo{-webkit-touch-callout:none;user-select:none}
@@ -474,9 +475,10 @@ function setAuto(el,v){if(!el||v===''||v==null)return false;if(el.value!==''&&!e
 function namePick(){
   const box=$('#nsugg'),inp=FE().name;if(!box||!inp)return;
   if(document.activeElement!==inp){box.style.display='none';return}
-  const q=inp.value.trim().toLowerCase(),have=new Set(S.roasters.map(r=>r.name.toLowerCase()));
-  const L=KNOWN.filter(k=>!have.has(k[0].toLowerCase())&&(!q||(k[0]+' '+k[1]+' '+k[2]).toLowerCase().includes(q))&&k[0].toLowerCase()!==q);
-  box.innerHTML=REGIONS.filter(r=>L.some(k=>k[2]===r)).map(r=>`<div class="sh">${esc(r)}</div>`+L.filter(k=>k[2]===r).sort((a,b)=>a[0].localeCompare(b[0])).map(k=>`<button type="button" role="option" data-pick="${esc(k[0])}"><b>${esc(k[0])}</b><span class="meta">${esc(k[1])}</span></button>`).join('')).join('');
+  const q=inp.value.trim().toLowerCase(),have=new Set(S.roasters.map(r=>r.name.toLowerCase().replace(/ \(example\)$/,'')));
+  const all=[...S.roasters.filter(r=>!/\(example\)$/.test(r.name)).map(r=>[r.name,r.location||'',rRegion(r)||'Region not set',1]),...KNOWN.filter(k=>!have.has(k[0].toLowerCase())).map(k=>[k[0],k[1],k[2],0])];
+  const L=all.filter(k=>(!q||(k[0]+' '+k[1]+' '+k[2]).toLowerCase().includes(q))&&k[0].toLowerCase()!==q);
+  box.innerHTML=[...REGIONS,'Region not set'].filter(r=>L.some(k=>k[2]===r)).map(r=>`<div class="sh">${esc(r)}</div>`+L.filter(k=>k[2]===r).sort((a,b)=>b[3]-a[3]||a[0].localeCompare(b[0])).map(k=>`<button type="button" role="option" data-pick="${esc(k[0])}"><b>${esc(k[0])}</b><span class="meta">${k[3]?'Saved · ':''}${esc(k[1])}</span></button>`).join('')).join('');
   box.style.display=L.length?'block':'none';
 }
 let lkCtl=null;
@@ -827,7 +829,7 @@ function vMenu(){const t=today(),now=usedBrews().map(bw=>S.rotation.filter(r=>br
     ${bits.length?`<div class="mb">${bits.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}${i.notes?`<p class="mn">${esc(i.notes)}</p>`:''}
     ${(b=>b.length?`<div class="mbag">Take some home: ${b.map(x=>esc(x.size||'bag')+(Number(x.price)?' '+money(x.price):'')).join(', ')}</div>`:'')(S.retail.filter(x=>Number(x.qty)>0&&x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee)))}</div>`};
   return `<div class="menu"><div class="mhead"><img src="logo.png" alt="" width="79" height="64" id="klogo" draggable="false"><div><b>${esc(S.settings.cafe||'Sloth Coffee Co')}</b><span>What’s on today</span></div></div>
-   <div class="mgrid">${now.length?now.map(card).join(''):'<div class="mnow"><h2>New guest coming soon</h2></div>'}${(h=>h&&h.name?`<div class="mnow mhcard"><div class="mk">House espresso${h.season?' · '+esc(h.season):''}</div><h2>${esc(h.name)}</h2>${h.roaster?`<div class="mr">${esc(h.roaster)}</div>`:''}${(b=>b.length?`<div class="mb">${b.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'')([...String(h.origins||'').split(',').map(x=>x.trim()).filter(Boolean),h.varietal,h.process].filter(Boolean))}${h.notes?`<p class="mn">${esc(h.notes)}</p>`:''}</div>`:'')(S.settings.house)}</div>
+   ${(h=>h&&h.name?`<div class="mhstrip"><span>House espresso${h.season?' · '+esc(h.season):''}</span> <b>${esc([h.roaster,h.name].filter(Boolean).join(' '))}</b>${[h.origins,h.varietal,h.process].filter(Boolean).map(x=>' · '+esc(x)).join('')}</div>`:'')(S.settings.house)}<div class="mgrid">${now.length?now.map(card).join(''):'<div class="mnow"><h2>New guest coming soon</h2></div>'}</div>
    ${next.length?`<div class="mnext"><div class="mk">Coming up</div>${next.map(r=>`<div>${usedBrews().length>1?brewL(r)+': ':''}<b>${esc(r.coffee||'Guest coffee')}</b> <span>${esc(nm(rname(r.roasterId)))} · from ${nice(r.start)}</span></div>`).join('')}</div>`:''}
 </div>`}
 const pl=x=>/s$/.test(x)?x:x==='Chemex'?x+'es':x+'s';
