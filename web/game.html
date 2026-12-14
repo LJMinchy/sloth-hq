@@ -27,7 +27,7 @@ const best = () => Number(localStorage.getItem('sloth-sprint-best') || 0);
 let board = null; // team leaderboard from HQ
 addEventListener('message', e => { if (e.source === parent && e.data && e.data.type === 'sloth-board') board = e.data.rows; });
 if (parent !== window) parent.postMessage({ type: 'sloth-board-req' }, '*');
-let scroll = 0, lastArrive = -999, holding = false, state = 'ready', t = 0, speed, score, beans, sloth, things, clouds, nextAt, shake = 0, newBest = false;
+let scroll = 0, lastArrive = -999, holding = false, state = 'boot', bootF = 0, fontsOk = false, t = 0, speed, score, beans, sloth, things, clouds, nextAt, shake = 0, newBest = false;
 function reset() {
   speed = 4.2; score = 0; beans = 0; t = 0; newBest = false;
   sloth = { y: 0, vy: 0, on: true, blink: 0 };
@@ -37,6 +37,7 @@ function reset() {
 reset();
 
 function jump() {
+  if (state === 'boot') { if (bootF > 50) bootF = 999; return; }
   if (state === 'ready') { state = 'run'; music.start(true); return; }
   if (state === 'over') { if (t > 30) { reset(); state = 'run'; music.start(true); } return; }
   if (sloth.on) { sloth.vy = -10.5; sloth.on = false; holding = true; sfx('jump'); }
@@ -89,6 +90,7 @@ function spawn() {
 }
 
 function update() {
+  if (state === 'boot') { bootF++; if (bootF >= 130 && fontsOk) { state = 'ready'; t = 0; } return; }
   t++;
   if (state === 'run') {
     speed = Math.min(18, 4.2 + t / 900 + Math.max(0, t - 5400) / 1800);
@@ -202,7 +204,34 @@ function drawFly(o) { // a flying croissant
 function cloud(c) { x.fillStyle = '#f0e3d514'; const r = 22 * c.s * S; x.beginPath(); x.arc(c.x, c.y, r, 0, 7); x.arc(c.x + r, c.y - r * 0.4, r * 1.2, 0, 7); x.arc(c.x + r * 2.2, c.y, r, 0, 7); x.fill(); }
 function text(str, px, py, sizePx, weight = 700, align = 'center', col = CREAM) { x.fillStyle = col; x.font = `${weight} ${sizePx}px Outfit, Inter, sans-serif`; x.textAlign = align; x.fillText(str, px, py); }
 
+const TIPS = ['Hold to jump higher', 'Croissant up high? Stay on the ground', 'Beans are worth 10 points', 'It speeds up. A lot.', 'Your best score goes on the team board'];
+const tip = TIPS[Math.floor(Math.random() * TIPS.length)];
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => fontsOk = true); setTimeout(() => fontsOk = true, 2500);
+function drawBoot() {
+  x.fillStyle = NAVY; x.fillRect(0, 0, W, H);
+  // twinkling bean "stars"
+  for (let i = 0; i < 26; i++) { const sx = (i * 137.5) % W, sy = (i * 71.3) % (H * 0.55); x.fillStyle = `rgba(240,227,213,${0.08 + 0.08 * Math.sin(bootF * 0.07 + i)})`; x.beginPath(); x.ellipse(sx, sy, 3, 4.5, 0.5, 0, 7); x.fill(); }
+  // retro title with a stepped shadow
+  let ts = 64 * Math.min(1.2, S); const ty = H * 0.3;
+  x.font = `800 ${ts}px Outfit, Inter, sans-serif`; x.textAlign = 'center';
+  const tw = x.measureText('SLOTH SPRINT').width; if (tw > W - 40) { ts *= (W - 40) / tw; x.font = `800 ${ts}px Outfit, Inter, sans-serif`; }
+  for (let k = 6; k > 0; k -= 2) { x.fillStyle = k === 6 ? '#0f162a' : '#c8382a'; x.fillText('SLOTH SPRINT', W / 2 + k, ty + k); }
+  x.fillStyle = CREAM; x.fillText('SLOTH SPRINT', W / 2, ty);
+  text('a Sloth Coffee Co game', W / 2, ty + 30 * S, Math.max(13, 15 * S), 500, 'center', '#f0e3d599');
+  // loading bar: the sloth plods along it towards a flat white
+  const p = Math.min(1, bootF / 130), e = 1 - Math.pow(1 - p, 2), bw = Math.min(420, W - 80), bx = (W - bw) / 2, by = H * 0.62, bh = 14 * S;
+  x.fillStyle = '#f0e3d522'; rr(bx, by, bw, bh, bh / 2); x.fill();
+  x.fillStyle = '#c9a27a'; rr(bx, by, Math.max(bh, bw * e), bh, bh / 2); x.fill();
+  for (let i = 0; i < bw * e - 10; i += 22 * S) { x.fillStyle = BEAN; x.beginPath(); x.ellipse(bx + 10 + i, by + bh / 2, 4 * S, 5.5 * S, 0.5, 0, 7); x.fill(); }
+  // finish cup
+  x.save(); x.fillStyle = CREAM; const cx = bx + bw + 8, cyy = by + bh; x.beginPath(); x.moveTo(cx, cyy - 30 * S); x.lineTo(cx + 22 * S, cyy - 30 * S); x.lineTo(cx + 19 * S, cyy); x.lineTo(cx + 3 * S, cyy); x.closePath(); x.fill(); x.fillStyle = NAVY; x.fillRect(cx + 3 * S, cyy - 20 * S, 16 * S, 7 * S); x.restore();
+  const keepState = state; state = 'run'; const tt = t; t = bootF; drawSloth(bx + bw * e - 40 * S, by, true); t = tt; state = keepState;
+  text(p < 1 || !fontsOk ? `Brewing… ${Math.round(e * 100)}%` : 'Ready!', W / 2, by + bh + 34 * S, Math.max(14, 16 * S), 600);
+  let fs = Math.max(12, 14 * S); x.font = `500 ${fs}px Outfit, Inter, sans-serif`; const tw2 = x.measureText('Tip: ' + tip).width; if (tw2 > W - 32) fs *= (W - 32) / tw2;
+  text('Tip: ' + tip, W / 2, by + bh + 62 * S, fs, 500, 'center', '#f0e3d599');
+}
 function draw() {
+  if (state === 'boot') { drawBoot(); return; }
   x.save();
   if (shake) x.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
   x.fillStyle = NAVY; x.fillRect(-20, -20, W + 40, H + 40);
