@@ -885,7 +885,7 @@ function shell(){
   if(route==='menu'){$('#main').innerHTML='<div id="body"></div>';body();return}
   const grp=GROUPS.find(g=>g[2].some(p=>p[0]===route))||GROUPS[0];lastIn[grp[0]]=route;
   $('#nav').innerHTML=GROUPS.map(([k,l,P])=>`<a href="#${lastIn[k]||P[0][0]}" class="${grp[0]===k?'on':''}">${l}</a>`).join('');{const a=$('#nav a.on'),n=$('#nav');if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-40)}
-  $('#main').innerHTML=(grp[2].length>1?`<nav class="subnav" aria-label="${esc(grp[1])}">${grp[2].map(([k,l])=>`<a href="#${k}" class="${route===k?'on':''}" ${route===k?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`:'')+(offline?'<div class="warn">Saving isn’t available in this view. Open this page on claude.ai while signed in to save changes.</div>':'')+HEAD[route]()+'<div id="body"></div><p class="note"><button class="chip" data-act="export">Copy as spreadsheet</button> · Currency: <button class="chip" id="curbtn">'+esc(cur())+'</button><span id="exslot"></span> · <button class="chip" data-act="team">Team</button> · <button class="chip" data-act="setup">Alerts &amp; Square</button> · <button class="chip" data-act="qr">QR code</button> · <button class="chip" data-act="tour">Tour</button></p>';
+  $('#main').innerHTML=(grp[2].length>1?`<nav class="subnav" aria-label="${esc(grp[1])}">${grp[2].map(([k,l])=>`<a href="#${k}" class="${route===k?'on':''}" ${route===k?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`:'')+(offline?'<div class="warn">Saving isn’t available in this view. Open this page on claude.ai while signed in to save changes.</div>':'')+HEAD[route]()+'<div id="body"></div><p class="note"><button class="chip" data-act="export">Copy as spreadsheet</button> · Currency: <button class="chip" id="curbtn">'+esc(cur())+'</button><span id="exslot"></span> · <button class="chip" data-act="team">Team</button> · <button class="chip" data-act="setup">Alerts &amp; Square</button> · <button class="chip" data-act="qr">QR code</button> · <button class="chip" data-act="pinchange">Customer screen PIN</button> · <button class="chip" data-act="tour">Tour</button></p>';
   body();
 }
 function body(){const b=$('#body');if(!b)return;if(!COLS.every(c=>got[c])&&!offline){b.innerHTML='<p class="meta">Loading your coffees…</p>';return}b.innerHTML=BODY[route]();fillNames();dockBadge();const xs=$('#exslot');if(xs&&!xs.querySelector('[data-sure]'))xs.innerHTML=exampleDocs().length?' · <button class="chip" data-act="clearex">Remove example data</button>':''}
@@ -896,11 +896,12 @@ let kioskLocked=false;try{kioskLocked=localStorage.getItem('slothKiosk')==='1'}c
 function setKiosk(on){kioskLocked=on;try{on?localStorage.setItem('slothKiosk','1'):localStorage.removeItem('slothKiosk')}catch(_){}}
 function onHash(){if(!started)return;const h=location.hash.slice(1);if(kioskLocked&&h!=='menu'){if($('#dlg').open)$('#dlg').close();location.hash='menu';if(route!=='menu'){route='menu';shell()}return}route=BODY[h]?h:'today';shell()}
 function pinDlg(mode){formCtx={col:'pin',mode};
-  $('#frm').innerHTML=`<h2>${mode==='set'?'Set a staff PIN':'Staff PIN'}</h2><p class="meta">${mode==='set'?'The customer screen stays locked until someone enters this PIN. To leave it, press and hold the logo for 2 seconds.':'Enter the PIN to go back to Sloth HQ.'}</p>
+  $('#frm').innerHTML=`<h2>${mode==='set'?'Set a staff PIN':mode==='change'?'Change the staff PIN':'Staff PIN'}</h2><p class="meta">${mode==='change'?'Type the new 4-digit PIN. Staff use it to unlock the customer screen.':mode==='set'?'The customer screen stays locked until someone enters this PIN. To leave it, press and hold the logo for 2 seconds.':'Enter the PIN to go back to Sloth HQ.'}</p>
    <label><span>4-digit PIN</span><input name="p-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required style="font-size:24px;letter-spacing:.4em;max-width:180px"></label><p class="meta" id="pinmsg"></p>
-   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">${mode==='set'?'Save and open screen':'Unlock'}</button></div>`;
+   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">${mode==='set'?'Save and open screen':mode==='change'?'Save new PIN':'Unlock'}</button></div>`;
   $('#dlg').showModal();setTimeout(()=>{const i=$('#frm [name=p-pin]');if(i)i.focus()},50)}
 async function savePin(e){const p=e.target.elements['p-pin'].value.trim();if(!/^\d{4}$/.test(p)){$('#pinmsg').textContent='Use 4 numbers';return}
+  if(formCtx.mode==='change'){if(!await put('settings','main',{...S.settings,pin:p}))return;S.settings.pin=p;$('#dlg').close();toast('PIN changed');return}
   if(formCtx.mode==='set'){if(!await put('settings','main',{...S.settings,pin:p}))return;S.settings.pin=p;$('#dlg').close();setKiosk(true);location.hash='menu';return}
   if(p===String(S.settings.pin||'')){$('#dlg').close();setKiosk(false);location.hash='today'}else{$('#pinmsg').textContent='That’s not the PIN';e.target.elements['p-pin'].value=''}}
 let holdT=null;
@@ -960,6 +961,7 @@ document.addEventListener('click',async e=>{
   else if(act==='team'){teamDlg();return}
   else if(act==='qr'){qrDlg();return}
   else if(act==='tour'){tourGo(0);return}
+  else if(act==='pinchange'){pinDlg('change');return}
   else if(act==='qrprint'){qrPrint();return}
   else if(act==='qrsave'){const u=$('#frm [name=q-url]').value.trim();if(u&&!/^https:\/\/\S+$/.test(u)){toast('Use a full https:// address');return}if(await put('settings','main',{...S.settings,siteUrl:u}))toast('Saved. Print the new code');qrDlg();return}
   else if(act==='setup'){setupDlg();return}
