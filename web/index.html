@@ -208,6 +208,12 @@ input[type=range]{accent-color:var(--navy);border:0;background:none}
  .tiers b{font-size:20px}
  dialog form{padding:16px}
 }
+#tourhl{position:fixed;z-index:60;border-radius:14px;box-shadow:0 0 0 3px #f0e3d5,0 0 0 9999px rgba(20,27,46,.62);pointer-events:none;transition:all .25s}
+#tourbox{position:fixed;z-index:61;width:min(340px,calc(100vw - 24px));background:#faf4ee;color:#1d2740;border-radius:16px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.3);transition:top .25s,left .25s}
+#tourbox h3{margin:0 0 6px;font:700 19px Outfit,Inter,sans-serif}#tourbox p{margin:0 0 12px;font-size:15px}
+#tourbox .tn{display:flex;align-items:center;gap:8px}#tourbox .tn span{margin-right:auto;font-size:13px;opacity:.65}
+#tourbox button{font:600 14px Inter,sans-serif;border-radius:99px;padding:8px 14px;min-height:38px;cursor:pointer;border:1.5px solid #1d2740;background:transparent;color:#1d2740}#tourbox button.go{background:#1d2740;color:#f0e3d5}
+@media(prefers-reduced-motion:reduce){#tourhl,#tourbox{transition:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
@@ -876,7 +882,7 @@ function shell(){
   if(route==='menu'){$('#main').innerHTML='<div id="body"></div>';body();return}
   const grp=GROUPS.find(g=>g[2].some(p=>p[0]===route))||GROUPS[0];lastIn[grp[0]]=route;
   $('#nav').innerHTML=GROUPS.map(([k,l,P])=>`<a href="#${lastIn[k]||P[0][0]}" class="${grp[0]===k?'on':''}">${l}</a>`).join('');{const a=$('#nav a.on'),n=$('#nav');if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-40)}
-  $('#main').innerHTML=(grp[2].length>1?`<nav class="subnav" aria-label="${esc(grp[1])}">${grp[2].map(([k,l])=>`<a href="#${k}" class="${route===k?'on':''}" ${route===k?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`:'')+(offline?'<div class="warn">Saving isn’t available in this view. Open this page on claude.ai while signed in to save changes.</div>':'')+HEAD[route]()+'<div id="body"></div><p class="note"><button class="chip" data-act="export">Copy as spreadsheet</button> · Currency: <button class="chip" id="curbtn">'+esc(cur())+'</button><span id="exslot"></span> · <button class="chip" data-act="team">Team</button> · <button class="chip" data-act="setup">Alerts &amp; Square</button> · <button class="chip" data-act="qr">QR code</button></p>';
+  $('#main').innerHTML=(grp[2].length>1?`<nav class="subnav" aria-label="${esc(grp[1])}">${grp[2].map(([k,l])=>`<a href="#${k}" class="${route===k?'on':''}" ${route===k?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`:'')+(offline?'<div class="warn">Saving isn’t available in this view. Open this page on claude.ai while signed in to save changes.</div>':'')+HEAD[route]()+'<div id="body"></div><p class="note"><button class="chip" data-act="export">Copy as spreadsheet</button> · Currency: <button class="chip" id="curbtn">'+esc(cur())+'</button><span id="exslot"></span> · <button class="chip" data-act="team">Team</button> · <button class="chip" data-act="setup">Alerts &amp; Square</button> · <button class="chip" data-act="qr">QR code</button> · <button class="chip" data-act="tour">Tour</button></p>';
   body();
 }
 function body(){const b=$('#body');if(!b)return;if(!COLS.every(c=>got[c])&&!offline){b.innerHTML='<p class="meta">Loading your coffees…</p>';return}b.innerHTML=BODY[route]();fillNames();dockBadge();const xs=$('#exslot');if(xs&&!xs.querySelector('[data-sure]'))xs.innerHTML=exampleDocs().length?' · <button class="chip" data-act="clearex">Remove example data</button>':''}
@@ -949,6 +955,7 @@ document.addEventListener('click',async e=>{
   else if(act==='notif'&&!desk){try{await Notification.requestPermission()}catch(_){}webNotifSlot();if(notifOn)toast('Low-stock alerts are on');return}
   else if(act==='team'){teamDlg();return}
   else if(act==='qr'){qrDlg();return}
+  else if(act==='tour'){tourGo(0);return}
   else if(act==='qrprint'){qrPrint();return}
   else if(act==='qrsave'){const u=$('#frm [name=q-url]').value.trim();if(u&&!/^https:\/\/\S+$/.test(u)){toast('Use a full https:// address');return}if(await put('settings','main',{...S.settings,siteUrl:u}))toast('Saved. Print the new code');qrDlg();return}
   else if(act==='setup'){setupDlg();return}
@@ -1024,6 +1031,33 @@ async function teamDlg(){formCtx=null;const {data,error}=await sbc.from('staff')
    <div class="list" style="margin-bottom:14px">${(data||[]).map(x=>`<div class="att"><div><b>${esc(x.name||x.email)}</b><div class="meta">${esc(x.email)}${x.is_admin?' · admin':''}</div></div>${admin&&!x.is_admin?`<button type="button" class="btn ghost sm" data-act="rmstaff" data-v="${esc(x.email)}">Remove</button>`:''}</div>`).join('')}</div>
    ${admin?`<div class="f2"><label><span>Name</span><input name="t-name" autocomplete="off"></label><label><span>Email</span><input name="t-email" type="email" autocomplete="off"></label></div><button type="button" class="btn" data-act="addstaff">Add to team</button>`:''}
    <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Close</button></div>`;if(!$('#dlg').open)$('#dlg').showModal()}
+/* First-time app tour */
+const TOUR=[
+ {t:'Welcome to Sloth HQ',b:'A one-minute tour of where everything lives. You can skip it and restart it any time from “Tour” at the bottom of the page.'},
+ {h:'today',sel:'#nav',t:'Three areas',b:'Today is your daily check. Coffee covers roasters, samples, orders and the guest calendar. Stock covers beans, retail bags, merch, cups and supplies.'},
+ {h:'today',sel:'#body',t:'Start here each day',b:'Anything that’s running low, needs ordering, or has no guest lined up shows here first, most urgent at the top.'},
+ {h:'today',sel:'[data-act=qr]',t:'Customer QR code',b:'Print this for the counter. Customers see what’s on and can vote “Loved it” or “Not for me”. It never opens HQ.'},
+ {h:'today',sel:'[data-act=kiosk]',t:'Counter screen',b:'Shows the guest coffees full-screen on a tablet or TV. It’s locked with a PIN, so customers can’t get into HQ.'},
+ {h:'roasters',sel:'.subnav',t:'Coffee',b:'Find roasters, request samples, log orders when they arrive, and plan which guest goes on next for espresso and filter.'},
+ {h:'stock',sel:'.subnav',t:'Stock',b:'Tap − and + as things get used. HQ works out when each coffee will run out and when to order.'},
+ {h:'stock',sel:'[data-act=setup]',t:'Alerts & Square',b:'Get low-stock alerts on your phone and a morning email, and let Square sales take stock off automatically.'},
+ {h:'stock',sel:'[data-act=team]',t:'Team',b:'Admins add staff here by email. Everyone signs in with their own password.'},
+ {h:'today',t:'That’s it',b:'Tip: on iPhone, add Sloth HQ to your home screen (Share, then Add to Home Screen) so it opens like an app.'}];
+let tourI=-1,tourChecked=false;
+const tourKey=()=>'sloth-tour-'+(myUid||'');
+function tourEnd(){tourI=-1;['tourhl','tourbox'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove()});try{localStorage.setItem(tourKey(),'1')}catch(_){}removeEventListener('resize',tourPlace)}
+function tourGo(i){if(i<0)return;if(i>=TOUR.length){tourEnd();return}tourI=i;const st=TOUR[i];if(st.h&&location.hash.slice(1)!==st.h)location.hash=st.h;setTimeout(tourDraw,st.h?260:0)}
+function tourDraw(){if(tourI<0)return;const st=TOUR[tourI];let hl=document.getElementById('tourhl'),bx=document.getElementById('tourbox');
+  if(!hl){hl=document.createElement('div');hl.id='tourhl';document.body.append(hl)}if(!bx){bx=document.createElement('div');bx.id='tourbox';bx.setAttribute('role','dialog');bx.setAttribute('aria-live','polite');document.body.append(bx);addEventListener('resize',tourPlace)}
+  bx.innerHTML=`<h3>${esc(st.t)}</h3><p>${esc(st.b)}</p><div class="tn"><span>${tourI+1} of ${TOUR.length}</span>${tourI===0?'<button data-t="end">Skip</button>':`<button data-t="back">Back</button>`}<button class="go" data-t="next">${tourI===TOUR.length-1?'Done':tourI===0?'Show me':'Next'}</button></div>`;
+  bx.onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.t;a==='end'?tourEnd():a==='back'?tourGo(tourI-1):tourGo(tourI+1)};
+  const el=st.sel&&$(st.sel);if(el)el.scrollIntoView({block:'center',behavior:'instant'});setTimeout(tourPlace,60);bx.querySelector('.go').focus({preventScroll:true})}
+function tourPlace(){if(tourI<0)return;const st=TOUR[tourI],hl=document.getElementById('tourhl'),bx=document.getElementById('tourbox');if(!hl||!bx)return;const el=st.sel&&$(st.sel),W=innerWidth,H=innerHeight,bh=bx.offsetHeight,bw=bx.offsetWidth;
+  if(!el){Object.assign(hl.style,{left:W/2+'px',top:H/2+'px',width:'0px',height:'0px'});Object.assign(bx.style,{left:(W-bw)/2+'px',top:Math.max(12,(H-bh)/2)+'px'});return}
+  let r=el.getBoundingClientRect();const pad=6,top=Math.max(4,r.top-pad),bot=Math.min(H-4,r.bottom+pad);Object.assign(hl.style,{left:(r.left-pad)+'px',top:top+'px',width:(r.width+pad*2)+'px',height:Math.max(0,bot-top)+'px'});
+  let y=bot+12;if(y+bh>H-12)y=top-bh-12;if(y<12)y=Math.max(12,H-bh-12);Object.assign(bx.style,{left:Math.min(Math.max(12,r.left),W-bw-12)+'px',top:y+'px'})}
+addEventListener('keydown',e=>{if(tourI>=0&&e.key==='Escape')tourEnd()});
+function tourMaybe(){if(tourChecked||!myUid||kioskLocked||location.hash==='#menu')return;tourChecked=true;let seen=null;try{seen=localStorage.getItem(tourKey())}catch(_){}if(!seen)setTimeout(()=>tourGo(0),700)}
 /* QR code for the public guest page */
 function siteBase(){let u=S.settings.siteUrl||window.SLOTH_CONFIG.site||'';if(!u&&/^https?:/.test(location.protocol))u=location.origin+location.pathname.replace(/[^/]*$/,'');return u.replace(/\/?$/,'/')}
 function menuLink(){return siteBase()+'menu/'}
@@ -1093,7 +1127,7 @@ async function startApp(session){if(started)return;started=true;myUid=myId=sessi
   assets={upload:async f=>{const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'jpg';const path=uid()+'.'+ext;const {error}=await sbc.storage.from('photos').upload(path,f,{contentType:f.type||undefined});if(error)throw error;return {id:path}}};
   sampler=null;desk=null;db=makeDb();onHash();notifSlot();
   const timer=setTimeout(()=>{if(!COLS.every(c=>got[c]))$('#body').innerHTML='<p class="meta">Still loading… check your connection.</p>'},10000);
-  COLS.forEach(c=>db.collection(c).onSnapshot(s=>{S[c]=s.docs.map(d=>({id:d.id,...d.data()}));got[c]=true;if(COLS.every(x=>got[x]))clearTimeout(timer);body();menuSnapshot()},err=>{got[c]=true;toast('Could not load '+c);body()}));
+  COLS.forEach(c=>db.collection(c).onSnapshot(s=>{S[c]=s.docs.map(d=>({id:d.id,...d.data()}));got[c]=true;if(COLS.every(x=>got[x])){clearTimeout(timer);tourMaybe()}body();menuSnapshot()},err=>{got[c]=true;toast('Could not load '+c);body()}));
   db.doc('settings/main').onSnapshot(s=>{S.settings=s.exists?{...s.data()}:{};const n=$('#curbtn');if(n)n.textContent=cur();if(S.settings.cafe)$('#cafe').textContent=S.settings.cafe;body();menuSnapshot()},()=>{});
 }
 sbc.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>{if(session)startApp(session).catch(e=>{started=false;loginView('Signed in, but the app couldn’t load: '+esc(e.message||e)+'. Check the database setup ran.')});else if(ev==='SIGNED_OUT'||ev==='INITIAL_SESSION'){if(keepMsg){keepMsg=false;return}loginView()}},0)});
