@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
+<script src="facts.js"></script>
 <script src="vendor/supabase-2.120.0.js"></script>
 <script src="vendor/qrcode-1.4.4.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -176,6 +177,8 @@ input[type=range]{accent-color:var(--navy);border:0;background:none}
 .mn{font-size:clamp(18px,2.6vw,30px);max-width:40ch;margin:18px 0 0;line-height:1.35}
 .mbag{margin-top:16px;font-weight:600;font-size:clamp(15px,1.8vw,20px)}
 .mnext{border-top:1.5px solid #f0e3d533;padding-top:18px;font-size:clamp(16px,2vw,22px)}.mnext div+div{margin-top:6px}.mnext span{opacity:.75}
+.sfact{max-width:640px;margin:28px auto 8px;text-align:center;font-size:13px;color:var(--mute);line-height:1.5}.sfact b{text-transform:uppercase;letter-spacing:.1em;font-size:11px;margin-right:6px}
+.menu .sfact{color:inherit;opacity:.55;margin:clamp(20px,3vw,36px) 0 0;text-align:left;max-width:none;font-size:clamp(13px,1.3vw,16px)}
 .mhstrip{font-size:clamp(13px,1.4vw,16px);opacity:.72;margin:0 0 clamp(16px,2.5vw,28px);line-height:1.5}.mhstrip span{text-transform:uppercase;letter-spacing:.12em;font-size:.8em;margin-right:6px}.mhstrip b{font-weight:600}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,56px)}
 .mgrid .mnow h2{font-size:clamp(34px,6vw,76px)}
@@ -810,7 +813,7 @@ function variety(){
   const monthName=s=>pd(s).toLocaleDateString('en-GB',{month:'long',year:pd(s).getFullYear()===new Date().getFullYear()?undefined:'numeric'});
   const dims=[['origin','origins',coffeeOrigin,CLASSIC,'Never had a guest from'],['varietal','varietals',r=>cfield(r,'varietal'),['Gesha','SL28','Pink Bourbon','Pacamara','Sidra','Wush Wush','Typica','Caturra','Heirloom'],'Varietals to try'],['process','processes',r=>PLAB(cfield(r,'process')),['Washed','Natural','Honey','Anaerobic'],'Not had yet']];
   const parts=dims.map(([one,many,get,classic,neverL])=>{const served={};
-    past.forEach(r=>{String(get(r)||'').split(/[,\/&]| and /).map(x=>x.trim()).filter(Boolean).forEach(k=>{const K=k.toLowerCase(),e=served[K]=served[K]||{name:k,last:'',n:0,y:0};if(e.last<r.start)e.last=r.start;e.n++;if(r.start>=y)e.y++})});
+    past.forEach(r=>{String(get(r)||'').split(/[,\/&]| and /).map(x=>tidy(x)).filter(Boolean).forEach(k=>{const K=k.toLowerCase(),e=served[K]=served[K]||{name:k,last:'',n:0,y:0};if(e.last<r.start)e.last=r.start;e.n++;if(r.start>=y)e.y++})});
     const E=Object.values(served),thisYear=E.filter(v=>v.y).sort((a,b)=>b.y-a.y);
     const stale=E.filter(v=>daysBetween(v.last,t)>120).sort((a,b)=>a.last.localeCompare(b.last)).slice(0,2);
     const never=classic.filter(c=>!served[c.toLowerCase()]).slice(0,5);
@@ -831,7 +834,7 @@ function vMenu(){const t=today(),now=usedBrews().map(bw=>S.rotation.filter(r=>br
   return `<div class="menu"><div class="mhead"><img src="logo.png" alt="" width="79" height="64" id="klogo" draggable="false"><div><b>${esc(S.settings.cafe||'Sloth Coffee Co')}</b><span>What’s on today</span></div></div>
    ${(h=>h&&h.name?`<div class="mhstrip"><span>House espresso${h.season?' · '+esc(h.season):''}</span> <b>${esc([h.roaster,h.name].filter(Boolean).join(' '))}</b>${[h.origins,h.varietal,h.process].filter(Boolean).map(x=>' · '+esc(x)).join('')}</div>`:'')(S.settings.house)}<div class="mgrid">${now.length?now.map(card).join(''):'<div class="mnow"><h2>New guest coming soon</h2></div>'}</div>
    ${next.length?`<div class="mnext"><div class="mk">Coming up</div>${next.map(r=>`<div>${usedBrews().length>1?brewL(r)+': ':''}<b>${esc(r.coffee||'Guest coffee')}</b> <span>${esc(nm(rname(r.roasterId)))} · from ${nice(r.start)}</span></div>`).join('')}</div>`:''}
-</div>`}
+${window.slothFact?`<p class="sfact"><b>Sloth fact</b> ${esc(window.slothFact())}</p>`:''}</div>`}
 const pl=x=>/s$/.test(x)?x:x==='Chemex'?x+'es':x+'s';
 function vMerch(col='merch'){const L0=S[col],TY=col==='gear'?GEART:MERCHT,what=col==='gear'?'equipment':'merch';
   if(!L0.length)return col==='gear'?'<div class="empty">No equipment logged yet.<div class="acts" style="justify-content:center"><button class="btn" data-act="gearstart">Start with V60s, mini mills and cold brewers</button></div></div>':'<div class="empty">No merch logged yet.<div class="acts" style="justify-content:center"><button class="btn" data-act="merchstart">Start with beanies, caps and reusable cups</button></div></div>';
@@ -1029,7 +1032,7 @@ function shell(){
   if(route==='menu'){$('#main').innerHTML='<div id="body"></div>';body();return}
   const grp=GROUPS.find(g=>g[2].some(p=>p[0]===route))||GROUPS[0];lastIn[grp[0]]=route;
   $('#nav').innerHTML=GROUPS.map(([k,l,P])=>`<a href="#${lastIn[k]||P[0][0]}" class="${grp[0]===k?'on':''}" ${grp[0]===k?'aria-current="page"':''}>${ic(k)}<span>${l}</span></a>`).join('');{const a=$('#nav a.on'),n=$('#nav');if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-40)}
-  $('#main').innerHTML=(grp[2].length>1?`<nav class="subnav" aria-label="${esc(grp[1])}">${grp[2].map(([k,l])=>`<a href="#${k}" class="${route===k?'on':''}" ${route===k?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`:'')+(offline?'<div class="warn">Saving isn’t available in this view. Open this page on claude.ai while signed in to save changes.</div>':'')+HEAD[route]()+'<div id="body"></div><p class="note"><span id="exslot"></span></p></p>';{const a=$('.subnav a.on'),n=$('.subnav');if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2)}
+  $('#main').innerHTML=(grp[2].length>1?`<nav class="subnav" aria-label="${esc(grp[1])}">${grp[2].map(([k,l])=>`<a href="#${k}" class="${route===k?'on':''}" ${route===k?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`:'')+(offline?'<div class="warn">Saving isn’t available in this view. Open this page on claude.ai while signed in to save changes.</div>':'')+HEAD[route]()+'<div id="body"></div><p class="note"><span id="exslot"></span></p></p>'+`${window.slothFact?`<p class="sfact"><b>Sloth fact</b> ${esc(window.slothFact())}</p>`:''}`;{const a=$('.subnav a.on'),n=$('.subnav');if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2)}
   body();
 }
 function body(){const b=$('#body');if(!b)return;if(!COLS.every(c=>got[c])&&!offline){b.innerHTML='<div class="splash"><span>Brewing…</span></div>';return}b.innerHTML=BODY[route]();fillNames();dockBadge();const xs=$('#exslot');if(xs&&!xs.querySelector('[data-sure]'))xs.innerHTML=exampleDocs().length?'<button class="chip" data-act="clearex">Remove example data</button>':''}
