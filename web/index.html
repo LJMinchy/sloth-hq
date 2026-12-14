@@ -222,7 +222,7 @@ nav a{display:inline-flex;align-items:center;gap:8px}
 .hdrbtn{background:transparent;border:1.5px solid #f0e3d555;color:#f0e3d5;border-radius:12px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;font-weight:600}
 .hdrbtn:hover{background:#f0e3d51a}.hdrbtn .ic{width:22px;height:22px}
 .greet h2{font-size:30px}.greet .meta{margin-top:4px;font-size:15px}
-.guests{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-bottom:14px}
+.guests{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-bottom:14px;align-items:start}
 .gcard{background:var(--brew);color:var(--brewink);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
 .gcard .k{text-transform:uppercase;letter-spacing:.12em;font-size:12px;opacity:.7;font-weight:600}
 .gcard h3{font:700 26px/1.1 Outfit,sans-serif}
@@ -232,14 +232,22 @@ nav a{display:inline-flex;align-items:center;gap:8px}
 .gcard .acts{margin-top:8px}.gcard .btn.ghost{color:#f0e3d5;border-color:#f0e3d555}
 .gcard .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .gcard .vr{font-size:13px;opacity:.75;line-height:1.35}
+.gcard summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:4px}.gcard summary::-webkit-details-marker{display:none}
+.gcard .gtop{display:flex;justify-content:space-between;align-items:center}.gcard .gtop .ic{width:20px;height:20px;opacity:.7;transition:transform .2s}.gcard[open] .gtop .ic{transform:rotate(180deg)}
+.gcard .gline{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;font-size:13px}
+.gcard .pill{background:#f0e3d514;border:1px solid #f0e3d533;border-radius:99px;padding:2px 10px;font-weight:600}
+.gcard .pill.out{border-color:#e8806a;background:#e8806a22;color:#ffb3a3}.gcard .pill.low{border-color:#e9b84f;background:#e9b84f1c;color:#f5d58a}
+.gcard .fbc{display:inline-flex;align-items:center;gap:3px;opacity:.75;margin-left:auto}.gcard .fbc .ic{width:14px;height:14px;margin-left:4px}
+.gcard[open] .fbc{display:none}
+.gcard .gbody{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid #f0e3d522}
 .gcard .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .gcard .stats>div{background:#f0e3d50f;border:1px solid #f0e3d522;border-radius:12px;padding:8px 12px;display:flex;flex-direction:column}
 .gcard .stats b{font:700 20px/1.15 Outfit,sans-serif}.gcard .stats small{font-size:12px;opacity:.75}
 .gcard .stats .out{border-color:#e8806a;background:#e8806a22}.gcard .stats .out b{color:#ffb3a3}
 .gcard .stats .low{border-color:#e9b84f;background:#e9b84f1c}
-.gcard .gacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.gcard .gacts .btn{justify-content:center;gap:6px;width:100%}.gcard .gacts .btn b{background:#f0e3d522;border-radius:99px;padding:0 8px;font-size:13px;min-width:22px;text-align:center}
-.gcard .gacts .ic{width:17px;height:17px}
+.gcard .gacts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
+.gcard .gacts .btn{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;width:100%;padding:6px 4px;min-height:40px;white-space:nowrap;font-size:14px}.gcard .gacts .btn b{background:#f0e3d522;border-radius:99px;padding:0 8px;font-size:13px;min-width:22px;text-align:center}
+.gcard .gacts .ic{width:16px;height:16px}.gcard .gacts .btn.sm{font-size:13px;padding:6px 4px;gap:5px}
 .gcard .rec{background:#f0e3d514;border-radius:12px;padding:8px 12px;font-size:14px;margin-top:6px}
 .gcard.none{background:var(--card);color:var(--ink);border:2px dashed var(--line);align-items:flex-start;justify-content:center}
 .empty::before,.sloth::before{content:'';display:block;width:78px;height:64px;margin:0 auto 10px;background:var(--mute);opacity:.55;-webkit-mask:var(--sloth) center/contain no-repeat;mask:var(--sloth) center/contain no-repeat}
@@ -256,7 +264,7 @@ nav a{display:inline-flex;align-items:center;gap:8px}
  main{padding-bottom:110px}
  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
  .greet h2{font-size:23px}
- .gcard{padding:14px 16px}.gcard h3{font-size:22px}
+ .gcard{padding:12px 14px}.gcard h3{font-size:19px}.gcard .r{font-size:14px}.guests{gap:10px}
  .hdrbtn span{display:none}
 }
 .kiosk #nav{display:none}
@@ -741,11 +749,12 @@ function vToday(){
     if(!n)return `<div class="gcard none"><div class="k" style="opacity:1;color:var(--mute)">${lab}</div><b>Nothing on right now</b><button class="btn sm" data-go="rotation" style="margin-top:6px">Plan one</button></div>`;
     const i=shelfInfo('rotation',n.id),bits=[i.origin,i.varietal,i.process].filter(Boolean),st=S.stock.filter(x=>x.roasterId===n.roasterId&&ckey(x.coffee)===ckey(n.coffee)).reduce((a,x)=>a+(Number(x.kg)||0),0),left=daysBetween(t,n.end);
     const chips=[tidy(i.origin),tidy(i.process)].filter(Boolean),vr=tidy(i.varietal),lowAt=Math.max(0,...S.stock.filter(x=>x.roasterId===n.roasterId&&ckey(x.coffee)===ckey(n.coffee)).map(x=>Number(x.lowAt)||0)),low=st<=0?'out':st<lowAt?'low':'';
-    return `<div class="gcard"><div class="k">${lab}</div><h3>${esc(tidy(n.coffee)||'Guest coffee')}</h3><div class="r">${esc(rname(n.roasterId))}${i.place?' · '+esc(i.place):''}</div>
-     ${chips.length||vr?`<div class="chips">${chips.map(b=>`<span>${esc(b)}</span>`).join('')}</div>${vr?`<div class="vr">${esc(vr)}</div>`:''}`:''}
-     <div class="stats"><div class="${low}"><b>${st<=0?'None':+st.toFixed(2)+' kg'}</b><small>${st<=0?'in stock, reorder':'in stock'}</small></div><div><b>${left>0?left:'Last'}</b><small>${left>0?(left===1?'day':'days')+' left as guest':'day as guest'}</small></div></div>
+    const stockTxt=st<=0?'None in stock':+st.toFixed(2)+' kg left',daysTxt=left>0?left+(left===1?' day':' days')+' to go':'Last day';
+    return `<details class="gcard" data-bw="${bw}" ${GOPEN[bw]?'open':''}><summary><div class="gtop"><div class="k">${lab}</div>${ic('chev')}</div><h3>${esc(tidy(n.coffee)||'Guest coffee')}</h3><div class="r">${esc(rname(n.roasterId))}${i.place?' · '+esc(i.place):''}</div>
+     <div class="gline"><span class="pill ${low}">${stockTxt}</span><span class="pill">${daysTxt}</span><span class="fbc">${ic('up')}${Number(n.up)||0} ${ic('down')}${Number(n.down)||0}</span></div></summary>
+     <div class="gbody">${chips.length?`<div class="chips">${chips.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}${vr?`<div class="vr">${esc(vr)}</div>`:''}
      ${recipeBox(recipeFor(n.roasterId,n.coffee))}
-     <div class="gacts"><button class="btn ghost sm" data-act="fb" data-v="up" data-id="${n.id}" aria-label="Liked it">${ic('up')}<span>Liked</span><b>${Number(n.up)||0}</b></button><button class="btn ghost sm" data-act="fb" data-v="down" data-id="${n.id}" aria-label="Not keen">${ic('down')}<span>Not keen</span><b>${Number(n.down)||0}</b></button><button class="btn ghost sm" data-act="recipe" data-rid="${esc(n.roasterId)}" data-c="${esc(n.coffee||'')}">${ic('coffee')}<span>Recipe</span></button><button class="btn ghost sm" data-act="shelf" data-col="rotation" data-id="${n.id}">${ic('tag')}<span>Shelf card</span></button></div></div>`};
+     <div class="gacts"><button class="btn ghost sm" data-act="fb" data-v="up" data-id="${n.id}" aria-label="Liked it">${ic('up')}<b>${Number(n.up)||0}</b></button><button class="btn ghost sm" data-act="fb" data-v="down" data-id="${n.id}" aria-label="Not keen">${ic('down')}<b>${Number(n.down)||0}</b></button><button class="btn ghost sm" data-act="recipe" data-rid="${esc(n.roasterId)}" data-c="${esc(n.coffee||'')}">${ic('coffee')}<span>Recipe</span></button><button class="btn ghost sm" data-act="shelf" data-col="rotation" data-id="${n.id}">${ic('tag')}<span>Shelf</span></button></div></div></details>`};
   return `<div class="guests">${usedBrews().map(gcard).join('')}</div><div class="hero">
     <div class="stat ${A.length?'hot':''}"><b>${A.length}</b>things to look at</div>
     <div class="stat"><b>${newR.length}</b>roasters to try</div>
@@ -759,6 +768,7 @@ function vToday(){
   <div class="list">${A.length?A.map(([c,h,d,g])=>`<div class="att"><span class="dot ${c==='r'?'r':c==='g'?'g':''}"></span><div><b>${esc(h)}</b><div class="meta">${esc(d)}</div></div><button class="btn ghost sm" data-go="${g}">Open</button></div>`).join(''):'<div class="att"><span class="dot g"></span><div><b>All good.</b><div class="meta">Nothing needs doing right now.</div></div></div>'}</div>${lastYear()}${variety()}`;
 }
 
+const GOPEN={};document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('gcard')&&d.dataset.bw)GOPEN[d.dataset.bw]=d.open},true);
 const tidy=v=>String(v??'').trim().replace(/[\s.]+$/,'');
 function fbBtns(r){return `<button class="btn ghost sm" data-act="fb" data-v="up" data-id="${r.id}">Liked it · ${Number(r.up)||0}</button><button class="btn ghost sm" data-act="fb" data-v="down" data-id="${r.id}">Not keen · ${Number(r.down)||0}</button>`}
 const cfield=(r,k)=>{if(r[k])return r[k];const c=ckey(r.coffee);const m=c&&S.samples.find(s=>ckey(s.coffee)===c&&s[k]);return m?m[k]:''};
@@ -1154,7 +1164,7 @@ addEventListener('message',async e=>{const f=$('#gameframe');if(!f||e.source!==f
   if(d.type==='sloth-score'||d.type==='sloth-board-req'){try{const {data,error}=await sbc.from('game_scores').select('user_id,name,best').order('best',{ascending:false}).limit(8);if(error)throw error;
     f.contentWindow.postMessage({type:'sloth-board',rows:(data||[]).map(r=>({name:r.name||'Someone',best:r.best,me:r.user_id===myUid}))},'*')}catch(_){f.contentWindow.postMessage({type:'sloth-board',rows:null},'*')}}});
 /* Icons (simple line drawings, 24px grid) */
-const ICONS={up:'<path d="M7 10v11"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.5l-2.3 8a2 2 0 0 1-1.9 1.5H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3 3 0 0 1 3 3.9Z"/>',down:'<g transform="rotate(180 12 12)"><path d="M7 10v11"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.5l-2.3 8a2 2 0 0 1-1.9 1.5H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3 3 0 0 1 3 3.9Z"/></g>',tag:'<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+const ICONS={chev:'<path d="m6 9 6 6 6-6"/>',up:'<path d="M7 10v11"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.5l-2.3 8a2 2 0 0 1-1.9 1.5H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3 3 0 0 1 3 3.9Z"/>',down:'<g transform="rotate(180 12 12)"><path d="M7 10v11"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.5l-2.3 8a2 2 0 0 1-1.9 1.5H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3 3 0 0 1 3 3.9Z"/></g>',tag:'<path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.5" cy="7.5" r="1.5"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  coffee:'<path d="M4 9h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3c0 1.5 1.5 1.5 1.5 3M12 3c0 1.5 1.5 1.5 1.5 3"/><path d="M5 21h10"/>',
  stock:'<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>',
  settings:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
