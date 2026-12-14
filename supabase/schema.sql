@@ -132,3 +132,29 @@ begin
 end $$;
 revoke all on function public.rate_guest(text, text) from public;
 grant execute on function public.rate_guest(text, text) to anon, authenticated;
+
+-- ===================== Sloth Sprint leaderboard (hidden game) =====================
+create table if not exists public.game_scores (
+  user_id uuid primary key default auth.uid(),
+  name text default '',
+  best int not null default 0,
+  beans int not null default 0,
+  at timestamptz default now()
+);
+alter table public.game_scores enable row level security;
+drop policy if exists "staff read scores" on public.game_scores;
+create policy "staff read scores" on public.game_scores for select using (public.is_staff());
+
+-- Saves a score, keeping each person's best.
+create or replace function public.submit_score(sc int, bn int, nm text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_staff() or sc < 0 or sc > 1000000 then return; end if;
+  insert into game_scores (user_id, name, best, beans, at) values (auth.uid(), left(coalesce(nm, ''), 40), sc, greatest(bn, 0), now())
+  on conflict (user_id) do update set name = excluded.name,
+    beans = case when excluded.best > game_scores.best then excluded.beans else game_scores.beans end,
+    at = case when excluded.best > game_scores.best then now() else game_scores.at end,
+    best = greatest(game_scores.best, excluded.best);
+end $$;
+revoke all on function public.submit_score(int, int, text) from public;
+grant execute on function public.submit_score(int, int, text) to authenticated;

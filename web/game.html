@@ -24,6 +24,9 @@ function size() { const d = devicePixelRatio || 1; W = innerWidth; H = innerHeig
 addEventListener('resize', size); size();
 
 const best = () => Number(localStorage.getItem('sloth-sprint-best') || 0);
+let board = null; // team leaderboard from HQ
+addEventListener('message', e => { if (e.source === parent && e.data && e.data.type === 'sloth-board') board = e.data.rows; });
+if (parent !== window) parent.postMessage({ type: 'sloth-board-req' }, '*');
 let holding = false, state = 'ready', t = 0, speed, score, beans, sloth, things, clouds, nextAt, shake = 0, newBest = false;
 function reset() {
   speed = 3.6; score = 0; beans = 0; t = 0; newBest = false;
@@ -94,7 +97,7 @@ function update() {
       const ow = o.w * S, oh = o.h * S, oy = (o.k === 'bean' || o.k === 'fly') ? G - o.y * S - oh : G - oh;
       if (!o.hit && sx + sw - 14 * S > o.x + 4 * S && sx + 10 * S < o.x + ow - 4 * S && sy + sh - 6 * S > oy + 4 * S && sy + 10 * S < oy + oh) {
         if (o.k === 'bean') { o.hit = true; beans++; score += 10; sfx('bean'); }
-        else { state = 'over'; t = 0; shake = 12; sfx('crash'); music.stop(); const sc = Math.floor(score); if (sc > best()) { localStorage.setItem('sloth-sprint-best', sc); newBest = true; } }
+        else { state = 'over'; t = 0; shake = 12; sfx('crash'); music.stop(); const sc = Math.floor(score); if (sc > best()) { localStorage.setItem('sloth-sprint-best', sc); newBest = true; } if (parent !== window) parent.postMessage({ type: 'sloth-score', score: sc, beans }, '*'); }
       }
     }
     things = things.filter(o => o.x > -80 && !(o.k === 'bean' && o.hit));
@@ -201,7 +204,17 @@ function draw() {
     text(`${Math.floor(score)} points · ${beans} bean${beans === 1 ? '' : 's'}`, W / 2, H * 0.3 + 34 * S, 17 * S, 500, 'center', '#f0e3d5cc');
     if (t > 30) text('Tap to go again', W / 2, H * 0.3 + 70 * S, 18 * S, 600);
   }
+  if ((state === 'ready' || state === 'over') && board && board.length) drawBoard(H * 0.3 + 108 * S);
   x.restore();
+}
+function drawBoard(top) {
+  const rows = board.slice(0, state === 'ready' ? 5 : 8), lh = Math.max(20, 22 * S), w = Math.min(340, W - 40), left = (W - w) / 2;
+  if (top + lh * (rows.length + 1) > G - 10) top = Math.max(H * 0.3 + 80 * S, G - 10 - lh * (rows.length + 1));
+  x.fillStyle = '#0f162a99'; rr(left - 14, top - lh, w + 28, lh * (rows.length + 1) + 14, 14); x.fill();
+  text('Team leaderboard', W / 2, top, Math.max(13, 14 * S), 700, 'center', '#f0e3d5aa');
+  rows.forEach((r, i) => { const yy = top + lh * (i + 1), col = r.me ? '#ffc76b' : CREAM;
+    text(`${i + 1}. ${String(r.name).slice(0, 18)}${r.me ? ' (you)' : ''}`, left, yy, Math.max(14, 15 * S), r.me ? 700 : 500, 'left', col);
+    text(String(r.best), left + w, yy, Math.max(14, 15 * S), 700, 'right', col); });
 }
 requestAnimationFrame(loop);
 })();
