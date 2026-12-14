@@ -481,7 +481,7 @@ function namePick(){
   const q=inp.value.trim().toLowerCase(),have=new Set(S.roasters.map(r=>r.name.toLowerCase().replace(/ \(example\)$/,'')));
   const all=[...S.roasters.filter(r=>!/\(example\)$/.test(r.name)).map(r=>[r.name,r.location||'',rRegion(r)||'Region not set',1]),...KNOWN.filter(k=>!have.has(k[0].toLowerCase())).map(k=>[k[0],k[1],k[2],0])];
   const L=all.filter(k=>(!q||(k[0]+' '+k[1]+' '+k[2]).toLowerCase().includes(q))&&k[0].toLowerCase()!==q);
-  box.innerHTML=[...REGIONS,'Region not set'].filter(r=>L.some(k=>k[2]===r)).map(r=>`<div class="sh">${esc(r)}</div>`+L.filter(k=>k[2]===r).sort((a,b)=>b[3]-a[3]||a[0].localeCompare(b[0])).map(k=>`<button type="button" role="option" data-pick="${esc(k[0])}"><b>${esc(k[0])}</b><span class="meta">${k[3]?'Saved · ':''}${esc(k[1])}</span></button>`).join('')).join('');
+  box.innerHTML=[...REGIONS,'Region not set'].filter(r=>L.some(k=>k[2]===r)).map(r=>`<div class="sh">${esc(r)}</div>`+L.filter(k=>k[2]===r).sort((a,b)=>b[3]-a[3]||a[0].localeCompare(b[0])).map(k=>`<button type="button" role="option" data-pick="${esc(k[0])}"><b>${esc(k[0])}</b><span class="meta">${esc(k[1])}</span></button>`).join('')).join('');
   box.style.display=L.length?'block':'none';
 }
 let lkCtl=null;
