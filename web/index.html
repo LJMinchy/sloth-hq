@@ -358,7 +358,7 @@ const F={
   {k:'size',l:'Bag size',d:'250g',ph:'250g, 1kg…'},{k:'qty',l:'Bags on the shelf',t:'number',d:'0'},
   {k:'price',l:'We sell each for',t:'number'},{k:'cost',l:'We pay per bag',t:'number'},
   {k:'lowAt',l:'Warn me below (bags)',t:'number',d:'3'},{k:'roastDate',l:'Roast date',t:'date'},
-  {k:'notes',l:'Notes',t:'textarea',w:1}]},
+  {k:'notes',l:'Notes',t:'textarea',w:1},{k:'photo',l:'Photo (the bag)',t:'photo',w:1}]},
  merch:{title:'merch',f:[
   {k:'type',l:'Type',t:'select',o:()=>MERCHT.map(x=>[x,x]),d:'Beanie'},{k:'name',l:'Design / colour',ph:'e.g. Navy, cream sloth logo'},
   {k:'size',l:'Size',ph:'One size, S/M/L, 12oz…'},{k:'qty',l:'How many we have',t:'number',d:'0'},
@@ -712,7 +712,7 @@ function vRetail(){const t=today(),from=addDays(t,-30);
    const sold=-(x.log||[]).filter(l=>l.n<0&&l.d>=from).reduce((a,l)=>a+l.n,0),first=(x.log||[]).find(l=>l.n<0),span=first?Math.min(30,Math.max(7,daysBetween(first.d,t)+1)):30,wk=sold/span*7;
    const pr=Number(x.price),co=Number(x.cost),m=pr&&co?pr-co:null;
    return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(x.coffee)}${x.size?' <span class="meta">'+esc(x.size)+'</span>':''}</h3>${low?'<span class="tag bad">Low</span>':''}</div>
-   <div class="meta">${esc(rname(x.roasterId))}${x.roastDate?' · roasted '+nice(x.roastDate):''}</div>
+   <div class="meta">${esc(rname(x.roasterId))}${x.roastDate?' · roasted '+nice(x.roastDate):''}</div>${pic(x)}
    <div class="row" style="justify-content:space-between;margin-top:6px"><b style="font:700 28px Outfit,sans-serif">${q} bag${q===1?'':'s'}</b><span class="meta">${[pr?money(pr)+' each':'',m!=null?money(m)+' profit a bag':''].filter(Boolean).join(' · ')}</span></div>
    <div class="meta">${sold?`Sold ${sold} in the last 30 days${wk>0&&q?`, so about ${Math.max(1,Math.round(q/wk))} week${Math.round(q/wk)===1?'':'s'} left`:''}`:'No sales logged yet'}</div>
    ${x.notes?`<p class="meta" style="margin:6px 0 0">${esc(x.notes)}</p>`:''}
