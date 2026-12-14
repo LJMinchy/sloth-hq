@@ -1021,9 +1021,9 @@ function menuSnapshot(){if(!COLS.every(c=>got[c]))return;const t=today(),until=a
     bags:S.retail.filter(x=>Number(x.qty)>0&&x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee)).map(x=>({size:x.size||'',price:Number(x.price)?money(x.price):''}))}});
   const snap={cafe:S.settings.cafe||'Sloth Coffee Co',filter:usedBrews().length>1,guests};const j=JSON.stringify(snap);if(j===menuWas)return;menuWas=j;
   clearTimeout(menuSnapshot.t);menuSnapshot.t=setTimeout(()=>sbc.from('public_menu').update({data:snap,updated_at:new Date().toISOString()}).eq('id',1).then(({error})=>{if(error)menuWas=''}),1500)}
-let started=false;
+let started=false,keepMsg=false;
 async function startApp(session){if(started)return;started=true;myUid=myId=session.user.id;
-  const {data:ok,error:se}=await sbc.rpc('is_staff');if(se)throw se;if(!ok){started=false;loginView('You’re signed in as '+esc(session.user.email)+', but you’re not on the team yet. Ask an admin to add you on the Team page, then sign in again.');await sbc.auth.signOut();return}
+  const {data:ok,error:se}=await sbc.rpc('is_staff');if(se)throw se;if(!ok){started=false;keepMsg=true;loginView('You’re signed in as '+esc(session.user.email)+', but you’re not on the team yet. Ask an admin to add you on the Team page, then sign in again.');await sbc.auth.signOut();return}
   const {data:st}=await sbc.from('staff').select('name').eq('email',String(session.user.email).toLowerCase()).maybeSingle();
   let nm=(st&&st.name)||'';const {data:pr}=await sbc.from('profiles').select('name').eq('id',myId).maybeSingle();if(pr&&pr.name)nm=pr.name;else await sbc.from('profiles').upsert({id:myId,name:nm||session.user.email.split('@')[0]});
   NAMES[myId]=nm;$('#me').textContent='Signed in as '+(nm||session.user.email)+' · ';{const so=document.createElement('button');so.className='linkbtn';so.style.marginLeft='0';so.textContent='Sign out';so.onclick=async()=>{await sbc.auth.signOut();location.reload()};$('#me').append(so)}
@@ -1034,7 +1034,7 @@ async function startApp(session){if(started)return;started=true;myUid=myId=sessi
   COLS.forEach(c=>db.collection(c).onSnapshot(s=>{S[c]=s.docs.map(d=>({id:d.id,...d.data()}));got[c]=true;if(COLS.every(x=>got[x]))clearTimeout(timer);body();menuSnapshot()},err=>{got[c]=true;toast('Could not load '+c);body()}));
   db.doc('settings/main').onSnapshot(s=>{S.settings=s.exists?{...s.data()}:{};const n=$('#curbtn');if(n)n.textContent=cur();if(S.settings.cafe)$('#cafe').textContent=S.settings.cafe;body();menuSnapshot()},()=>{});
 }
-sbc.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>{if(session)startApp(session).catch(e=>{started=false;loginView('Signed in, but the app couldn’t load: '+esc(e.message||e)+'. Check the database setup ran.')});else if(ev==='SIGNED_OUT'||ev==='INITIAL_SESSION')loginView()},0)});
+sbc.auth.onAuthStateChange((ev,session)=>{setTimeout(()=>{if(session)startApp(session).catch(e=>{started=false;loginView('Signed in, but the app couldn’t load: '+esc(e.message||e)+'. Check the database setup ran.')});else if(ev==='SIGNED_OUT'||ev==='INITIAL_SESSION'){if(keepMsg){keepMsg=false;return}loginView()}},0)});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 }
