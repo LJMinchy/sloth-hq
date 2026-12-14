@@ -1,6 +1,6 @@
 // Minimal service worker: lets phones install Sloth HQ to the home screen and opens instantly.
 // Data always comes live from Supabase; only the app's own files are cached.
-const CACHE = 'sloth-hq-v19';
+const CACHE = 'sloth-hq-v20';
 const FILES = ['./', './index.html', './menu.html', './config.js', './facts.js', './logo.png', './icon-192.png', './vendor/supabase-2.120.0.js', './vendor/qrcode-1.4.4.js', './manifest.webmanifest', './game.html'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Guest coffee · Sloth Coffee Co</title>
 <meta name="theme-color" content="#1d2740">
 <link rel="icon" href="icon-192.png">
@@ -32,7 +32,30 @@ h2{font-family:Outfit,Inter,sans-serif;line-height:1;margin:0}
 .rate button{font:600 17px Inter,system-ui,sans-serif;color:#f0e3d5;background:transparent;border:1.5px solid #f0e3d599;border-radius:99px;padding:10px 20px;min-height:46px;cursor:pointer}
 .rate button:hover{background:#f0e3d51a}.rate button:disabled{opacity:.5;cursor:default}.rate p{margin:0;font-size:17px}
 .sfact{opacity:.6;font-size:clamp(13px,1.3vw,16px);line-height:1.5;margin:clamp(20px,3vw,36px) 0 12px}.sfact b{text-transform:uppercase;letter-spacing:.1em;font-size:.8em;margin-right:6px}
-.foot{margin-top:auto;opacity:.5;font-size:13px}
+.mtop{display:flex;flex-direction:column;gap:clamp(10px,2vw,18px)}.mtop .mhstrip{margin:0}
+.mask{margin:0;opacity:.72;font-size:clamp(14px,1.6vw,18px)}
+.mbot{display:flex;flex-direction:column;gap:clamp(16px,3vw,28px);margin-top:auto}.mbot .sfact{margin:0}
+@media (orientation:portrait){.mgrid .mnow+.mnow{border-top:1.5px solid #f0e3d533;padding-top:clamp(24px,4vw,40px)}}
+@media (orientation:portrait) and (max-width:600px){.menu{padding:max(28px,calc(env(safe-area-inset-top) + 16px)) 22px max(28px,env(safe-area-inset-bottom))}.mhead img{height:52px}.mhstrip span{display:block;margin:0 0 2px}.mnow h2{font-size:clamp(34px,11vw,52px)}.mgrid{gap:36px}.mgrid .mnow+.mnow{border-top:1.5px solid #f0e3d533;padding-top:28px}.mb{gap:0;margin-top:10px}.mb span{border:0;padding:0;font-size:16px;opacity:.85}.mb span+span::before{content:"·";margin:0 8px;opacity:.6}.mask{text-align:center}.mbot{border-top:1.5px solid #f0e3d533;padding-top:20px}.mnext{border:0;padding:0}}
+@media (orientation:landscape) and (min-width:900px){
+ .menu{min-height:100vh;min-height:100dvh;padding:clamp(24px,4.5vh,56px) clamp(32px,4.5vw,72px);gap:clamp(14px,3vh,32px)}
+ .mtop{flex-direction:row;align-items:center;justify-content:space-between;gap:32px}
+ .mtop .mhstrip{text-align:right;max-width:55%;font-size:clamp(13px,1.9vh,17px)}
+ .mhead img{height:clamp(44px,8vh,76px)}.mhead b{font-size:clamp(20px,3.4vh,30px)}
+ .mgrid{grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:clamp(32px,5vw,72px);flex:1;align-content:center}
+ .mgrid .mnow h2,.mnow h2{font-size:clamp(36px,min(5.4vw,8.6vh),88px)}
+ .mk{font-size:clamp(11px,1.7vh,15px)}
+ .mr{font-size:clamp(17px,min(2.2vw,3.3vh),30px);margin-top:8px}
+ .mb{margin-top:clamp(10px,1.8vh,18px)}.mb span{font-size:clamp(14px,min(1.6vw,2.4vh),20px);padding:4px 12px}
+ .mn{font-size:clamp(17px,min(2.2vw,3.4vh),30px);margin-top:clamp(10px,1.8vh,18px)}
+ .mbag{margin-top:clamp(8px,1.6vh,16px);font-size:clamp(14px,min(1.6vw,2.4vh),20px)}
+ .rate{margin-top:clamp(10px,2vh,20px)}.rate span{font-size:14px}.rate button{min-height:40px;padding:8px 18px;font-size:15px}
+ .mask{font-size:clamp(14px,2vh,18px)}
+ .mask{text-align:center}
+ .mbot{display:grid;grid-template-columns:1.2fr 1fr;align-items:end;gap:clamp(24px,4vw,64px);border-top:1.5px solid #f0e3d533;padding-top:clamp(12px,2.2vh,22px)}
+ .mbot .mnext{border:0;padding:0;font-size:clamp(14px,min(1.7vw,2.4vh),20px)}.mbot .sfact{font-size:clamp(12px,1.8vh,15px)}
+ .mbot>:only-child{grid-column:1/-1}
+}
 </style>
 </head>
 <body>
@@ -50,10 +73,10 @@ function render(){if(!snap)return;const t=today(),G=snap.guests||[],brews=snap.f
   const card=g=>{const bits=[g.origin,g.varietal,g.process].filter(Boolean);return `<div class="mnow"><div class="mk">${snap.filter?lab(g.brew)+' guest':'On guest now'}</div><h2>${esc(g.coffee)}</h2><div class="mr">${esc(g.roaster)}${g.place?' · '+esc(g.place):''}</div>
    ${bits.length?`<div class="mb">${bits.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}${g.notes?`<p class="mn">${esc(g.notes)}</p>`:''}
    ${g.bags&&g.bags.length?`<div class="mbag">Take some home: ${g.bags.map(x=>esc([x.size||'bag',x.price].filter(Boolean).join(' '))).join(', ')}</div>`:''}${rateBox(g)}</div>`};
-  document.getElementById('m').innerHTML=`<div class="mhead"><img src="logo.png" alt="" width="79" height="64"><div><b>${esc(snap.cafe||'Sloth Coffee Co')}</b><span>What’s on today</span></div></div>
-   ${(h=>h&&h.name?`<div class="mhstrip"><span>House espresso${h.season?' · '+esc(h.season):''}</span> <b>${esc([h.roaster,h.name].filter(Boolean).join(' '))}</b>${[h.origins,h.varietal,h.process].filter(Boolean).map(x=>' · '+esc(x)).join('')}</div>`:'')(snap.house)}<div class="mgrid">${now.length?now.map(card).join(''):'<div class="mnow"><h2>New guest coming soon</h2></div>'}</div>
-   ${next.length?`<div class="mnext"><div class="mk">Coming up</div>${next.map(g=>`<div>${snap.filter?lab(g.brew)+': ':''}<b>${esc(g.coffee)}</b> <span>${esc(g.roaster)} · from ${nice(g.start)}</span></div>`).join('')}</div>`:''}
-   ${window.slothFact?`<p class="sfact"><b>Sloth fact of the day</b> ${esc(window.slothFact())}</p>`:''}<div class="foot">Ask us about it at the counter.</div>`}
+  document.getElementById('m').innerHTML=`<div class="mtop"><div class="mhead"><img src="logo.png" alt="" width="79" height="64"><div><b>${esc(snap.cafe||'Sloth Coffee Co')}</b><span>What’s on today</span></div></div>
+   ${(h=>h&&h.name?`<div class="mhstrip"><span>House espresso${h.season?' · '+esc(h.season):''}</span> <b>${esc([h.roaster,h.name].filter(Boolean).join(' '))}</b>${[h.origins,h.varietal,h.process].filter(Boolean).map(x=>' · '+esc(x)).join('')}</div>`:'')(snap.house)}</div><div class="mgrid">${now.length?now.map(card).join(''):'<div class="mnow"><h2>New guest coming soon</h2></div>'}</div>
+   ${now.length?'<p class="mask">Want to know more about these coffees? Ask us at the counter.</p>':''}<div class="mbot">${next.length?`<div class="mnext"><div class="mk">Coming up</div>${next.map(g=>`<div>${snap.filter?lab(g.brew)+': ':''}<b>${esc(g.coffee)}</b> <span>${esc(g.roaster)} · from ${nice(g.start)}</span></div>`).join('')}</div>`:''}
+   ${window.slothFact?`<p class="sfact"><b>Sloth fact of the day</b> ${esc(window.slothFact())}</p>`:''}</div>`}
 const voted=id=>{try{return localStorage.getItem('sloth-vote-'+id)}catch(_){return null}};
 function rateBox(g){if(!g.id)return '';const v=voted(g.id);return `<div class="rate" data-id="${esc(g.id)}">${v?`<p>Thanks for telling us${v==='up'?'. Glad you loved it!':'. Noted for next time.'}</p>`:`<span>Tried it? Tell us what you think</span><button data-v="up">Loved it</button><button data-v="down">Not for me</button>`}</div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('.rate button');if(!b)return;const box=b.closest('.rate'),id=box.dataset.id,v=b.dataset.v;
