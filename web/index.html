@@ -606,6 +606,7 @@ $('#frm').addEventListener('change',async e=>{if(e.target.id!=='restorefile'||!e
   for(let i=0;i<rows.length;i+=200){m.textContent=`Restoring ${Math.min(i+200,rows.length)} of ${rows.length}…`;const {error}=await sbc.from('docs').upsert(rows.slice(i,i+200));if(error){m.textContent='Stopped: '+error.message;return}}
   m.textContent=`Restored ${rows.length} items. Reloading…`;setTimeout(()=>location.reload(),1200)});
 function confirmRestore(n,at){const m=$('#bkmsg'),k=n+'|'+at;if(confirmRestore.k===k)return true;confirmRestore.k=k;m.textContent=`This backup has ${n} items${at?' from '+new Date(at).toLocaleDateString('en-GB'):''}. Items with the same id will be replaced, nothing else is deleted. Choose the same file again to go ahead.`;$('#restorefile').value='';return false}
+$('#frm').addEventListener('change',e=>{if(e.target.name==='rp-roaster'||e.target.name==='rp-coffee'){const el=$('#frm').elements,rid=el['rp-roaster'].value,cf=el['rp-coffee'].value.trim(),ex=rid&&cf&&recipeFor(rid,cf);if(ex&&ex.roasterId===rid){recipeDlg(rid,ex.coffee);toast('You already have a recipe for that one, so it’s open to edit');return}}if(e.target.name==='rp-roaster'){const d=$('#dl-rpc');if(d)d.innerHTML=DL.coffees(e.target.value).map(c=>`<option value="${esc(c)}">`).join('')}});
 $('#frm').addEventListener('input',e=>{if(e.target.name==='ri-location'){const g=regionFor(e.target.value),rs=$('#frm [name=ri-region]');if(g&&rs&&(rs.value===''||rs.dataset.auto)){rs.value=g;rs.dataset.auto=1}}if(e.target.name==='f-location'&&formCtx&&formCtx.col==='roasters'){const g=regionFor(e.target.value),rs=FE().region;if(g&&rs&&(rs.value===''||rs.dataset.auto)){rs.value=g;rs.dataset.auto=1}}if(formCtx&&formCtx.col==='recipe')ratioMsg();if(formCtx&&formCtx.col==='price')priceOut()});
 $('#frm').addEventListener('change',e=>{if(formCtx&&formCtx.col==='price'){if(e.target.name==='p-pick')pricePick();priceOut();return}const n=(e.target.name||'').replace(/^f-/,'');if(n&&formCtx)autoFill(formCtx.col,n)});
 $('#frm').addEventListener('submit',async e=>{
@@ -693,12 +694,13 @@ function vRecipes(){return HEAD._recbar()+'<div id="reclist">'+recList()+'</div>
 function recList(){const t=today(),q=recQ.trim().toLowerCase(),has=o=>o&&Object.values(o).some(v=>v!==''&&v!=null);
   const L=S.recipes.filter(r=>(!q||[r.coffee,rname(r.roasterId),r.notes,(r.e||{}).notes,(r.f||{}).notes].join(' ').toLowerCase().includes(q))&&(!recF||(recF==='e'?has(r.e):recF==='f'?has(r.f):S.rotation.some(g=>g.start<=t&&g.end>=t&&g.roasterId===r.roasterId&&ckey(g.coffee)===ckey(r.coffee))))).sort((a,b)=>String(a.coffee).localeCompare(String(b.coffee)));
   if(!L.length&&S.recipes.length)return '<div class="empty">No recipes match that. Try another word or tap All.</div>';
-  if(!L.length)return '<div class="empty">No recipes yet. Add one from a coffee’s stock card (“Add recipe”) or the guest card on Today.</div>';
+  if(!L.length)return '<div class="empty">No recipes yet. Tap “+ Add recipe”, or add one from a coffee’s stock card or the guest card on Today.</div>';
   return `<div class="grid">${L.map(r=>`<div class="card"><h3>${esc(tidy(r.coffee))}</h3><div class="meta">${esc(rname(r.roasterId))}${r.changedOn?' · updated '+nice(r.changedOn):''}</div>${recipeBox(r)||'<p class="meta">Nothing filled in yet.</p>'}
    <div class="acts"><button class="btn ghost sm" data-act="recipe" data-rid="${esc(r.roasterId)}" data-c="${esc(r.coffee)}">Edit</button><button class="btn ghost sm" data-act="recipedel" data-id="${r.id}">Delete</button></div>${who(r)}</div>`).join('')}</div>`}
-function recipeDlg(rid,coffee){if(!coffee){toast('Add the coffee’s name first');return}const r=recipeFor(rid,coffee)||{},e=r.e||{},f=r.f||{};formCtx={col:'recipe',rid,coffee,id:r.roasterId===rid?r.id:null};
+function recipeDlg(rid,coffee,pick){if(!coffee&&!pick){toast('Add the coffee’s name first');return}const r=pick?{}:recipeFor(rid,coffee)||{},e=r.e||{},f=r.f||{};formCtx={col:'recipe',rid,coffee,pick:!!pick,id:r.roasterId===rid?r.id:null};
   const num=(n,l,v,ph)=>`<label><span>${l}</span><input name="${n}" type="number" step="any" min="0" inputmode="decimal" value="${esc(v??'')}" placeholder="${ph}"></label>`;
-  $('#frm').innerHTML=`<h2>Recipe</h2><p class="meta">${esc(coffee)} · ${esc(rname(rid))}. The team sees the latest dial-in on the stock card and the Today page.</p>
+  const t0=today(),cur=S.rotation.find(g=>g.start<=t0&&g.end>=t0&&!recipeFor(g.roasterId,g.coffee)),prid=pick?(cur?cur.roasterId:''):rid;
+  $('#frm').innerHTML=`<h2>${pick?'New recipe':'Recipe'}</h2>${pick?`<p class="meta">Pick the coffee, then add the espresso and/or filter dial-in.</p><div class="f2"><label><span>Roaster</span><select name="rp-roaster" required><option value="">Choose…</option>${rOpts().map(([v,l])=>`<option value="${esc(v)}" ${v===prid?'selected':''}>${esc(l)}</option>`).join('')}</select></label><label><span>Coffee</span><input name="rp-coffee" autocomplete="off" list="dl-rpc" required value="${esc(pick&&cur?tidy(cur.coffee):'')}" placeholder="e.g. Halo Beriti"><datalist id="dl-rpc">${DL.coffees(prid).map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label></div>`:`<p class="meta">${esc(coffee)} · ${esc(rname(rid))}. The team sees the latest dial-in on the stock card and the Today page.</p>`}
    <h3 class="rh">Espresso</h3><div class="f2">${num('r-edose','Dose in (g)',e.dose,'e.g. 18')}<label><span>Grind size</span><input name="r-egrind" autocomplete="off" value="${esc(e.grind??'')}" placeholder="e.g. 2.4"></label>
    ${num('r-etime','Extraction time (seconds)',e.time,'e.g. 28')}${num('r-eyield','Yield out (g)',e.yield,'e.g. 40')}</div>
    <p class="meta" id="ratio" style="margin:-4px 0 10px"></p>
@@ -710,7 +712,7 @@ function recipeDlg(rid,coffee){if(!coffee){toast('Add the coffee’s name first'
   if(!$('#dlg').open)$('#dlg').showModal();ratioMsg()}
 function ratioMsg(){const el=$('#frm').elements,m=$('#ratio');if(!m)return;const d=Number(el['r-edose'].value),y=Number(el['r-eyield'].value),t=Number(el['r-etime'].value);
   m.textContent=d&&y?`Ratio 1:${(y/d).toFixed(1)}${t?', '+(y/t).toFixed(1)+' g a second':''}`:''}
-async function saveRecipe(e){const el=e.target.elements,{rid,coffee,id}=formCtx,v=k=>String(el['r-'+k].value||'').trim(),n=k=>v(k)===''?'':Number(v(k));
+async function saveRecipe(e){const el=e.target.elements;let {rid,coffee,id}=formCtx;if(formCtx.pick){rid=el['rp-roaster'].value;coffee=el['rp-coffee'].value.trim();if(!rid||!coffee){toast('Pick the roaster and coffee first');return}const ex=recipeFor(rid,coffee);id=ex&&ex.roasterId===rid?ex.id:null}const v=k=>String(el['r-'+k].value||'').trim(),n=k=>v(k)===''?'':Number(v(k));
   const o={roasterId:rid,coffee,e:{dose:n('edose'),grind:v('egrind'),time:n('etime'),yield:n('eyield'),button:v('ebutton'),press:v('epress')},f:{grind:v('fgrind'),bloom:v('fbloom'),flow:v('fflow'),temp:n('ftemp')},notes:v('notes').slice(0,500),createdOn:(id&&(find('recipes',id)||{}).createdOn)||today()};
   if(await put('recipes',id||uid(),o)){$('#dlg').close();toast('Recipe saved')}}
 
@@ -1065,7 +1067,7 @@ function vRotation(){
 }
 
 const HEAD={
- recipes:()=>`<div class="bar"><h2>Recipes</h2></div>`,
+ recipes:()=>`<div class="bar"><h2>Recipes</h2><button class="btn" data-act="recipeadd">+ Add recipe</button></div>`,
  _recbar:()=>`${S.recipes.length>3?`<div class="bar recbar"><input id="recq" type="search" autocomplete="off" placeholder="Search coffee, roaster, notes…" value="${esc(recQ)}" style="flex:1 1 220px"><div class="row" style="gap:6px">${[['','All'],['e','Espresso'],['f','Filter'],['now','On now']].map(([v,l])=>`<button type="button" class="btn ${recF===v?'':'ghost'} sm" data-recf="${v}">${l}</button>`).join('')}</div></div>`:''}`,
  today:()=>{const h=new Date().getHours(),nm=(NAMES[myId]||'').split(' ')[0];return `<div class="bar"><div class="greet" style="flex:1 1 220px"><h2>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}${nm?', '+esc(nm):''}</h2><div class="meta">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div></div><div class="row" style="gap:8px"><button class="btn ghost" data-act="qr">${ic('qr')}QR code</button><button class="btn ghost" data-act="kiosk">${ic('screen')}Customer screen</button></div></div>`},
  roasters:()=>`<div class="bar"><h2>Roasters</h2><button class="btn" data-act="add" data-col="roasters">Add roaster</button></div>
@@ -1170,6 +1172,7 @@ document.addEventListener('click',async e=>{
   else if(act==='fb'){const r=find('rotation',id);await put('rotation',id,{...strip(r),[v]:(Number(r[v])||0)+1});toast(v==='up'?'Nice, noted a happy customer':'Noted')}
   else if(act==='cupsheet')cupSheet(id);
   else if(act==='recipe')recipeDlg(b.dataset.rid,b.dataset.c||'');
+  else if(act==='recipeadd')recipeDlg('','',1);
   else if(act==='recipedel'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}if(await del('recipes',id)){toast('Recipe deleted');if($('#dlg').open)$('#dlg').close()}}
   else if(act==='price')priceDlg(b.dataset.rid,b.dataset.c);
   else if(act==='wish')openForm('samples',null,{status:'wish'});
