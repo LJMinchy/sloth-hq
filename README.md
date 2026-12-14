@@ -18,7 +18,7 @@ New here? Sign in and the app gives you a one-minute tour. You can replay it wit
 - iPhone: open HQ in Safari, tap Share, then **Add to Home Screen**.
 - Android: open HQ in Chrome, then tap **Install app**.
 
-**Install on a computer:** download from [Releases](https://github.com/LJMinchy/sloth-hq/releases). The apps aren't code-signed, so the first time:
+**Install on a computer:** download from [Releases](https://github.com/LJMinchy/sloth-hq/releases). The app opens the live site, so it always has the latest features without reinstalling. The apps aren't code-signed, so the first time:
 - Windows: at "Windows protected your PC", click **More info**, then **Run anyway**.
 - Mac: right-click the app, choose **Open**, then **Open** again.
 
