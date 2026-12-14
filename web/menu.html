@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guest coffee · Sloth Coffee Co</title>
+<meta name="theme-color" content="#1d2740">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="vendor/supabase-2.120.0.js"></script>
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#1d2740;color:#f0e3d5;font:16px/1.5 Inter,system-ui,sans-serif}
+h2{font-family:Outfit,Inter,sans-serif;line-height:1;margin:0}
+.menu{min-height:100vh;padding:clamp(20px,5vw,64px);padding-top:max(clamp(20px,5vw,64px),env(safe-area-inset-top));display:flex;flex-direction:column;gap:clamp(18px,3vw,36px)}
+.mhead{display:flex;align-items:center;gap:14px}.mhead img{height:clamp(48px,7vw,80px);width:auto}
+.mhead b{display:block;font:700 clamp(20px,3vw,30px) Outfit,sans-serif}.mhead span{opacity:.75}
+.mk{text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.4vw,15px);opacity:.75;margin-bottom:8px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,56px)}
+.mnow h2{font-size:clamp(34px,6vw,76px)}
+.mr{font-size:clamp(18px,2.4vw,28px);margin-top:10px;opacity:.9}
+.mb{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.mb span{border:1.5px solid #f0e3d566;border-radius:99px;padding:6px 14px;font-size:clamp(15px,1.8vw,20px)}
+.mn{font-size:clamp(18px,2.6vw,30px);max-width:40ch;margin:18px 0 0;line-height:1.35}
+.mbag{margin-top:16px;font-weight:600;font-size:clamp(15px,1.8vw,20px)}
+.mnext{border-top:1.5px solid #f0e3d533;padding-top:18px;font-size:clamp(16px,2vw,22px)}.mnext div+div{margin-top:6px}.mnext span{opacity:.75}
+.foot{margin-top:auto;opacity:.5;font-size:13px}
+</style>
+</head>
+<body>
+<div class="menu" id="m"><div class="mhead"><img src="logo.png" alt="Sloth Coffee Co" width="79" height="64"><div><b>Sloth Coffee Co</b><span>Guest coffee</span></div></div><p>Loading…</p></div>
+<script>
+{
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nice=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+const sb=window.supabase.createClient(window.SLOTH_CONFIG.url,window.SLOTH_CONFIG.key,{auth:{persistSession:false}});
+let snap=null;
+function render(){if(!snap)return;const t=today(),G=snap.guests||[],brews=snap.filter?['espresso','filter']:['espresso'],lab=b=>b==='filter'?'Filter':'Espresso';
+  const now=brews.map(b=>G.filter(g=>g.brew===b&&g.start<=t&&g.end>=t).sort((a,c)=>c.start.localeCompare(a.start))[0]).filter(Boolean);
+  const next=G.filter(g=>g.start>t).sort((a,c)=>a.start.localeCompare(c.start)).slice(0,3);
+  const card=g=>{const bits=[g.origin,g.varietal,g.process].filter(Boolean);return `<div class="mnow"><div class="mk">${snap.filter?lab(g.brew)+' guest':'On guest now'}</div><h2>${esc(g.coffee)}</h2><div class="mr">${esc(g.roaster)}${g.place?' · '+esc(g.place):''}</div>
+   ${bits.length?`<div class="mb">${bits.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}${g.notes?`<p class="mn">${esc(g.notes)}</p>`:''}
+   ${g.bags&&g.bags.length?`<div class="mbag">Take some home: ${g.bags.map(x=>esc([x.size||'bag',x.price].filter(Boolean).join(' '))).join(', ')}</div>`:''}</div>`};
+  document.getElementById('m').innerHTML=`<div class="mhead"><img src="logo.png" alt="" width="79" height="64"><div><b>${esc(snap.cafe||'Sloth Coffee Co')}</b><span>Guest coffee</span></div></div>
+   <div class="mgrid">${now.length?now.map(card).join(''):'<div class="mnow"><h2>New guest coming soon</h2></div>'}</div>
+   ${next.length?`<div class="mnext"><div class="mk">Coming up</div>${next.map(g=>`<div>${snap.filter?lab(g.brew)+': ':''}<b>${esc(g.coffee)}</b> <span>${esc(g.roaster)} · from ${nice(g.start)}</span></div>`).join('')}</div>`:''}
+   <div class="foot">Ask us about it at the counter.</div>`}
+async function load(){const {data}=await sb.from('public_menu').select('data').eq('id',1).maybeSingle();if(data){snap=data.data;render()}}
+load();sb.channel('menu').on('postgres_changes',{event:'*',schema:'public',table:'public_menu'},p=>{if(p.new&&p.new.data){snap=p.new.data;render()}}).subscribe();
+setInterval(()=>{load()},10*60*1000);
+}
+</script>
+</body>
+</html>

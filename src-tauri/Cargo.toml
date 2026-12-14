@@ -1,0 +1,15 @@
+[package]
+name = "sloth-hq"
+version = "1.0.0"
+description = "Sloth HQ"
+edition = "2021"
+
+[lib]
+name = "sloth_hq_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }

@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sloth HQ</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d2740">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sloth HQ">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<script src="config.js"></script>
+<script src="vendor/supabase-2.120.0.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f0e3d5,#141b2e);--card:light-dark(#faf4ee,#1d2740);--ink:light-dark(#1d2740,#f0e3d5);--mute:light-dark(#5a6278,#b8b3b0);--navy:light-dark(#1d2740,#f0e3d5);--navyink:light-dark(#f0e3d5,#1d2740);
+--line:light-dark(#dccbb8,#2e3a58);--brew:#1d2740;--brewink:#f0e3d5;--cherry:light-dark(#c8382a,#ff7a63);--cherrybg:light-dark(#fde7e3,#3b1a15);
+--leaf:light-dark(#2f7a47,#7fd39a);--leafbg:light-dark(#e3f3e8,#16301f);--amber:light-dark(#9a5b00,#ffc76b);--amberbg:light-dark(#fff1d6,#3a2a10)}
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--focus,#1d2740);outline-offset:2px}
+header{background:var(--brew);color:var(--brewink);padding:18px 16px 0}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:16px}
+header .wrap{padding:0}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:clamp(26px,5vw,36px);flex:1}
+.top small{display:block;font:500 14px Inter,sans-serif;opacity:.75;margin-top:4px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:16px;scrollbar-width:none}
+nav a{flex:none;color:var(--brewink);text-decoration:none;padding:12px 14px;border-radius:12px 12px 0 0;font-weight:600;opacity:.8;min-height:44px}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+main{padding:20px 0 60px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.bar h2{font-size:28px;flex:1 1 200px}
+.btn{border:0;border-radius:12px;min-height:44px;padding:10px 16px;font-weight:600;background:var(--navy);color:var(--navyink)}
+.btn.ok{color:light-dark(#fff,#1d2740)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn.ok{background:var(--leaf)}
+.btn.no{background:transparent;color:var(--cherry);border:1.5px solid var(--cherry)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.card h3{font-size:19px}
+.meta{color:var(--mute);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--line);color:var(--ink)}
+.tag.new{background:var(--amberbg);color:var(--amber)}.tag.good{background:var(--leafbg);color:var(--leaf)}.tag.bad{background:var(--cherrybg);color:var(--cherry)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;min-height:40px;font-weight:500}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select,textarea{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+textarea{min-height:80px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}
+label span{display:block;margin-bottom:4px}
+.empty{padding:28px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:16px}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font:700 40px/1 Outfit,sans-serif}
+.stat.hot b{color:var(--cherry)}
+.att{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.att:last-child{border:0}
+.att .dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--amber)}
+.att .dot.r{background:var(--cherry)}.att .dot.g{background:var(--leaf)}
+.att div{flex:1}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0;margin-bottom:22px}
+.sec{font-size:22px;margin:6px 0 10px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.try{background:var(--brew);color:var(--brewink);border-radius:16px;padding:18px 20px;margin-bottom:22px}
+.try .meta{color:#c9c2bc}
+.try .btn:not(.ghost){background:#f0e3d5;color:#1d2740}
+:root{--focus:light-dark(#1d2740,#f0e3d5)}
+.try h3{font-size:24px;margin:4px 0}
+.kan{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+.col{scroll-snap-align:start;background:light-dark(#e6d5c3,#192238);border-radius:16px;padding:10px}
+.col h3{font-size:17px;padding:4px 6px 10px;display:flex;justify-content:space-between}
+.col .card{margin-bottom:10px}
+.meter{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 2px}
+.meter i{display:block;height:100%;background:var(--leaf)}
+.meter i.low{background:var(--cherry)}
+.wk{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:start;padding:12px 16px;border-bottom:1px solid var(--line)}
+.wk:last-child{border:0}
+.wk .d{font-weight:600}
+.wk.now{background:var(--leafbg)}
+.gap{color:var(--cherry);font-weight:600}
+dialog{border:0;border-radius:18px;padding:0;width:min(560px,96vw);background:var(--bg);color:var(--ink);max-height:92vh}
+dialog::backdrop{background:#0008}
+dialog form{padding:20px}
+dialog h2{font-size:24px;margin-bottom:14px}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;display:none;z-index:9;max-width:92vw}
+.note{font-size:13px;color:var(--mute);margin-top:30px}
+a{color:var(--cherry)}
+.thumb{width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin:8px 0}
+.who{font-size:13px;color:var(--mute);margin-top:6px}
+.spend{margin-bottom:22px;padding:14px 16px}
+.sb{display:grid;grid-template-columns:minmax(0,9em) 1fr auto;gap:10px;align-items:center;margin:6px 0}
+.sb .meter{margin:0;height:12px}
+.sb .meter i{background:var(--cherry)}
+pre.mail{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;font:15px/1.5 Inter,sans-serif;margin:0 0 12px}
+#me{display:block;font:500 13px Inter,sans-serif;opacity:.7;margin-top:2px}
+.sw{position:relative;flex:1 1 240px}
+.sugg{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0003;z-index:5;overflow:hidden}
+.sugg button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;min-height:44px}
+.sugg button:last-child{border:0}
+#nsugg{max-height:320px;overflow-y:auto}
+.sh{position:sticky;top:0;background:var(--brew);color:var(--brewink);font-size:13px;font-weight:600;padding:6px 14px}.sugg button:hover,.sugg button:focus{background:var(--amberbg)}
+.filled{background:var(--leafbg)!important;transition:background .6s}
+details.ai{background:var(--card);border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}
+details.ai summary{font-weight:600;cursor:pointer;min-height:28px}
+details.ai textarea{margin-top:8px}
+.fc{margin-top:8px;font-size:14px;padding:8px 10px;border-radius:10px;background:var(--leafbg);color:var(--ink)}
+.fc.hot{background:var(--cherrybg)}
+.team{margin-top:8px;padding:8px 10px;border-radius:10px;background:light-dark(#efe4d8,#232d48)}
+.team .sb{grid-template-columns:5.5em 1fr 2em;margin:3px 0;gap:8px}.team .meter{height:8px}.team .meter i{background:var(--navy)}
+input[type=range]{accent-color:var(--navy);border:0;background:none}
+.stars{position:relative;display:inline-flex;flex:none;min-width:max-content;line-height:0;vertical-align:middle;--s:40px}
+.stars.sm{--s:16px}.stars.md{--s:22px}
+.stars .sbg,.stars .sfg{display:flex;white-space:nowrap}
+.stars .sfg{position:absolute;inset:0 auto 0 0;overflow:hidden}
+.stars svg{width:var(--s);height:var(--s);flex:none;fill:var(--line)}
+.stars .sfg svg{fill:#e0a526}
+.stars .hit{position:absolute;top:0;bottom:0;width:10%;border:0;background:none;padding:0;margin:0;min-height:0}
+.stars[data-sk]:focus-visible{outline:3px solid var(--focus,#1d2740);outline-offset:4px;border-radius:6px}
+.srow{display:grid;grid-template-columns:6.5em auto 1fr;align-items:center;gap:10px;margin-bottom:10px;font-weight:600;font-size:14px}
+.team .sb{grid-template-columns:5.5em max-content 2.5em}
+[hidden]{display:none!important}
+.logo{height:64px;width:auto;flex:none;margin:-6px 4px -6px -8px}
+@media(max-width:600px){.logo{height:48px}}
+.mrow{position:relative;border-top:1px dashed var(--line);padding-top:12px;margin-top:4px}
+.mrow .rm{position:absolute;right:0;top:6px;min-height:32px;padding:2px 10px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin:0 0 12px;background:var(--card)}
+.seg label{margin:0;font-weight:500;font-size:15px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.seg span{display:block;margin:0;padding:9px 16px;min-height:42px;line-height:24px;cursor:pointer}
+.seg label+label span{border-left:1.5px solid var(--line)}
+.seg input:checked+span{background:var(--navy);color:var(--navyink)}
+.seg input:focus-visible+span{outline:3px solid var(--navy);outline-offset:-3px}
+.lbl{font-weight:600;font-size:14px;margin-bottom:4px}
+.rh{font-size:18px;margin:14px 0 8px}
+.rec{margin-top:8px;padding:8px 10px;border-radius:10px;background:light-dark(#efe4d8,#232d48);font-size:14px}
+.rec div+div{margin-top:2px}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.tier{border:1.5px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:var(--card)}
+.tier b{display:block;font:700 24px Outfit,sans-serif}
+.tier.ok{border-color:var(--leaf)}.tier.no{opacity:.7}
+.tier.best{background:var(--leafbg);border-color:var(--leaf);border-width:3px}
+.tier small{display:block;font-size:13px;color:var(--mute)}
+.subnav{display:flex;gap:6px;overflow-x:auto;margin:0 0 18px;padding:2px 0;scrollbar-width:none;-webkit-mask-image:none;mask-image:none}
+.subnav a{opacity:1;flex:none;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:8px 16px;font-weight:600;font-size:15px;min-height:40px;display:flex;align-items:center}
+.subnav a.on{background:var(--navy);color:var(--navyink);border-color:var(--navy)}
+.kiosk header,.kiosk .note{display:none}
+.kiosk main.wrap{max-width:none;padding:0}
+.menu{min-height:100vh;background:#1d2740;color:#f0e3d5;padding:clamp(20px,5vw,64px);display:flex;flex-direction:column;gap:clamp(18px,3vw,36px)}
+.mhead{display:flex;align-items:center;gap:14px}.mhead img{height:clamp(48px,7vw,80px);width:auto}
+.mhead b{display:block;font:700 clamp(20px,3vw,30px) Outfit,sans-serif}.mhead span{opacity:.75}
+.mk{text-transform:uppercase;letter-spacing:.14em;font-size:clamp(12px,1.4vw,15px);opacity:.75;margin-bottom:8px}
+.mnow h2{font-size:clamp(36px,8vw,96px);line-height:1}
+.mr{font-size:clamp(18px,2.4vw,28px);margin-top:10px;opacity:.9}
+.mb{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.mb span{border:1.5px solid #f0e3d566;border-radius:99px;padding:6px 14px;font-size:clamp(15px,1.8vw,20px)}
+.mn{font-size:clamp(18px,2.6vw,30px);max-width:40ch;margin:18px 0 0;line-height:1.35}
+.mbag{margin-top:16px;font-weight:600;font-size:clamp(15px,1.8vw,20px)}
+.mnext{border-top:1.5px solid #f0e3d533;padding-top:18px;font-size:clamp(16px,2vw,22px)}.mnext div+div{margin-top:6px}.mnext span{opacity:.75}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:clamp(24px,4vw,56px)}
+.mgrid .mnow h2{font-size:clamp(34px,6vw,76px)}
+#klogo{-webkit-touch-callout:none;user-select:none}
+.linkbtn{background:none;border:0;color:inherit;opacity:.75;text-decoration:underline;font:500 12px Inter,sans-serif;padding:0;margin-left:8px;min-height:0}
+.login{max-width:420px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.login h2{font-size:26px;margin-bottom:6px}
+@supports(padding:env(safe-area-inset-top)){header{padding-top:calc(18px + env(safe-area-inset-top))}}
+.appbtn{background:#f0e3d5;color:#1d2740;border:0;border-radius:99px;padding:8px 16px;font-weight:600;min-height:40px}
+.warn{background:var(--amberbg);color:var(--amber);padding:12px 16px;border-radius:12px;margin-bottom:16px;font-weight:500}
+.stat.shelf b{font-size:26px;line-height:1.15}
+.stat small{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+@media(max-width:600px){
+ body{font-size:15px}
+ header{padding:12px 12px 0}
+ .top{gap:4px 8px}
+ .top h1{font-size:21px;white-space:nowrap}
+ .top small{font-size:12px;margin-top:2px}
+ #appslot{display:none}
+ .logo{height:40px;margin:-4px 0 -4px -6px}
+ nav{margin-top:10px;gap:0}
+ nav a{padding:10px 12px;font-size:15px;min-height:42px}
+ .wrap{padding-inline:12px}
+ main.wrap{padding-top:14px}
+ .bar h2{font-size:22px}
+ .bar .btn{flex:1 1 auto}
+ .sec{font-size:19px}
+ .hero{grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+ .stat{padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.3}
+ .stat b{font-size:28px;margin-bottom:2px}
+ .stat.shelf{grid-column:1/-1;order:-1}
+ .stat.shelf b{font-size:20px}
+ .try{padding:14px 16px}
+ .try h3{font-size:20px}
+ .btn{min-height:42px;padding:8px 14px;font-size:15px}
+ .card{padding:12px 14px}
+ .att{padding:10px 12px}
+ .tiers b{font-size:20px}
+ dialog form{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><img src="logo.png" class="logo" alt="Sloth Coffee Co logo" width="79" height="64"><h1>Sloth HQ<small id="cafe">Sloth Coffee Co</small><span id="me"></span></h1><span id="appslot"></span></div>
+  <nav id="nav"></nav>
+</div></header>
+<main class="wrap" id="main"><p class="meta">Loading your coffees…</p></main>
+<dialog id="dlg"><form id="frm" method="dialog" autocomplete="off"></form></dialog>
+<div class="toast" id="toast"></div>
+<script>
+{
+const COLS=['roasters','samples','orders','stock','rotation','cups','supplies','recipes','retail','merch'];
+const S={merch:[],recipes:[],retail:[],supplies:[],cups:[],roasters:[],samples:[],orders:[],stock:[],rotation:[],settings:{}};
+const got={};let desk=null,db=null,offline=false,user=null,myId='',assets=null,sampler=null;const NAMES={};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ds(new Date());
+const pd=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const daysBetween=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const nice=s=>s?pd(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
+const cur=()=>S.settings.currency||'£';
+const money=n=>n===''||n==null||isNaN(n)?'':cur()+Number(n).toFixed(2).replace(/\.00$/,'');
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,16);
+const rname=id=>S.roasters.find(r=>r.id===id)?.name||'Unknown roaster';
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3200)};
+
+const MERCHT=['Beanie','Cap','Reusable cup','Tote bag','T-shirt','Hoodie','Sticker','Other'];
+const CUPT=['Cappuccino mug','Flat white cup','Latte cup','Espresso cup','Saucer','Other'];
+const pcs=c=>(Number(c.sets)||0)*4+(Number(c.loose)||0);
+const RST={new:['Not tried yet','new'],tried:['Tried','',],regular:['Regular','good']};
+const SST=[['wish','Wishlist'],['requested','Requested'],['arrived','Arrived'],['cupped','Cupped'],['approved','Approved'],['rejected','Not for us']];
+const rOpts=()=>S.roasters.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(r=>[r.id,r.name]);
+
+const F={
+ roasters:{title:'roaster',f:[
+  {k:'name',l:'Roaster name',req:1,pick:1,ph:'Start typing, or pick from the list'},
+  {k:'status',l:'How well do we know them?',t:'select',o:()=>[['new','Not tried yet'],['tried','Tried once or twice'],['regular','Regular']],d:'new'},
+  {k:'location',l:'Where they are'},{k:'contact',l:'Contact person'},
+  {k:'email',l:'Email',t:'email'},{k:'phone',l:'Phone',t:'tel'},
+  {k:'website',l:'Website',t:'url',ph:'https://'},
+  {k:'origins',l:'Origins they offer',ph:'e.g. Ethiopia, Colombia, Kenya',dl:'origins'},
+  {k:'price',l:'Typical price per kg',t:'number'},{k:'moq',l:'Minimum order (kg)',t:'number'},
+  {k:'lead',l:'Lead time (days)',t:'number'},{k:'notes',l:'Notes',t:'textarea',w:1}]},
+ samples:{title:'sample',f:[
+  {k:'roasterId',l:'Roaster',t:'select',o:rOpts,req:1,all:1},{k:'coffee',l:'Coffee name',ph:'Leave blank if they’re choosing',dl:'coffees'},
+  {k:'origin',l:'Origin',dl:'origins'},{k:'varietal',l:'Varietal',dl:'varietals',ph:'e.g. Gesha, SL28'},{k:'process',l:'Process',t:'select',o:()=>PROC},
+  {k:'link',l:'Link (shop page, Instagram…)',t:'url',ph:'https://'},
+  {k:'status',l:'Stage',t:'select',o:()=>SST,d:'requested',later:1},
+  {k:'requestedOn',l:'Requested on',t:'date',d:today},{k:'arrivedOn',l:'Arrived on',t:'date',later:1},
+  {k:'score',l:'Our rating',t:'stars',w:1,later:1},{k:'price',l:'Price per kg',t:'number'},
+  {k:'notes',l:'Tasting notes',t:'textarea',w:1,later:1},{k:'photo',l:'Photo (bag or cupping sheet)',t:'photo',w:1,later:1}]},
+ orders:{title:'order',f:[
+  {k:'roasterId',l:'Roaster',t:'select',o:rOpts,req:1,all:1},{k:'coffee',l:'Coffee',req:1,dl:'coffees'},
+  {k:'kg',l:'Amount (kg)',t:'number',req:1},{k:'cost',l:'Total cost',t:'number'},
+  {k:'orderedOn',l:'Ordered on',t:'date',d:today},{k:'expectedOn',l:'Expected on',t:'date'},
+  {k:'status',l:'Status',t:'select',o:()=>[['ordered','On its way'],['delivered','Delivered'],['cancelled','Cancelled']],d:'ordered'},
+  {k:'notes',l:'Notes',t:'textarea',w:1}]},
+ stock:{title:'stock item',f:[
+  {k:'roasterId',l:'Roaster',t:'select',o:rOpts,req:1},{k:'coffee',l:'Coffee',req:1,dl:'coffees'},
+  {k:'kg',l:'Kg left',t:'number',req:1},{k:'lowAt',l:'Warn me below (kg)',t:'number',d:'2'},
+  {k:'roastDate',l:'Roast date',t:'date'},{k:'notes',l:'Notes',t:'textarea',w:1},{k:'photo',l:'Photo',t:'photo',w:1}]},
+ cups:{title:'cups',f:[
+  {k:'type',l:'Type',t:'select',o:()=>CUPT.map(x=>[x,x]),d:'Cappuccino mug'},{k:'colourway',l:'Colourway',ph:'e.g. Rustic green'},
+  {k:'sets',l:'Full sets of 4',t:'number',d:'1'},{k:'loose',l:'Plus loose pieces',t:'number',d:'0'},
+  {k:'lowAt',l:'Warn me below (pieces)',t:'number',d:'8'},{k:'brand',l:'Brand',d:'HKliving'},
+  {k:'notes',l:'Notes',t:'textarea',w:1},{k:'photo',l:'Photo',t:'photo',w:1}]},
+ retail:{title:'retail bags',f:[
+  {k:'roasterId',l:'Roaster',t:'select',o:rOpts,req:1},{k:'coffee',l:'Coffee',req:1,dl:'coffees'},
+  {k:'size',l:'Bag size',d:'250g',ph:'250g, 1kg…'},{k:'qty',l:'Bags on the shelf',t:'number',d:'0'},
+  {k:'price',l:'We sell each for',t:'number'},{k:'cost',l:'We pay per bag',t:'number'},
+  {k:'lowAt',l:'Warn me below (bags)',t:'number',d:'3'},{k:'roastDate',l:'Roast date',t:'date'},
+  {k:'notes',l:'Notes',t:'textarea',w:1}]},
+ merch:{title:'merch',f:[
+  {k:'type',l:'Type',t:'select',o:()=>MERCHT.map(x=>[x,x]),d:'Beanie'},{k:'name',l:'Design / colour',ph:'e.g. Navy, cream sloth logo'},
+  {k:'size',l:'Size',ph:'One size, S/M/L, 12oz…'},{k:'qty',l:'How many we have',t:'number',d:'0'},
+  {k:'price',l:'We sell each for',t:'number'},{k:'cost',l:'We pay each',t:'number'},
+  {k:'lowAt',l:'Warn me below',t:'number',d:'3'},{k:'supplier',l:'Supplier'},
+  {k:'notes',l:'Notes',t:'textarea',w:1},{k:'photo',l:'Photo',t:'photo',w:1}]},
+ supplies:{title:'item',f:[
+  {k:'name',l:'Item',req:1,dl:'supplies',ph:'e.g. Oat milk'},{k:'unit',l:'Counted in',d:'units',ph:'cartons, sleeves, boxes…'},
+  {k:'qty',l:'How many we have',t:'number',d:'0'},{k:'lowAt',l:'Warn me below',t:'number'},
+  {k:'supplier',l:'Supplier'},{k:'notes',l:'Notes',t:'textarea',w:1}]},
+ rotation:{title:'guest slot',f:[
+  {k:'brew',l:'Served as',t:'select',o:()=>BREWS,d:'espresso'},{k:'roasterId',l:'Roaster',t:'select',o:rOpts,req:1},{k:'coffee',l:'Coffee',dl:'coffees'},{k:'origin',l:'Origin',dl:'origins'},{k:'varietal',l:'Varietal',dl:'varietals'},{k:'process',l:'Process',t:'select',o:()=>PROC},
+  {k:'start',l:'On from',t:'date',req:1},{k:'end',l:'Until',t:'date',req:1},
+  {k:'notes',l:'Notes',t:'textarea',w:1}]}
+};
+
+const uniq=a=>[...new Map(a.map(x=>String(x||'').trim()).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()].sort((a,b)=>a.localeCompare(b));
+const DL={
+ origins:()=>uniq([...S.roasters.flatMap(r=>String(r.origins||'').split(/[,;\/]| and /)),...S.samples.map(s=>s.origin)]),
+ locations:()=>uniq(S.roasters.map(r=>r.location)),
+ coffees:rid=>uniq([...S.samples,...S.orders,...S.stock,...S.rotation].filter(x=>!rid||x.roasterId===rid).map(x=>x.coffee))
+};
+const KNOWN=[["17 Grams", "Brighton", "South East", ""], ["200 Degrees", "Nottingham", "Midlands", ""], ["47 Degrees Coffee Roasters", "Derbyshire", "Midlands", ""], ["80 Stone Coffee Roasters", "London", "London", ""], ["918 Coffee", "Dorset", "South West", ""], ["92 Degrees Coffee", "Merseyside", "North of England", ""], ["A Big O Coffee", "London", "London", ""], ["Alchemy Coffee", "London", "London", ""], ["Alema Coffee", "Suffolk", "East of England", ""], ["Alfie & Co Coffee Roasters", "Stirlingshire", "Scotland", ""], ["All Caps Coffee", "North West England", "North of England", ""], ["Allpress Espresso", "London", "London", "https://allpressespresso.com"], ["Altitude Coffee London", "London", "London", ""], ["Amber Coffee Roasters", "Merseyside", "North of England", ""], ["Ancoats Coffee Co", "Manchester", "North of England", ""], ["Andes Project", "Buckinghamshire", "South East", ""], ["Anonymous Coffee Co.", "Oxfordshire", "South East", ""], ["ANVIL Coffee Roasters", "Hampshire", "South East", ""], ["Argyll Coffee Roasters", "Argyll and Bute", "Scotland", ""], ["Artisan Roast", "Edinburgh", "Scotland", ""], ["Ascapart Coffee", "Hampshire", "South East", ""], ["Assembly Coffee", "London", "London", "https://assemblycoffee.co.uk"], ["Atkinsons Coffee Roasters", "Lancashire", "North of England", ""], ["Bad Hand Coffee", "Dorset", "South West", ""], ["Bailies Coffee Roasters", "Belfast", "Northern Ireland", ""], ["Balance Coffee", "London", "London", ""], ["Baristocracy Coffee Roasters", "Tyne and Wear", "North of England", ""], ["Batch26 Coffee Co", "West Yorkshire", "North of England", ""], ["Bay Coffee Roasters", "Ceredigion", "Wales", ""], ["Baytown Coffee Company", "North Yorkshire", "North of England", ""], ["Bean 14", "Guernsey", "Channel Islands", ""], ["Bean Bear", "London", "London", ""], ["Bean Brothers", "West Yorkshire", "North of England", ""], ["Bean Shot Coffee", "Somerset", "South West", ""], ["Bean Smitten", "East Sussex", "South East", ""], ["Beanberry Coffee Company", "Surrey", "South East", ""], ["Belfast Coffee Roasters", "County Antrim", "Northern Ireland", ""], ["Bennachie Coffee Roasters", "Aberdeenshire", "Scotland", ""], ["Big Dog Coffee", "Caerphilly", "Wales", ""], ["Birch", "Highland", "Scotland", ""], ["Bird & Wild", "Dorset", "South West", ""], ["Birdie Coffee", "Perthshire", "Scotland", ""], ["Black Mountain Roast", "Herefordshire", "Midlands", ""], ["Blackfinger Coffee Roasters", "London", "London", ""], ["Blindman Coffee", "East Sussex", "South East", ""], ["Blossom Coffee Roasters", "Greater Manchester", "North of England", ""], ["Blue Goose Coffee", "Wiltshire", "South West", ""], ["Blue Hour Coffee", "Hampshire", "South East", ""], ["Boden Park Coffee", "Belfast", "Northern Ireland", ""], ["Bohemia Roasts", "Cambridgeshire", "East of England", ""], ["Boki Coffee", "Buckinghamshire", "South East", ""], ["Boona Boona Coffee Roasters", "Bristol", "South West", ""], ["Brazier Roasters", "Somerset", "South West", ""], ["Brewery Lane Coffee", "Dundee", "Scotland", ""], ["Bridge Coffee Roasters", "Caerphilly", "Wales", ""], ["Bro Coffee", "County Down", "Northern Ireland", ""], ["Broadway Coffee Roasters", "Hampshire", "South East", ""], ["Brown Bear", "London", "London", ""], ["Butterworth & Son", "Suffolk", "East of England", ""], ["Buxton Coffee Roasters", "Derbyshire", "Midlands", ""], ["Cadence Coffee Roasters", "North Yorkshire", "North of England", ""], ["cafen", "Edinburgh", "Scotland", ""], ["Caffeine Project", "Warwickshire", "Midlands", ""], ["Cairngorm Coffee", "Highland", "Scotland", ""], ["Calico Coffee", "London", "London", ""], ["Calm Coffee Roastery", "London", "London", ""], ["Campbell & Syme", "London", "London", ""], ["Campervan Coffee Co", "Hertfordshire", "East of England", ""], ["Cannon Coffee", "Surrey", "South East", ""], ["Cannonball Coffee Company", "Wiltshire", "South West", ""], ["Caravan Coffee Roasters", "London", "London", "https://caravanandco.com"], ["Caribe Coffee Co.", "Northumberland", "North of England", ""], ["Carnival Coffee Roasters", "London", "London", ""], ["Carrara Coffee Roasters", "Leicestershire", "Midlands", ""], ["Cartwheel Coffee", "Nottingham", "Midlands", ""], ["Carve Coffee Roasters", "Dorset", "South West", ""], ["Carvetii Coffee Roasters", "Cumbria", "North of England", ""], ["Casa Coffee Roasters", "West Yorkshire", "North of England", ""], ["Cast Iron Coffee Roasters", "West Sussex", "South East", ""], ["Catalyst Coffee Roasters", "London", "London", ""], ["Chapel Street Coffee Company", "Denbighshire", "Wales", ""], ["Chimney Fire Coffee", "Surrey", "South East", ""], ["Chipp Coffee Co.", "West Yorkshire", "North of England", ""], ["Clifton Coffee Roasters", "Bristol", "South West", "https://www.cliftoncoffee.co.uk"], ["Climpson & Sons", "London", "London", "https://climpsonandsons.com"], ["CLO Coffee", "West Yorkshire", "North of England", ""], ["Coaltown Coffee", "Ammanford", "Wales", "https://coaltowncoffee.co.uk"], ["Cobbled Roaster", "Edinburgh", "Scotland", ""], ["Code.194 Coffee Roasters", "Essex", "East of England", ""], ["Coffi Dre", "Gwynedd", "Wales", ""], ["Colco Coffee", "Berkshire", "South East", ""], ["Colonna Coffee", "Bath", "South West", "https://colonnacoffee.com"], ["Common Coffee", "Midlothian", "Scotland", ""], ["Conscious Speciality", "Hertfordshire", "East of England", ""], ["Cooper & Co", "Jersey", "Channel Islands", ""], ["Copper Coffee Roasters", "Surrey", "South East", ""], ["Cotswold Coffee Roasters", "Wiltshire", "South West", ""], ["Craft House Coffee", "West Sussex", "South East", ""], ["Crafty Smuggler Coffee", "Swansea", "Wales", ""], ["Crankhouse Coffee", "Exeter, Devon", "South West", "https://www.crankhousecoffee.co.uk"], ["Crave Coffee", "Cheshire", "North of England", ""], ["Crema the Crop", "Devon", "South West", ""], ["Cribyn Coffee Company", "Powys", "Wales", ""], ["Crosby Coffee", "Merseyside", "North of England", ""], ["Crude Coffee Roasters", "Suffolk", "East of England", ""], ["Cuckfield Coffee Co.", "West Sussex", "South East", ""], ["Cuffed-in Coffee", "Anglesey", "Wales", ""], ["Cult Coffee Roasters", "Edinburgh", "Scotland", ""], ["Curious Roo", "London", "London", ""], ["Danelaw Coffee", "West Yorkshire", "North of England", ""], ["Dark Arts Coffee", "London", "London", "https://darkartscoffee.co.uk"], ["Dark Horse Roastery", "Oxfordshire", "South East", ""], ["Dark Matter Roasters", "London", "London", ""], ["Dark Woods Coffee", "Huddersfield", "North of England", "https://www.darkwoods.coffee"], ["Darkhouse Coffee Roasters", "Cumbria", "North of England", ""], ["Dear Green Coffee", "Glasgow", "Scotland", "https://deargreencoffee.com"], ["Decadent Decaf Coffee Company", "West Sussex", "South East", ""], ["Dino's Coffee", "Bristol", "South West", "https://www.dinos.coffee"], ["Django Coffee Co.", "Greater Manchester", "North of England", ""], ["Doe & Fawn Coffee Roasters", "Buckinghamshire", "South East", ""], ["Double Trouble Coffee", "Bridgend", "Wales", ""], ["Dragon Roastery", "Anglesey", "Wales", ""], ["Drop Hopper Coffee", "County Down", "Northern Ireland", ""], ["Dusty Ape Roastery & Coffee Bar", "Wiltshire", "South West", ""], ["Easy Jose Coffee", "Somerset", "South West", ""], ["Electric Coffee Co.", "London", "London", ""], ["Element Coffee", "London", "London", ""], ["Elephant Roastery", "Cheshire", "North of England", ""], ["Elsewhere Coffee", "London", "London", ""], ["Established Coffee", "Belfast", "Northern Ireland", ""], ["Ethical Addictions Coffee Roasters", "Gloucestershire", "South West", ""], ["Exchange Coffee Co.", "Lancashire", "North of England", ""], ["Extract Coffee Roasters", "Bristol", "South West", "https://extractcoffee.co.uk"], ["Farrers Coffee", "Cumbria", "North of England", ""], ["Ffa Da", "Gwynedd", "Wales", ""], ["Figment Coffee", "Aberdeenshire", "Scotland", ""], ["Fika Coffee Roasters", "County Durham", "North of England", ""], ["Fire & Flow Coffee", "Gloucestershire", "South West", ""], ["Fireheart Coffee", "London", "London", ""], ["Flat Cap Coffee Roasting Company", "Wiltshire", "South West", ""], ["FOCCO Coffee Roasters", "Gloucestershire", "South West", ""], ["Footprint Coffee", "Powys", "Wales", ""], ["Forest Edge Roasting", "Hampshire", "South East", ""], ["Forge Coffee Roasters", "South Yorkshire", "North of England", ""], ["Forge Valley Roasters", "North Yorkshire", "North of England", ""], ["Formative Coffee", "London", "London", ""], ["Forth Coffee Roasters", "Edinburgh", "Scotland", ""], ["Foundation Coffee Roasters", "Cornwall", "South West", ""], ["Foundry Coffee Roasters", "Sheffield", "North of England", ""], ["Fountain Rock Coffee Roasters", "Dorset", "South West", ""], ["Frazer's Coffee Roasters", "South Yorkshire", "North of England", ""], ["Ginger Elephant Coffee Company", "Warwickshire", "Midlands", ""], ["Ginger Monkey Coffee Roasters", "Cheshire", "North of England", ""], ["Girls Who Grind Coffee", "Somerset", "South West", "https://girlswhogrindcoffee.com"], ["Glorious Beans", "West Sussex", "South East", ""], ["Golden Sheep Coffee", "Gloucestershire", "South West", ""], ["Gordon Street Coffee", "Edinburgh", "Scotland", ""], ["Grain and Grind", "Glasgow", "Scotland", ""], ["Green Farm Coffee Co", "Norfolk", "East of England", ""], ["Greenhill Coffee Roasters", "Gloucestershire", "South West", ""], ["Grey Seal Coffee", "Norfolk", "East of England", ""], ["Ground Coffee Society", "London", "London", ""], ["Ground Effect Coffee Roasters", "Derbyshire", "Midlands", ""], ["Grounded Coffee Roasters", "Dorset", "South West", ""], ["Groupwork Coffee Roasters", "Northern Ireland", "Northern Ireland", ""], ["Handful Coffee", "Wiltshire", "South West", ""], ["Happy Donkey", "Berkshire", "South East", ""], ["Hard Lines", "Cardiff", "Wales", ""], ["Harmony Coffee", "North Yorkshire", "North of England", ""], ["Has Bean Coffee", "Stafford", "Midlands", "https://www.hasbean.co.uk"], ["Hayman Coffee", "London", "London", ""], ["Heart and Graft Coffee", "Manchester", "North of England", ""], ["Heartland Coffee Roasters", "Conwy", "Wales", ""], ["HEJ Coffee", "London", "London", ""], ["Herbert and Ward", "Kent", "South East", ""], ["Hermanos Coffee Roasters", "London", "London", ""], ["Highlander Roastery", "Highland", "Scotland", ""], ["Hometown Coffee Roasters", "East Lothian", "Scotland", ""], ["Horsham Coffee Roaster", "Horsham, West Sussex", "South East", ""], ["Hot Numbers Coffee", "Cambridgeshire", "East of England", ""], ["Hoxton Coffee", "East Sussex", "South East", ""], ["Hundred House Coffee", "Shropshire", "Midlands", ""], ["Indigo Coffee Project", "Greater Manchester", "North of England", ""], ["Indigo Valley", "Oxfordshire", "South East", ""], ["Inverness Coffee Roasting", "Highland", "Scotland", ""], ["Iron & Fire Speciality Coffee Roasters", "Shropshire", "Midlands", ""], ["Isle of Mull Coffee", "Argyll and Bute", "Scotland", ""], ["Jackalope Joe Coffee Co", "Lincolnshire", "Midlands", ""], ["James Gourmet Coffee", "Herefordshire", "Midlands", "https://www.jamesgourmetcoffee.com"], ["Jasper's Coffee", "Isle of Wight", "South East", ""], ["Jaunty Goat", "Cheshire", "North of England", ""], ["Jericho Coffee Traders", "Oxfordshire", "South East", ""], ["Joe Black Coffee", "Merseyside", "North of England", ""], ["Jute Coffee", "Northamptonshire", "Midlands", ""], ["Kaffeehaus Coffee Roasters", "County Durham", "North of England", ""], ["Kickback Coffee Roasting Co", "Cheshire", "North of England", ""], ["Killbean", "North London", "London", "https://killbean.co.uk"], ["Kin Coffee", "Kent", "South East", ""], ["Kis Coffee Roasters", "Dundee", "Scotland", ""], ["Kiss the Hippo", "London", "London", "https://kissthehippo.com"], ["Kobean Coffee Roasters", "Greater Manchester", "North of England", ""], ["Koffy", "County Down", "Northern Ireland", ""], ["Kokebi Coffee", "Hertfordshire", "East of England", ""], ["Kontext Coffee Company", "Monmouthshire", "Wales", ""], ["Kulture Coffee", "West Yorkshire", "North of England", ""], ["Lands End Coffee", "Cornwall", "South West", ""], ["Lars & Margo", "Cornwall", "South West", ""], ["LIFT Coffee Roasters", "London", "London", ""], ["Limini Coffee", "West Yorkshire", "North of England", ""], ["Lindfield Coffee Works", "West Sussex", "South East", ""], ["Little Fin Coffee Roastery", "Essex", "East of England", ""], ["Lomond Coffee", "London", "London", ""], ["London Calling Coffee", "Hertfordshire", "East of England", ""], ["Lonton Coffee Co", "County Durham", "North of England", ""], ["Lost Barn Coffee Roasters", "Cheshire", "North of England", ""], ["Lost Horizon Coffee", "Bristol", "South West", ""], ["Lost Sheep Coffee", "Kent", "South East", ""], ["Luckie Beans", "Scottish Borders", "Scotland", ""], ["Mac & Me Roasting", "Essex", "East of England", ""], ["Machina Coffee", "Edinburgh", "Scotland", ""], ["Magnetic North Coffee", "West Yorkshire", "North of England", ""], ["Maison Dieu Coffee", "Angus", "Scotland", ""], ["Manumit Coffee Roasters", "Cardiff", "Wales", ""], ["Markus Coffee", "London", "London", ""], ["Maude Coffee", "West Yorkshire", "North of England", ""], ["Method Roastery", "Worcestershire", "Midlands", ""], ["Microroastery", "Kent", "South East", ""], ["Milk and Beans Coffee Roasters", "Buckinghamshire", "South East", ""], ["Mill Bank Coffee Co.", "Herefordshire", "Midlands", ""], ["Mission Coffee Works", "London", "London", ""], ["Mode Coffee Roasting", "Buckinghamshire", "South East", ""], ["Modern Standard Coffee", "Edinburgh", "Scotland", ""], ["Moneyrow Beans", "Berkshire", "South East", ""], ["Monkey Board Coffee", "Merseyside", "North of England", ""], ["Monmouth Coffee", "London", "London", "https://www.monmouthcoffee.co.uk"], ["Monsoon Estates", "Warwickshire", "Midlands", ""], ["Mont58 Coffee", "London", "London", ""], ["Monument Coffee Roasters", "County Durham", "North of England", ""], ["Moonroast Coffee", "Hampshire", "South East", ""], ["Morning Dog Coffee", "Aberdeenshire", "Scotland", ""], ["Mr Duffins Coffee", "Cumbria", "North of England", ""], ["Mr Tinto", "London", "London", ""], ["mug run roasting", "Denbighshire", "Wales", ""], ["Neighbourhood Coffee", "Liverpool", "North of England", ""], ["Nelson Coffee Roasters", "East Sussex", "South East", ""], ["New Ground Coffee", "Oxfordshire", "South East", ""], ["No.1 Coffee", "Devon", "South West", ""], ["Norfolk Coffee", "Norfolk", "East of England", ""], ["North Shore Coffee Roasters", "Tyne and Wear", "North of England", ""], ["North Star Coffee Roasters", "Leeds", "North of England", "https://www.northstarroast.com"], ["North Star Roast", "West Yorkshire", "North of England", ""], ["Northern Cobbler", "Leicestershire", "Midlands", ""], ["Northern Edge Coffee", "Northumberland", "North of England", ""], ["Northside Coffee", "Northumberland", "North of England", ""], ["Notes Roastery", "London", "London", ""], ["Nude Coffee Roasters", "London", "London", ""], ["Obadiah Coffee", "Edinburgh", "Scotland", ""], ["Ochils Coffee Roastery", "Clackmannanshire", "Scotland", ""], ["Odd Kin Coffee", "Bristol", "South West", ""], ["OHCO Coffee", "Hampshire", "South East", ""], ["Old Spike Roastery", "London", "London", ""], ["Olfactory Coffee", "Cornwall", "South West", ""], ["Origin Coffee Roasters", "Cornwall", "South West", "https://www.origincoffee.co.uk"], ["Ouseburn Coffee Co.", "Tyne and Wear", "North of England", ""], ["Outpost Coffee", "Nottingham", "Midlands", ""], ["Owens Coffee", "Devon", "South West", ""], ["Ozone Coffee Roasters", "London", "London", "https://ozonecoffee.co.uk"], ["Pact Coffee", "London", "London", "https://www.pactcoffee.com"], ["Papercup Coffee", "Glasgow", "Scotland", ""], ["peakbean", "Derbyshire", "Midlands", ""], ["Pearhaus Coffee", "Dorset", "South West", ""], ["Pelicano Coffee Roasters", "East Sussex", "South East", ""], ["Penelope Coffee", "Kent", "South East", ""], ["Perky Blenders Coffee Roasters", "London", "London", ""], ["Pharmacie Coffee Roasters", "East Sussex", "South East", ""], ["Pink Lane Coffee", "Tyne and Wear", "North of England", ""], ["PLOT Roasting", "London", "London", ""], ["Poblado Coffi", "Gwynedd", "Wales", ""], ["Podda & Wren", "Cumbria", "North of England", ""], ["Potterbeans", "Cornwall", "South West", ""], ["Pure Roast Coffee", "Northern Ireland", "Northern Ireland", ""], ["Quantum Coffee Roasters", "Cardiff", "Wales", ""], ["Quarter Horse Coffee", "Birmingham", "Midlands", ""], ["Radical Roasters Coffee", "Bristol", "South West", ""], ["Rave Coffee", "Cirencester", "South West", "https://ravecoffee.co.uk"], ["RAW Coffee Roasters", "Leeds", "North of England", "https://rawcoffeeroasters.co.uk"], ["Reads Coffee", "Dorset", "South West", ""], ["Real Deal Roasters", "Kent", "South East", ""], ["Rebel City Roasters", "Nottinghamshire", "Midlands", ""], ["Rebel Roastery", "Hampshire", "South East", ""], ["Recent Beans", "West Yorkshire", "North of England", ""], ["Red Bank Coffee Roasters", "Cumbria", "North of England", ""], ["Red Roaster", "East Sussex", "South East", ""], ["Redber Coffee", "Surrey", "South East", ""], ["Redemption Roasters", "London", "London", ""], ["Relish Coffee", "Tyne and Wear", "North of England", ""], ["Revolution Coffee", "Lancashire", "North of England", ""], ["Rhostio Coffee Roasters", "Cardiff", "Wales", ""], ["Rise & Grind Roastery", "Glasgow", "Scotland", ""], ["Rising Ground Coffee", "Cornwall", "South West", ""], ["Ristretto Coffee", "County Down", "Northern Ireland", ""], ["Ritual Coffee Roasters", "Gloucestershire", "South West", ""], ["River Coffee Roasters", "Hampshire", "South East", ""], ["Roastersaurus", "London", "London", ""], ["Roastworks Coffee Co", "Devon", "South West", ""], ["Roberts & Co.", "Lancashire", "North of England", ""], ["Rocket Monkey Coffee", "South Ayrshire", "Scotland", ""], ["Rockhopper Roaster", "West Sussex", "South East", ""], ["Roost", "North Yorkshire", "North of England", ""], ["Root and Branch", "Belfast", "Northern Ireland", ""], ["Round Hill Roastery", "Somerset", "South West", "https://roundhillroastery.com"], ["Rounton Coffee", "North Yorkshire", "North of England", ""], ["Routes Coffee", "Oxfordshire", "South East", ""], ["Sacred Grounds Coffee Company", "Angus", "Scotland", ""], ["Saint Espresso", "London", "London", ""], ["Saints of Mokha", "Leicestershire", "Midlands", ""], ["Salford Roasters", "Greater Manchester", "North of England", ""], ["Scenery Coffee", "London", "London", "https://scenery.coffee"], ["Scorgo Coffee & Roastery Co.", "North Yorkshire", "North of England", ""], ["Scout Coffee", "Newport", "Wales", ""], ["Sea Island Coffee", "London", "London", ""], ["Seadog Coffee", "Hampshire", "South East", ""], ["Second City Coffee", "Cheshire", "North of England", ""], ["Seven Districts Coffee", "Lincolnshire", "Midlands", ""], ["Shiloh Coffee Roasters", "Cumbria", "North of England", ""], ["Short & Curly's", "Staffordshire", "Midlands", ""], ["Sidewalk Coffee Co", "Cambridgeshire", "East of England", ""], ["Silver Oak Coffee", "Cambridgeshire", "East of England", ""], ["Singh Beans Coffee", "West Midlands", "Midlands", ""], ["SkyDancer Coffee", "Outer Hebrides", "Scotland", ""], ["Skylark Coffee", "East Sussex", "South East", ""], ["Slumberjack Coffee", "County Antrim", "Northern Ireland", ""], ["Small Batch Coffee", "East Sussex", "South East", ""], ["Smith Street Coffee", "South Yorkshire", "North of England", ""], ["Smugglers Drop", "East Sussex", "South East", ""], ["Snake Bite Coffee", "East Yorkshire", "North of England", ""], ["Souter Bros. Coffee", "London", "London", ""], ["South Downs Roastery", "Hampshire", "South East", ""], ["Speyside Coffee", "Moray", "Scotland", ""], ["Square Mile Coffee Roasters", "London", "London", "https://shop.squaremilecoffee.com"], ["Square Root Coffee", "Wiltshire", "South West", ""], ["St Martins Coffee Roasters", "Leicestershire", "Midlands", ""], ["Stables Coffee Co.", "Berkshire", "South East", ""], ["Stag's House Roasters", "London", "London", ""], ["Steampunk Coffee", "North Berwick", "Scotland", ""], ["Stenecki Coffee", "Dundee", "Scotland", ""], ["Stow Town Coffee", "Gloucestershire", "South West", ""], ["Strangers Coffee", "Norfolk", "East of England", ""], ["Sunday Coffee Roasters", "West Sussex", "South East", ""], ["Surface Coffee", "Cornwall", "South West", ""], ["Surrey Hills Coffee", "Surrey", "South East", ""], ["Sustain Coffee", "Hertfordshire", "East of England", ""], ["Swan Song Coffee", "Greater Manchester", "North of England", ""], ["Sweven Coffee", "Bristol", "South West", ""], ["Symposium Coffee", "Norfolk", "East of England", ""], ["Taith Coffee", "Lewes, East Sussex", "South East", "https://taithcoffee.com"], ["Tank Coffee", "Greater Manchester", "North of England", ""], ["Teifi Coffee", "Ceredigion", "Wales", ""], ["Terra Coffee", "Edinburgh", "Scotland", ""], ["The Bean Shop", "Perthshire", "Scotland", ""], ["The Blending Room", "East Yorkshire", "North of England", ""], ["The Clubhouse", "North Yorkshire", "North of England", ""], ["The Coffee Counter", "Leicestershire", "Midlands", ""], ["The Gatehouse Coffee Roasters", "Renfrewshire", "Scotland", ""], ["The Gentlemen Baristas", "London", "London", ""], ["The Good Coffee Cartel", "Glasgow", "Scotland", ""], ["The Isle of Wight Espresso Company", "Isle of Wight", "South East", ""], ["The Little Coffee Roastery", "Cheshire", "North of England", ""], ["The Missing Bean", "Oxfordshire", "South East", ""], ["The Penny Roaster", "Suffolk", "East of England", ""], ["The Proper Coffee Co", "London", "London", ""], ["The Roasting Party", "Hampshire", "South East", ""], ["The Roasting Project", "Fife", "Scotland", ""], ["The Roasting Shed", "London", "London", ""], ["The Source Coffee", "Edinburgh", "Scotland", ""], ["Three Hills Coffee", "Scottish Borders", "Scotland", ""], ["Tigermoth Coffee Roasters", "East Sussex", "South East", ""], ["Triple Co Roast", "Bristol", "South West", ""], ["Tunbridge Wells Coffee Roastery", "Kent", "South East", ""], ["Two Chimps Coffee", "Leicestershire", "Midlands", ""], ["Tynemouth Coffee Company", "Tyne and Wear", "North of England", ""], ["Ue Coffee Roasters", "Gloucestershire", "South West", ""], ["Uncommon Ground Coffee Roastery", "Cardiff", "Wales", ""], ["Union Hand-Roasted Coffee", "London", "London", "https://unionroasted.com"], ["Workshop Coffee", "London", "London", "https://workshopcoffee.com"], ["Yallah Coffee", "Cornwall", "South West", ""], ["Yunara Coffee", "Swansea", "Wales", "https://yunara.coffee"]];
+const REGIONS=['London','South East','East of England','South West','Midlands','North of England','Wales','Scotland','Northern Ireland','Channel Islands'];
+const VARIETALS=["74110", "74112", "74148", "74158", "Abyssinia", "Acaia", "Agaro", "Anacafe 14", "Andungsari", "Arabigo", "Aramosa", "Arara", "Ateng", "Batian", "Bernardina", "Blue Mountain", "Bourbon", "Bourbon Aji", "Bourbon Pointu", "Bourbon Rosado", "Caripe", "Castillo", "Catigua", "Catimor", "Catisic", "Catuai", "Caturra", "Cenicafe 1", "Centroamericano", "Chiroso", "Cioccie", "Colombia", "Costa Rica 95", "Dega", "Ethiosar", "Eugenioides", "Excelsa", "Gayo 1", "Gesha", "Gesha 1931", "H1 (Centroamericano)", "Harar", "Heirloom", "IAPAR 59", "Icatu", "Jaadi", "Java", "Jember", "K7", "Kartika", "Kent", "Kudhume", "Kurume", "Laurina", "Lempira", "Liberica", "Maracaturra", "Maragogipe", "Marsellesa", "Mibirizi", "Mocha", "Mokka", "Mokkita", "Mundo Novo", "Nyasaland", "Obata", "Obatã", "Ombligon", "Orange Bourbon", "Pacamara", "Pacas", "Papayo", "Parainema", "Paraneima", "Pink Bourbon", "Purple Caturra", "Red Bourbon", "Red Catuai", "Robusta", "Ruiru 11", "Rume Sudan", "S795", "Sarchimor", "Sidra", "Sigararutang", "SL14", "SL28", "SL34", "SL9", "Starmaya", "Striped Bourbon", "Sudan Rume", "Tabi", "Tekisic", "Typica", "Typica Mejorado", "Villa Sarchi", "Wolisho", "Wush Wush", "Yellow Bourbon", "Yellow Catuai", "Yellow Caturra", "Yemenia"];
+const BREWS=[['espresso','Espresso'],['filter','Filter']];const brewOf=r=>r.brew==='filter'?'filter':'espresso';const brewL=r=>brewOf(r)==='filter'?'Filter':'Espresso';const usedBrews=()=>S.rotation.some(r=>r.brew==='filter')?['espresso','filter']:['espresso'];
+const PROC=[['',''],['washed','Washed'],['natural','Natural'],['honey','Honey'],['anaerobic','Anaerobic'],['other','Other']];
+const COMMON_ORIGINS=["Angola", "Australia", "Bali", "Belize", "Bolivia", "Brazil", "Burundi", "Cameroon", "China", "Colombia", "Congo", "Costa Rica", "Cuba", "Dominican Republic", "DR Congo", "East Timor", "Ecuador", "El Salvador", "Ethiopia", "Flores", "Galápagos", "Guatemala", "Guinea", "Haiti", "Hawaii", "Honduras", "India", "Indonesia", "Ivory Coast", "Jamaica", "Japan", "Java", "Kenya", "Kona", "Laos", "Liberia", "Madagascar", "Malawi", "Malaysia", "Mexico", "Mozambique", "Myanmar", "Nepal", "Nicaragua", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Puerto Rico", "Rwanda", "Saint Helena", "Sierra Leone", "South Sudan", "Sri Lanka", "Sulawesi", "Sumatra", "Taiwan", "Tanzania", "Thailand", "Togo", "Uganda", "Venezuela", "Vietnam", "Yemen", "Yunnan", "Zambia", "Zimbabwe"];
+const FE=()=>new Proxy({},{get:(_,k)=>$('#frm').elements['f-'+String(k)]});
+const SUP_COMMON=['Oat milk','Whole milk','Semi-skimmed milk','Takeaway cups 8oz','Takeaway cups 12oz','Lids 8oz','Lids 12oz','Sugar sachets','Napkins','Wooden stirrers','Espresso machine cleaning tablets','Grinder cleaner','Paper bags','Chai','Hot chocolate'];
+const addLog=(s,delta)=>[...(s.log||[]),{d:today(),kg:+Number(delta).toFixed(2)}].slice(-60);
+function runout(s){const from=addDays(today(),-28),L=(s.log||[]).filter(x=>x.kg<0&&x.d>=from);if(L.length<2)return null;
+  const first=L.reduce((a,x)=>x.d<a?x.d:a,today()),span=Math.max(3,daysBetween(first,today())+1),rate=-L.reduce((a,x)=>a+x.kg,0)/span;if(!rate)return null;
+  const days=Math.floor((Number(s.kg)||0)/rate),lead=Number((find('roasters',s.roasterId)||{}).lead)||0;return {rate,days,lead,on:addDays(today(),days),by:addDays(today(),days-lead)}}
+function fresh(s){if(!s.roastDate)return null;const d=daysBetween(s.roastDate,today()),rest=Number(S.settings.rest)||14;if(d<0)return null;return d<rest?['Resting, ready '+nice(addDays(s.roastDate,rest)),'new',d]:d<=rest+28?['Ready to use (day '+d+')','good',d]:['Past its best (day '+d+')','bad',d]}
+const CA=[['sw','Sweetness'],['ac','Acidity'],['bo','Body'],['ba','Balance'],['fi','Finish']];
+function team(s){const T=Object.values(s.tasting||{});if(!T.length)return null;const avg={};CA.forEach(([k])=>{const v=T.map(t=>Number(t[k])).filter(x=>x>0);avg[k]=v.length?v.reduce((a,b)=>a+b,0)/v.length:0});
+  const all=CA.map(([k])=>avg[k]).filter(Boolean);return {n:T.length,avg,overall:all.length?all.reduce((a,b)=>a+b,0)/all.length:0,yes:T.filter(t=>t.serve==='yes').length,maybe:T.filter(t=>t.serve==='maybe').length}}
+const coffeeOrigin=r=>{if(r.origin)return r.origin;const c=String(r.coffee||'').toLowerCase().trim();const m=c&&S.samples.find(s=>String(s.coffee).toLowerCase().trim()===c&&s.origin);return m?m.origin:''};
+const CLASSIC=['Ethiopia','Kenya','Colombia','Rwanda','Burundi','Guatemala','Costa Rica','El Salvador','Honduras','Peru','Brazil','Panama'];
+/* ---------- saving ---------- */
+async function put(col,id,data){
+  if(!db){toast('Saving needs you to be signed in to Claude');return false}
+  try{if(col!=='settings'){if(myId)data.by=myId;data.changedOn=today()}await db.doc(col+'/'+id).set(data);return true}catch(e){toast('Could not save: '+(e.message||e));return false}
+}
+async function del(col,id){try{await db.doc(col+'/'+id).delete();return true}catch(e){toast('Could not delete: '+(e.message||e));return false}}
+const find=(col,id)=>S[col].find(x=>x.id===id);
+const who=o=>o.by||o.changedOn?`<div class="who">Last changed${o.by?' by <span data-who="'+esc(o.by)+'">someone</span>':''}${o.changedOn?' on '+nice(o.changedOn):''}</div>`:'';
+const pic=o=>o.photo?`<img class="thumb" loading="lazy" src="${photoUrl(o.photo)}" alt="Photo of ${esc(o.coffee||'')}">`:'';
+const strip=o=>{const c={...o};delete c.id;return c};
+
+/* ---------- form dialog ---------- */
+let formCtx=null;
+function openForm(col,id,preset){
+  const def=F[col],item=id?find(col,id):null;
+  if(def.f.some(f=>f.k==='roasterId'&&!f.all)&&!S.roasters.length){toast('Add a roaster first');go('roasters');return}
+  formCtx={col,id};
+  const v=k=>{if(preset&&k in preset)return preset[k];if(item)return item[k]??'';const f=def.f.find(x=>x.k===k);return typeof f.d==='function'?f.d():(f.d??'')};
+  const quick=col==='samples'&&(!item||item.status==='requested'||item.status==='wish');formCtx.quick=quick&&!item;const wish=col==='samples'&&!item&&preset&&preset.status==='wish';
+  const fld0=f=>{const x=fld(f);return quick&&f.later?x.replace(/^<(label|div)/,'<$1 hidden'):x};
+  const fld=f=>{const val=v(f.k);let inp;
+    if(f.t==='stars'){const sv=sc5(val)||0;inp=`<div class="srow" style="grid-template-columns:auto 1fr;margin:0">${starPick(f.k,f.l,sv,'f-'+f.k)}<output id="o-${f.k}" class="meta">${sv?sv+' / 5':'tap a star'}</output></div>`;return `<div ${f.w?'style="grid-column:1/-1;margin-bottom:12px"':''}><span style="display:block;font-weight:600;font-size:14px;margin-bottom:4px">${esc(f.l)}</span>${inp}</div>`}
+    if(f.t==='photo'){if(!assets)return '';inp=(val?`<img class="thumb" src="${photoUrl(val)}" alt=""><span style="font-weight:500;display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" name="photo_rm" style="width:auto;min-height:0"> Remove photo</span>`:'')+`<input type="file" name="f-photo" accept="image/*">`}
+    else if(f.all&&!item){const have=new Set(S.roasters.map(r=>r.name.toLowerCase().replace(/ \(example\)$/,'')));const K=KNOWN.filter(k=>!have.has(k[0].toLowerCase()));
+      inp=`<select name="f-${f.k}" required>${S.roasters.length?'':'<option value="">Pick a roaster</option>'}${S.roasters.length?`<optgroup label="Your roasters">${f.o().map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(val)?'selected':''}>${esc(b)}</option>`).join('')}</optgroup>`:''}${REGIONS.map(g=>{const L=K.filter(k=>k[2]===g).sort((a,b)=>a[0].localeCompare(b[0]));return L.length?`<optgroup label="${esc(g)}">${L.map(k=>`<option value="kn:${esc(k[0])}">${esc(k[0])} · ${esc(k[1])}</option>`).join('')}</optgroup>`:''}).join('')}</select>`}
+    else if(f.t==='select')inp=`<select name="f-${f.k}" ${f.req?'required':''}>${f.o().map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(val)?'selected':''}>${esc(b)}</option>`).join('')}</select>`;
+    else if(f.t==='textarea')inp=`<textarea name="f-${f.k}">${esc(val)}</textarea>`;
+    else inp=`<input name="f-${f.k}" autocomplete="off" type="${f.t||'text'}" ${f.t==='number'?'step="any" min="0" inputmode="decimal"':''} value="${esc(val)}" placeholder="${esc(f.ph||'')}" ${f.req?'required':''}>`;
+    if(f.pick&&col==='roasters')inp=`<div class="sw">${inp}<div class="sugg" id="nsugg" role="listbox"></div></div>`;
+    if(f.dl)inp=inp.replace('<input ','<input list="dl-'+f.k+'" autocomplete="off" ')+`<datalist id="dl-${f.k}"></datalist>`;
+    return `<label ${f.w?'style="grid-column:1/-1"':''}><span>${esc(f.l)}</span>${inp}</label>`};
+  $('#frm').innerHTML=`<h2>${wish?'Add to wishlist':quick&&!item?'Request a sample':(item?'Edit':'Add')+' '+def.title}</h2>${wish?'<p class="meta" style="margin:-6px 0 12px">Coffees you fancy trying one day. Tap “Request it” on the card when you ask the roaster.</p>':quick&&!item?'<p class="meta" style="margin:-6px 0 12px">It goes into Requested. Tap “It’s arrived” on the card when it turns up, then rate it.</p>':''}${col==='roasters'&&!item&&sampler?`<details class="ai"><summary>Paste their details and fill the form for me</summary><textarea id="aitxt" placeholder="Paste anything: an email signature, their website's About or Wholesale page, an Instagram bio…"></textarea><div class="row" style="margin:8px 0 4px"><button type="button" class="btn sm" id="aifill">Fill in the form</button><span class="meta" id="aimsg"></span></div><p class="meta" style="margin:0">Claude reads the text and fills in what it can. Check the fields before saving.</p></details>`:''}${col==='roasters'&&!item?'<p class="meta" id="lkmsg" style="margin:-4px 0 12px"></p>':''}<div class="f2">${def.f.map(fld0).join('')}</div>${quick&&!item?'<div id="more"></div><button type="button" class="btn ghost sm" id="addmore" style="margin-bottom:8px">+ Add another sample from this roaster</button>':''}${col==='orders'&&!item?'<div id="more"></div><button type="button" class="btn ghost sm" id="addmore" style="margin-bottom:8px">+ Add another coffee to this order</button>':''}
+   <div class="acts" style="justify-content:space-between"><div class="row">${item?'<button type="button" class="btn no" id="fdel">Delete</button>':''}</div>
+   <div class="row"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">Save</button></div></div>`;
+  $('#dlg').showModal();
+  fillLists(col);if(!item)autoFill(col,'roasterId',true);
+  const first=$('#frm [name]');if(first&&!item&&col==='roasters')first.focus();
+}
+function fillLists(col){
+  const el=FE(),rid=el.roasterId?el.roasterId.value:'';
+  document.querySelectorAll('#frm datalist').forEach(d=>{const k=d.id.slice(3);
+    const have=new Set(S.roasters.map(r=>r.name.toLowerCase()));
+    const vals=k==='name'&&formCtx&&formCtx.col==='supplies'?uniq([...SUP_COMMON,...S.supplies.map(x=>x.name)]):k==='name'?KNOWN.filter(([n])=>!have.has(n.toLowerCase())).map(([n])=>n):k==='coffee'?DL.coffees(rid).concat(rid?DL.coffees().filter(c=>!DL.coffees(rid).includes(c)):[]):k==='location'?DL.locations():k==='varietal'?uniq([...S.samples.map(x=>x.varietal),...S.rotation.map(x=>x.varietal),...VARIETALS]):uniq([...DL.origins(),...COMMON_ORIGINS]);
+    d.innerHTML=vals.slice(0,160).map(v=>{const kn=k==='name'&&KNOWN.find(x=>x[0]===v);return `<option value="${esc(v)}">${kn?esc(kn[1]):''}</option>`}).join('')});
+}
+function setAuto(el,v){if(!el||v===''||v==null)return false;if(el.value!==''&&!el.dataset.auto)return false;if(String(el.value)===String(v))return false;el.value=v;el.dataset.auto=1;el.classList.add('filled');setTimeout(()=>el.classList.remove('filled'),1200);return true}
+function namePick(){
+  const box=$('#nsugg'),inp=FE().name;if(!box||!inp)return;
+  if(document.activeElement!==inp){box.style.display='none';return}
+  const q=inp.value.trim().toLowerCase(),have=new Set(S.roasters.map(r=>r.name.toLowerCase()));
+  const L=KNOWN.filter(k=>!have.has(k[0].toLowerCase())&&(!q||(k[0]+' '+k[1]+' '+k[2]).toLowerCase().includes(q))&&k[0].toLowerCase()!==q);
+  box.innerHTML=REGIONS.filter(r=>L.some(k=>k[2]===r)).map(r=>`<div class="sh">${esc(r)}</div>`+L.filter(k=>k[2]===r).sort((a,b)=>a[0].localeCompare(b[0])).map(k=>`<button type="button" role="option" data-pick="${esc(k[0])}"><b>${esc(k[0])}</b><span class="meta">${esc(k[1])}</span></button>`).join('')).join('');
+  box.style.display=L.length?'block':'none';
+}
+let lkCtl=null;
+async function lookup(kn){
+  const m=$('#lkmsg');if(!m)return;
+  if(!sampler){m.textContent='Picked from the list. Fill in the rest by hand.';return}
+  if(lkCtl)lkCtl.abort();const ctl=lkCtl=new AbortController();
+  m.textContent='Looking up '+kn[0]+'…';
+  try{
+    const v=await sampler.json(`You know the UK specialty coffee scene. A café is adding the roaster "${kn[0]}" (based in ${kn[1]}, UK) to its supplier list. Return ONLY a JSON object with:
+- website: their official homepage as a full https URL, or "" if you are not confident
+- origins: comma-separated coffee-growing countries they commonly offer, or "" if unsure
+- notes: one or two short sentences on their style and reputation that would help a café pick a guest coffee (e.g. roast style, espresso vs filter focus, wholesale support)
+Do not guess email addresses, phone numbers, contact names or prices. Only include what you are confident about.`,{modelTier:'quick',signal:ctl.signal});
+    if(ctl!==lkCtl||!formCtx)return;
+    const el=FE(),n=[];
+    const put1=(k,x,l)=>{if(x&&el[k]&&(el[k].value===''||el[k].dataset.auto)){el[k].value=String(x).slice(0,500);el[k].dataset.auto=1;el[k].classList.add('filled');n.push(l)}};
+    if(!kn[3])put1('website',/^https:\/\/[^\s<>"]+$/.test(v&&v.website||'')?v.website:'','website');put1('origins',v&&v.origins,'origins');put1('notes',v&&v.notes,'notes');
+    setTimeout(()=>document.querySelectorAll('#frm .filled').forEach(x=>x.classList.remove('filled')),1500);
+    m.textContent='';
+    if(n.length){m.append('Filled in '+n.join(', ')+' from what Claude knows. It may be out of date, so check it. Prices and minimum orders aren’t public, so ask them. ');
+      const w=el.website.value;if(/^https:\/\//.test(w)){const a=document.createElement('a');a.href=w;a.target='_blank';a.rel='noopener';a.textContent='Open their website';m.append(a)}}
+    else m.textContent='Couldn’t find much on them. Fill in the rest by hand.';
+  }catch(err){if(ctl!==lkCtl)return;m.textContent=err&&err.code==='not_granted'?'Auto lookup isn’t allowed here.':'Lookup didn’t work this time. You can still fill it in by hand.'}
+}
+function autoFill(col,changed,quiet){
+  if(!formCtx)return;const el=FE(),rid=el.roasterId&&el.roasterId.value,r=rid&&find('roasters',rid);
+  const done=[];const set=(k,v,l)=>{if(setAuto(el[k],v))done.push(l)};
+  const byRid=a=>a.filter(x=>x.roasterId===rid).sort((a,b)=>String(b.changedOn||b.createdOn||'').localeCompare(String(a.changedOn||a.createdOn||'')));
+  const coffee=el.coffee&&el.coffee.value.trim().toLowerCase();
+  const match=coffee&&[...S.samples,...S.orders,...S.stock].filter(x=>String(x.coffee||'').trim().toLowerCase()===coffee);
+  if(col==='roasters'&&changed==='name'){const kn=KNOWN.find(x=>x[0].toLowerCase()===el.name.value.trim().toLowerCase());if(kn&&(!lkCtl||el.name.dataset.done!==kn[0])){el.name.dataset.done=kn[0];set('location',kn[1],'location');if(kn[3])set('website',kn[3],'website');lookup(kn)}}
+  if(changed==='roasterId'&&r){
+    fillLists(col);
+    if(col==='samples'){set('price',r.price,'price')}
+    if(col==='orders'){const ap=byRid(S.samples).find(s=>s.status==='approved');set('coffee',ap&&ap.coffee,'coffee');set('kg',r.moq,'minimum order');
+      if(r.lead&&el.orderedOn)set('expectedOn',addDays(el.orderedOn.value||today(),Number(r.lead)),'expected date')}
+    if(col==='stock'){const o=byRid(S.orders).find(o=>o.status==='delivered');set('coffee',o&&o.coffee,'coffee');if(o)set('kg',o.kg,'kg')}
+    if(col==='rotation'){const ap=byRid(S.samples).find(s=>s.status==='approved')||byRid(S.stock)[0];set('coffee',ap&&ap.coffee,'coffee')}
+  }
+  if(changed==='coffee'&&match&&match.length){const m=match.find(x=>x.roasterId)||match[0];
+    if(el.roasterId&&!el.roasterId.value)el.roasterId.value=m.roasterId;
+    const s=match.find(x=>x.origin)||{};set('origin',s.origin,'origin');{const sv=match.find(x=>x.varietal);if(sv)set('varietal',sv.varietal,'varietal')}if(el.process&&!el.process.value&&s.process){el.process.value=s.process;done.push('process')}
+    if(col==='stock'){const o=match.find(x=>x.kg);if(o)set('kg',o.kg,'kg')}}
+  if(col==='orders'&&(changed==='kg'||changed==='roasterId'||changed==='coffee')){const kg=Number(el.kg.value);const pr=(match&&match.find(x=>x.price)||{}).price||(r&&r.price);if(kg&&pr)set('cost',+(kg*pr).toFixed(2),'cost')}
+  if(col==='orders'&&changed==='orderedOn'&&r&&r.lead)set('expectedOn',addDays(el.orderedOn.value,Number(r.lead)),'expected date');
+  if(col==='rotation'&&changed==='start'&&el.start.value)set('end',addDays(el.start.value,13),'end date');
+  if(done.length&&!quiet)toast('Filled in '+done.join(', ')+' for you');
+}
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.sugg'))e.preventDefault()});
+$('#frm').addEventListener('keydown',e=>{const w=e.target.closest&&e.target.closest('.stars[data-sk]');if(!w)return;const v=Number(w.getAttribute('aria-valuenow'))||0;const d={ArrowRight:.5,ArrowUp:.5,ArrowLeft:-.5,ArrowDown:-.5}[e.key];if(d){e.preventDefault();setStar(w,v+d)}});
+$('#frm').addEventListener('focusin',e=>{if(e.target.name==='f-name')namePick()});
+$('#frm').addEventListener('focusout',e=>{if(e.target.name==='f-name')setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest('#nsugg'))namePick()},150)});
+$('#frm').addEventListener('input',e=>{if(e.target.type==='range'){const o=$('#o-'+e.target.name.slice(2));if(o)o.textContent=e.target.value;return}const n=e.target.name;if(n)delete e.target.dataset.auto;if(n==='f-name')namePick();
+  if(n==='f-name'&&formCtx&&formCtx.col==='roasters'&&KNOWN.some(x=>x[0].toLowerCase()===e.target.value.trim().toLowerCase())&&e.target.dataset.looked!==e.target.value){e.target.dataset.looked=e.target.value;autoFill('roasters','name')}});
+$('#frm').addEventListener('input',e=>{if(formCtx&&formCtx.col==='recipe')ratioMsg();if(formCtx&&formCtx.col==='price')priceOut()});
+$('#frm').addEventListener('change',e=>{if(formCtx&&formCtx.col==='price'){if(e.target.name==='p-pick')pricePick();priceOut();return}const n=(e.target.name||'').replace(/^f-/,'');if(n&&formCtx)autoFill(formCtx.col,n)});
+$('#frm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!formCtx)return;if(formCtx.col==='cupsheet'){saveCup(e);return}if(formCtx.col==='recipe'){saveRecipe(e);return}if(formCtx.col==='price'){savePrice(e);return}if(formCtx.col==='pin'){savePin(e);return}const {col,id}=formCtx,def=F[col];
+  const o=id?{...strip(find(col,id)||{})}:{createdOn:today()};
+  for(const f of def.f){if(f.t==='photo')continue;let x=FE()[f.k].value.trim();if(f.t==='stars')x=Number(x)||'';else if(f.t==='number')x=x===''?'':Number(x);o[f.k]=x}
+  const fi=FE().photo,rm=e.target.elements.photo_rm;
+  if(rm&&rm.checked)o.photo='';
+  if(fi&&fi.files&&fi.files[0]){const sv=$('#fsave');sv.disabled=true;sv.textContent='Uploading photo…';
+    try{const a=await assets.upload(fi.files[0]);o.photo=a.id}catch(err){toast('Photo didn’t upload: '+(err.message||err));sv.disabled=false;sv.textContent='Save';return}}
+  if(String(o.roasterId||'').startsWith('kn:')){const kn=KNOWN.find(k=>k[0]===o.roasterId.slice(3));if(!kn){toast('Pick a roaster');return}
+    const ex=S.roasters.find(r=>r.name.toLowerCase()===kn[0].toLowerCase());if(ex)o.roasterId=ex.id;else{const rid=uid();if(!await put('roasters',rid,{name:kn[0],status:'new',location:kn[1],website:kn[3]||'',contact:'',email:'',phone:'',origins:'',price:'',moq:'',lead:'',notes:'',createdOn:today()}))return;S.roasters.push({id:rid,name:kn[0]});o.roasterId=rid;toast('Added '+kn[0]+' to your roasters')}}
+  if(col==='samples'&&!o.coffee)o.coffee='Roaster’s choice';
+  if(col==='samples'&&o.status!=='requested'&&o.status!=='wish'&&!o.arrivedOn)o.arrivedOn=today();
+  if(col==='stock'&&id){const old=Number((find('stock',id)||{}).kg)||0;if(o.kg!==''&&Number(o.kg)!==old)o.log=addLog(o,Number(o.kg)-old)}
+  if(col==='rotation'&&o.end<o.start){toast('"Until" must be after "On from"');return}
+  const wasQuick=formCtx.quick;
+  if(col==='orders'&&!id){const rows=[...document.querySelectorAll('#more .mrow')].map(r=>({c:r.querySelector('[data-m=coffee]').value.trim(),k:r.querySelector('[data-m=kg]').value,x:r.querySelector('[data-m=cost]').value})).filter(r=>r.c);
+    if(await put(col,uid(),o)){for(const r of rows)await put('orders',uid(),{...o,coffee:r.c,kg:r.k===''?'':Number(r.k),cost:r.x===''?'':Number(r.x)});$('#dlg').close();toast(rows.length?`Logged ${rows.length+1} coffees`:'Saved')}return}
+  const extra=wasQuick?[...document.querySelectorAll('#more .mrow')].map(r=>({c:r.querySelector('[data-m=coffee]').value.trim(),o:r.querySelector('[data-m=origin]').value.trim(),v:r.querySelector('[data-m=varietal]').value.trim()})):[];
+  if(await put(col,id||uid(),o)){for(const x of extra)await put('samples',uid(),{...o,coffee:x.c||'Roaster’s choice',origin:x.o,varietal:x.v,process:''});
+    $('#dlg').close();if(wasQuick){{const where=o.status==='wish'?'the wishlist':'Requested';toast(extra.length?`Added ${extra.length+1} coffees to ${where}`:'Added to '+where)};if(route!=='samples')go('samples')}else toast('Saved')}
+});
+$('#frm').addEventListener('click',async e=>{
+  if(e.target.id==='aifill'){const txt=$('#aitxt').value.trim(),msg=$('#aimsg');if(!txt){msg.textContent='Paste some text first';return}
+    e.target.disabled=true;msg.textContent='Reading…';
+    try{const v=await sampler.json(`Extract details about a specialty coffee roaster from the text below, for a café's supplier list. Return ONLY a JSON object with these keys (use "" or null when the text doesn't say): name, location (town or city), contact (a person's name), email, phone, website (full https URL), origins (comma-separated list of coffee origin countries they sell), price (number: wholesale price per kg, no currency sign), moq (number: minimum order in kg), lead (number: lead time in days), notes (one short sentence about their style or anything useful).\n\nTEXT:\n${txt.slice(0,8000)}`,{modelTier:'quick'});
+      const el=FE();let n=0;for(const k of ['name','location','contact','email','phone','website','origins','price','moq','lead','notes']){const x=v&&v[k];if(x!==''&&x!=null&&el[k]&&(el[k].value===''||el[k].dataset.auto)){el[k].value=String(x).slice(0,500);el[k].dataset.auto=1;el[k].classList.add('filled');n++}}
+      if(el.website&&el.website.value&&!/^https:\/\//.test(el.website.value))el.website.value='https://'+el.website.value.replace(/^\w+:\/\//,'');
+      msg.textContent=n?`Filled ${n} fields. Have a check, then save.`:'Couldn’t find details in that text.';setTimeout(()=>document.querySelectorAll('#frm .filled').forEach(x=>x.classList.remove('filled')),1500)}
+    catch(err){msg.textContent=err&&err.code==='not_granted'?'Claude isn’t allowed here.':'That didn’t work, try again in a moment.'}
+    e.target.disabled=false;return}
+  const pk=e.target.closest('[data-pick]');if(pk){const inp=FE().name;inp.value=pk.dataset.pick;$('#nsugg').style.display='none';inp.dataset.looked=inp.value;autoFill('roasters','name');return}
+  if(e.target.id==='addmore'&&formCtx&&formCtx.col==='orders'){const d=document.createElement('div');d.className='mrow f2';
+    d.innerHTML=`<label><span>Coffee</span><input data-m="coffee" autocomplete="off" list="dl-coffee" required></label><label><span>Amount (kg)</span><input data-m="kg" type="number" step="any" min="0" inputmode="decimal" required></label><label><span>Cost</span><input data-m="cost" type="number" step="any" min="0" inputmode="decimal"></label><button type="button" class="btn ghost sm rm" aria-label="Remove this coffee">Remove</button>`;
+    $('#more').append(d);d.querySelector('input').focus();return}
+  if(e.target.id==='addmore'){const d=document.createElement('div');d.className='mrow f2';
+    d.innerHTML=`<label><span>Coffee name</span><input data-m="coffee" autocomplete="off" list="dl-coffee" placeholder="Leave blank if they’re choosing"></label><label><span>Origin</span><input data-m="origin" autocomplete="off" list="dl-origin"></label><label><span>Varietal</span><input data-m="varietal" autocomplete="off" list="dl-varietal"></label><button type="button" class="btn ghost sm rm" aria-label="Remove this sample">Remove</button>`;
+    $('#more').append(d);d.querySelector('input').focus();e.target.textContent='+ Add another';return}
+  if(e.target.classList.contains('rm')&&e.target.closest('.mrow')){e.target.closest('.mrow').remove();return}
+  const st=e.target.closest('[data-star]');if(st){const w=st.closest('.stars');const v=Number(st.dataset.star);setStar(w,Number(w.getAttribute('aria-valuenow'))===v?0:v);w.focus();return}
+  if(e.target.id==='fnice'){const b=e.target,m=$('#dmsg'),i=shelfCard.i;b.disabled=true;m.textContent='Writing…';
+    try{const r=await sampler(`Write a short, warm shelf card for a café's guest coffee, for a chalkboard or an Instagram caption. 2 to 3 sentences, under 60 words, British English, no hashtags, no emoji, no made-up facts beyond these details. Start with the coffee's name.\nCoffee: ${i.coffee}\nRoaster: ${i.roaster}${i.place?' ('+i.place+')':''}\nOrigin: ${i.origin||'unknown'}\nVarietal: ${i.varietal||'unknown'}\nProcess: ${i.process||'unknown'}\nTasting notes: ${i.notes||'none given'}`,{modelTier:'quick'});
+      const txt=String(r&&r.text||'').trim();if(txt){$('#mailtxt').textContent=txt;$('#fcopy').dataset.t=txt;$('#fcopy').textContent='Copy';m.textContent=''}else m.textContent='Nothing came back, try again.'}
+    catch(err){m.textContent=err&&err.code==='not_granted'?'Claude isn’t allowed here.':'That didn’t work, try again in a moment.'}b.disabled=false;return}
+  if(e.target.id==='fcancel')$('#dlg').close();
+  if(e.target.id==='fcopy'){try{await navigator.clipboard.writeText(e.target.dataset.t);e.target.textContent='Copied!'}catch(_){const r=document.createRange();r.selectNodeContents($('#mailtxt'));getSelection().removeAllRanges();getSelection().addRange(r);toast('Text selected, press copy')}}
+  if(e.target.id==='fdel'){
+    if(e.target.dataset.sure){const {col,id}=formCtx;if(await del(col,id)){$('#dlg').close();toast('Deleted')}}
+    else{e.target.dataset.sure=1;e.target.textContent='Tap again to delete'}
+  }
+});
+
+function emailFor(rid,coffee){
+  const r=find('roasters',rid)||{},cafe=S.settings.cafe||'Sloth Coffee Co';
+  const hi=r.contact?'Hi '+r.contact:'Hello';
+  const body=`${hi},\n\nWe're ${cafe}, and we rotate a guest coffee alongside our house espresso. We'd love to try ${coffee?'your '+coffee:'some of your current coffees'}${r.origins&&!coffee?' (especially anything from '+r.origins+')':''}.\n\nCould you send a sample${coffee?'':' or two'}, plus your wholesale price per kg, minimum order and usual lead time?\n\nThanks very much,\n${cafe}`;
+  const subj='Sample request from '+cafe;
+  formCtx=null;
+  $('#frm').innerHTML=`<h2>Sample request email</h2><p class="meta">To: ${r.email?esc(r.email):'no email saved for this roaster yet'}</p><p class="meta">Subject: ${esc(subj)}</p><pre class="mail" id="mailtxt"></pre>
+   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Close</button><button type="button" class="btn" id="fcopy">Copy email</button></div>`;
+  $('#mailtxt').textContent=body;$('#fcopy').dataset.t=body;$('#dlg').showModal();
+}
+
+/* ---------- recipes ---------- */
+const ckey=c=>String(c||'').toLowerCase().trim();
+function recipeFor(rid,c){const k=ckey(c);if(!k||k==='roaster’s choice')return null;return S.recipes.find(r=>r.roasterId===rid&&ckey(r.coffee)===k)||S.recipes.find(r=>ckey(r.coffee)===k)||null}
+const LMH=[['low','Low'],['med','Med'],['high','High']];
+const lmh=v=>(LMH.find(x=>x[0]===v)||['',''])[1].toLowerCase();
+function seg(nm,opts,val){return `<div class="seg" role="radiogroup">${opts.map(([a,b])=>`<label><input type="radio" name="${nm}" value="${a}" ${a===val?'checked':''}><span>${b}</span></label>`).join('')}</div>`}
+function recipeLines(r){if(!r)return [];const e=r.e||{},f=r.f||{},L=[];
+  const es=[e.dose!==''&&e.dose!=null&&e.dose+'g in',e.yield!==''&&e.yield!=null&&e.yield+'g out',e.time!==''&&e.time!=null&&e.time+'s',e.grind&&'grind '+e.grind,e.button&&(e.button==='L'?'left':'right')+' button'+(e.press?(e.press==='long'?', long press':', single tap'):''),!e.button&&e.press&&(e.press==='long'?'long press':'single tap')].filter(Boolean);
+  if(es.length)L.push(['Espresso',es.join(' · ')+(Number(e.dose)&&Number(e.yield)?` (1:${(e.yield/e.dose).toFixed(1)})`:'')]);
+  const fs=[f.grind&&'grind '+f.grind,f.bloom&&lmh(f.bloom)+' bloom',f.flow&&lmh(f.flow)+' flow',f.temp!==''&&f.temp!=null&&f.temp+'°C'].filter(Boolean);
+  if(fs.length)L.push(['Filter',fs.join(' · ')]);if(r.notes)L.push(['Notes',r.notes]);return L}
+const recipeBox=r=>{const L=recipeLines(r);return L.length?`<div class="rec">${L.map(([a,b])=>`<div><b>${a}:</b> ${esc(b)}</div>`).join('')}</div>`:''};
+function recipeDlg(rid,coffee){if(!coffee){toast('Add the coffee’s name first');return}const r=recipeFor(rid,coffee)||{},e=r.e||{},f=r.f||{};formCtx={col:'recipe',rid,coffee,id:r.roasterId===rid?r.id:null};
+  const num=(n,l,v,ph)=>`<label><span>${l}</span><input name="${n}" type="number" step="any" min="0" inputmode="decimal" value="${esc(v??'')}" placeholder="${ph}"></label>`;
+  $('#frm').innerHTML=`<h2>Recipe</h2><p class="meta">${esc(coffee)} · ${esc(rname(rid))}. The team sees the latest dial-in on the stock card and the Today page.</p>
+   <h3 class="rh">Espresso</h3><div class="f2">${num('r-edose','Dose in (g)',e.dose,'e.g. 18')}<label><span>Grind size</span><input name="r-egrind" autocomplete="off" value="${esc(e.grind??'')}" placeholder="e.g. 2.4"></label>
+   ${num('r-etime','Extraction time (seconds)',e.time,'e.g. 28')}${num('r-eyield','Yield out (g)',e.yield,'e.g. 40')}</div>
+   <p class="meta" id="ratio" style="margin:-4px 0 10px"></p>
+   <div class="f2"><div><div class="lbl">Strada button</div>${seg('r-ebutton',[['L','Left'],['R','Right']],e.button)}</div><div><div class="lbl">Press</div>${seg('r-epress',[['tap','Single tap'],['long','Long press']],e.press)}</div></div>
+   <h3 class="rh">Filter</h3><div class="f2"><label><span>Grind size</span><input name="r-fgrind" autocomplete="off" value="${esc(f.grind??'')}" placeholder="e.g. 22 clicks"></label>${num('r-ftemp','Water temp (°C)',f.temp,'e.g. 94')}</div>
+   <div class="f2"><div><div class="lbl">Bloom</div>${seg('r-fbloom',LMH,f.bloom)}</div><div><div class="lbl">Flow rate</div>${seg('r-fflow',LMH,f.flow)}</div></div>
+   <label><span>Notes</span><textarea name="r-notes" placeholder="e.g. tastes best a touch coarser in the afternoon">${esc(r.notes||'')}</textarea></label>
+   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">Save recipe</button></div>`;
+  $('#dlg').showModal();ratioMsg()}
+function ratioMsg(){const el=$('#frm').elements,m=$('#ratio');if(!m)return;const d=Number(el['r-edose'].value),y=Number(el['r-eyield'].value),t=Number(el['r-etime'].value);
+  m.textContent=d&&y?`Ratio 1:${(y/d).toFixed(1)}${t?', '+(y/t).toFixed(1)+' g a second':''}`:''}
+async function saveRecipe(e){const el=e.target.elements,{rid,coffee,id}=formCtx,v=k=>String(el['r-'+k].value||'').trim(),n=k=>v(k)===''?'':Number(v(k));
+  const o={roasterId:rid,coffee,e:{dose:n('edose'),grind:v('egrind'),time:n('etime'),yield:n('eyield'),button:v('ebutton'),press:v('epress')},f:{grind:v('fgrind'),bloom:v('fbloom'),flow:v('fflow'),temp:n('ftemp')},notes:v('notes').slice(0,500),createdOn:(id&&(find('recipes',id)||{}).createdOn)||today()};
+  if(await put('recipes',id||uid(),o)){$('#dlg').close();toast('Recipe saved')}}
+
+/* ---------- pricing ---------- */
+const TIERS=[0.5,1,1.5];
+const pp=v=>{v=Math.abs(v);return cur()==='£'&&v<1?Math.round(v*100)+'p':cur()+v.toFixed(2)};
+const tierL=t=>'+'+(cur()==='£'&&t<1?Math.round(t*100)+'p':cur()+t.toFixed(2));
+function guestKg(rid,coffee){const c=ckey(coffee);
+  const o=S.orders.filter(o=>o.roasterId===rid&&ckey(o.coffee)===c&&o.status!=='cancelled'&&Number(o.cost)>0&&Number(o.kg)>0).sort((a,b)=>(b.orderedOn||'').localeCompare(a.orderedOn||''))[0];
+  if(o)return [+(Number(o.cost)/Number(o.kg)).toFixed(2),'from your last order'];
+  const s=S.samples.find(s=>s.roasterId===rid&&ckey(s.coffee)===c&&Number(s.price)>0);if(s)return [Number(s.price),'from the sample’s price'];
+  const r=find('roasters',rid);if(r&&Number(r.price)>0)return [Number(r.price),'from the roaster’s usual price'];return ['','']}
+const doseFor=(rid,c)=>{const r=recipeFor(rid,c);return Number(r&&r.e&&r.e.dose)||Number(S.settings.dose)||18};
+function calc(g,h,dose,vat){const extra=(g-h)*dose/1000,net=t=>vat?t/1.2:t;const tiers=TIERS.map(t=>({t,gain:net(t)-extra,ok:net(t)>=extra-1e-9}));return {extra,tiers,pick:tiers.find(x=>x.ok)||null,need:extra*(vat?1.2:1)}}
+function priceLine(rid,c){const h=Number(S.settings.houseKg),[g]=guestKg(rid,c);if(!h||!g)return '';const r=calc(g,h,doseFor(rid,c),S.settings.vat!==false);
+  return `<div class="fc ${r.pick?'':'hot'}">${r.pick?`Price it at <b>${tierL(r.pick.t)}</b> on top of house.`:`Even ${tierL(1.5)} makes ${pp(r.tiers[2].gain)} less a cup than house.`} <button class="chip" style="min-height:30px;padding:2px 10px" data-act="price" data-rid="${esc(rid)}" data-c="${esc(c)}">Why?</button></div>`}
+function priceDlg(rid,coffee){formCtx={col:'price'};
+  const opts=uniq([...S.stock,...S.rotation.filter(r=>r.end>=today()),...S.samples.filter(s=>s.status==='approved')].filter(x=>x.coffee&&x.roasterId).map(x=>x.roasterId+'|'+x.coffee));
+  const cur0=rid&&coffee?rid+'|'+coffee:(opts[0]||'');if(cur0&&!opts.includes(cur0))opts.unshift(cur0);
+  const st=S.settings;
+  $('#frm').innerHTML=`<h2>Guest pricing</h2><p class="meta">Which surcharge keeps you making at least as much per cup as on the house coffee.</p>
+   ${opts.length?`<label><span>Guest coffee</span><select name="p-pick">${opts.map(o=>{const [r,c]=o.split('|');return `<option value="${esc(o)}" ${o===cur0?'selected':''}>${esc(c)} · ${esc(rname(r))}</option>`}).join('')}<option value="">Type a price instead</option></select></label>`:''}
+   <div class="f2"><label><span>Guest coffee price per kg</span><input name="p-g" type="number" step="any" min="0" inputmode="decimal"><small class="meta" id="psrc"></small></label>
+   <label><span>House coffee price per kg</span><input name="p-h" type="number" step="any" min="0" inputmode="decimal" value="${esc(st.houseKg??'')}" placeholder="What you pay for house"></label>
+   <label><span>Coffee per drink (g)</span><input name="p-d" type="number" step="any" min="0" inputmode="decimal" value="${esc(st.dose??18)}"></label>
+   <label style="display:flex;gap:8px;align-items:center;align-self:center"><input type="checkbox" name="p-v" style="width:auto;min-height:0" ${st.vat===false?'':'checked'}> Our prices include 20% VAT</label></div>
+   <div id="pout"></div>
+   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Close</button><button class="btn" id="fsave">Save house price</button></div>`;
+  $('#dlg').showModal();pricePick();priceOut()}
+function pricePick(){const el=$('#frm').elements,p=el['p-pick'],src=$('#psrc');if(!p||!p.value){if(src)src.textContent='';return}const [rid,c]=p.value.split('|'),[g,why]=guestKg(rid,c);
+  el['p-g'].value=g;src.textContent=g?why:'No price saved for this one yet';const r=recipeFor(rid,c);if(r&&Number(r.e&&r.e.dose))el['p-d'].value=r.e.dose}
+function priceOut(){const el=$('#frm').elements,o=$('#pout');if(!o)return;const g=Number(el['p-g'].value),h=Number(el['p-h'].value),d=Number(el['p-d'].value)||18,vat=el['p-v'].checked;
+  if(!g||!h){o.innerHTML='<p class="meta">Fill in both prices per kg to see which surcharge fits.</p>';return}
+  const r=calc(g,h,d,vat);
+  o.innerHTML=`<p style="margin:6px 0">${r.extra>0?`The guest costs <b>${pp(r.extra)} more</b> a cup than house (${d}g).`:`The guest is <b>${pp(r.extra)} cheaper</b> a cup than house, so any surcharge is extra profit.`}</p>
+   <div class="tiers">${r.tiers.map(x=>`<div class="tier ${x===r.pick?'best':x.ok?'ok':'no'}"><b>${tierL(x.t)}</b>${x===r.pick?'<small><strong>Go with this</strong></small>':''}<small>${x.gain>=0?pp(x.gain)+' more':pp(x.gain)+' less'} a cup than house</small></div>`).join('')}</div>
+   <p class="meta">${r.pick?`To break even you’d need ${pp(Math.max(0,r.need))} on top${vat?' (after VAT)':''}. `:`None of the three covers it: you’d need about ${pp(r.need)} on top${vat?' (after VAT)':''}. Fine for a special, or keep it for filter. `}Beans are zero-rated, so VAT only comes off the drink price.</p>`}
+async function savePrice(e){const el=e.target.elements,h=el['p-h'].value.trim(),d=el['p-d'].value.trim();
+  if(await put('settings','main',{...S.settings,houseKg:h===''?'':Number(h),dose:d===''?18:Number(d),vat:el['p-v'].checked})){toast('Saved. Stock cards now show the surcharge');$('#dlg').close()}}
+
+/* ---------- this time last year ---------- */
+function lastYear(){const t=today(),y=addDays(t,-365),a=addDays(y,-21),b=addDays(y,21);
+  const full=s=>pd(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const R=S.rotation.filter(r=>r.start&&r.start<=b&&r.end>=a).sort((p,q)=>p.start.localeCompare(q.start));
+  const A=S.samples.filter(s=>{const d=s.decidedOn||s.arrivedOn||'';return s.status==='approved'&&d>=a&&d<=b});
+  if(!R.length&&!A.length)return '';
+  const row=(h,m,rid)=>`<div class="att"><div><b>${esc(h)}</b><div class="meta">${m}</div></div>${find('roasters',rid)?`<button class="btn ghost sm" data-act="reqsample" data-id="${esc(rid)}">Ask what’s new</button>`:''}</div>`;
+  return `<h2 class="sec">This time last year</h2><div class="list">${R.map(r=>row(r.coffee||'Guest coffee',`${esc(rname(r.roasterId))} · on the shelf from ${full(r.start)}${(Number(r.up)||0)+(Number(r.down)||0)?` · ${Number(r.up)||0} liked, ${Number(r.down)||0} not keen`:''}`,r.roasterId)).join('')}${A.map(s=>row(s.coffee,`${esc(rname(s.roasterId))} · approved sample, ${full(s.decidedOn||s.arrivedOn)}`,s.roasterId)).join('')}</div>`}
+
+/* ---------- retail bags ---------- */
+function vRetail(){const t=today(),from=addDays(t,-30);
+  const head=`<h2 class="sec" style="margin-top:26px">Retail bags</h2>`;
+  if(!S.retail.length)return head+'<div class="empty">No retail bags logged. Add the bags you sell on the shelf and tap “Sold one” at the till.</div>';
+  const L=S.retail.slice().sort((a,b)=>String(a.coffee).localeCompare(String(b.coffee)));
+  return head+`<div class="grid">${L.map(x=>{const q=Number(x.qty)||0,lo=x.lowAt===''||x.lowAt==null?null:Number(x.lowAt),low=lo!=null&&q<lo;
+   const sold=-(x.log||[]).filter(l=>l.n<0&&l.d>=from).reduce((a,l)=>a+l.n,0),first=(x.log||[]).find(l=>l.n<0),span=first?Math.min(30,Math.max(7,daysBetween(first.d,t)+1)):30,wk=sold/span*7;
+   const pr=Number(x.price),co=Number(x.cost),m=pr&&co?pr-co:null;
+   return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(x.coffee)}${x.size?' <span class="meta">'+esc(x.size)+'</span>':''}</h3>${low?'<span class="tag bad">Low</span>':''}</div>
+   <div class="meta">${esc(rname(x.roasterId))}${x.roastDate?' · roasted '+nice(x.roastDate):''}</div>
+   <div class="row" style="justify-content:space-between;margin-top:6px"><b style="font:700 28px Outfit,sans-serif">${q} bag${q===1?'':'s'}</b><span class="meta">${[pr?money(pr)+' each':'',m!=null?money(m)+' profit a bag':''].filter(Boolean).join(' · ')}</span></div>
+   <div class="meta">${sold?`Sold ${sold} in the last 30 days${wk>0&&q?`, so about ${Math.max(1,Math.round(q/wk))} week${Math.round(q/wk)===1?'':'s'} left`:''}`:'No sales logged yet'}</div>
+   ${x.notes?`<p class="meta" style="margin:6px 0 0">${esc(x.notes)}</p>`:''}
+   <div class="acts"><button class="btn sm" data-act="sold" data-id="${x.id}">Sold one</button><button class="btn ghost sm" data-act="bag" data-id="${x.id}">+1 bag</button><button class="btn ghost sm" data-act="edit" data-col="retail" data-id="${x.id}">Edit</button></div>${who(x)}</div>`}).join('')}</div>`}
+
+/* ---------- desktop app ---------- */
+let badgeWas=null;
+const LOWRE=/^(Running low|Order soon|Low on|Retail bags low|Merch running low)/;
+let notifOn=false,notified=null;
+function dockBadge(){if(!desk||!desk.app){lowAlerts(attention());return}const A=attention(),n=A.length;if(n!==badgeWas){badgeWas=n;desk.app.dock.setBadge(n?String(n):'').catch(()=>{})}lowAlerts(A)}
+function lowAlerts(A){if(!notifOn||!COLS.every(c=>got[c]))return;const low=A.filter(a=>LOWRE.test(a[1]));const keys=new Set(low.map(a=>a[1]));
+  if(!notified){try{notified=new Set(JSON.parse(localStorage.getItem('slothNotified')||'[]'))}catch(_){notified=new Set()}}
+  const fresh=low.filter(a=>!notified.has(a[1]));notified=new Set([...notified].filter(k=>keys.has(k)));fresh.forEach(a=>notified.add(a[1]));
+  try{localStorage.setItem('slothNotified',JSON.stringify([...notified]))}catch(_){}
+  if(fresh.length)notify({body:(fresh.length===1?fresh[0][1]+'. '+fresh[0][2]:fresh.length+' things running low: '+fresh.map(a=>a[1].replace(LOWRE,'').replace(/^:\s*/,'')).join(', ')).slice(0,300)}).catch(()=>{})}
+function notify(o){try{if(desk&&desk.notification)return desk.notification.show(o);if('Notification' in window&&Notification.permission==='granted'){navigator.serviceWorker&&navigator.serviceWorker.ready?navigator.serviceWorker.ready.then(r=>r.showNotification('Sloth HQ',{body:o.body,icon:'icon-192.png'})).catch(()=>new Notification('Sloth HQ',{body:o.body})):new Notification('Sloth HQ',{body:o.body})}}catch(_){}return Promise.resolve()}
+function webNotifSlot(){const el=$('#appslot');if(!el||!('Notification' in window))return;const p=Notification.permission;notifOn=p==='granted';el.innerHTML=p==='default'?'<button class="appbtn" data-act="notif">Turn on low-stock alerts</button>':'';if(notifOn)lowAlerts(attention())}
+async function notifSlot(){const el=$('#appslot');if(!desk){webNotifSlot();return}if(!el||!desk.permissions)return;let st='unavailable';try{st=await desk.permissions.state('notifications')}catch(_){}
+  notifOn=st==='granted';el.innerHTML=st==='prompt'?'<button class="appbtn" data-act="notif">Turn on low-stock alerts</button>':st==='denied'?'<button class="appbtn" data-act="notif" data-v="manage">Alerts are off: change</button>':'';if(notifOn)dockBadge()}
+async function appSlot(){const el=$('#appslot');if(!el)return;el.innerHTML='';if(!desk||desk.fs||desk.app||!desk.install)return;
+  let st='unavailable';try{st=await desk.install.state()}catch(_){}
+  if(st==='available')el.innerHTML='<button class="appbtn" data-act="install">Install as app</button>';
+  else if(st==='installed'&&desk.install.open)el.innerHTML='<button class="appbtn" data-act="install" data-v="open">Open the app</button>'}
+function deskSetup(){if(!desk)return;
+  if(desk.app&&desk.app.dock){const img=new Image();img.onload=()=>{try{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#1d2740';x.beginPath();x.roundRect(8,8,240,240,52);x.fill();
+      const w=180,h=w*img.naturalHeight/img.naturalWidth;x.drawImage(img,(256-w)/2,(256-h)/2+6,w,h);desk.app.dock.setIcon(c.toDataURL('image/png')).catch(()=>{})}catch(_){}};img.src='logo.png';notifSlot();dockBadge();return}
+  appSlot()}
+/* ---------- views ---------- */
+const VIEWS=[['today','Needs attention'],['roasters','Roasters'],['samples','Samples'],['orders','Orders'],['stock','Stock'],['rotation','Guest calendar'],['cups','HKliving'],['merch','Merch'],['supplies','Supplies']];
+const GROUPS=[['today','Today',[['today','Needs attention']]],['coffee','Coffee',[['roasters','Roasters'],['samples','Samples'],['orders','Orders'],['rotation','Guest calendar']]],['stock','Stock',[['stock','Coffee & retail'],['merch','Merch'],['cups','HKliving'],['supplies','Supplies']]]];
+const lastIn={};
+let route='today',rFilter='all',rSearch='';
+function go(r){location.hash=r}
+
+function attention(){
+  const t=today(),A=[];
+  S.stock.forEach(s=>{const lo=Number(s.lowAt)||0;if(Number(s.kg)<=lo)A.push(['r',`Running low: ${s.coffee}`,`${s.kg} kg left (${rname(s.roasterId)}). Time to reorder or line up the next guest.`,'stock'])});
+  S.stock.forEach(s=>{const lo=Number(s.lowAt)||0;if(Number(s.kg)<=lo)return;const r=runout(s);if(r&&r.by<=addDays(t,2))A.push([r.by<=t?'r':'a',`Order soon: ${s.coffee}`,`Runs out around ${nice(r.on)}.${r.lead?' With a '+r.lead+'-day lead time, order by '+nice(r.by)+'.':''}`,'stock'])});
+  S.stock.forEach(s=>{const f=fresh(s);if(f&&f[2]>(Number(S.settings.rest)||14)+28&&Number(s.kg)>0)A.push(['a',`Past its best: ${s.coffee}`,`Roasted ${f[2]} days ago. Use it up for milk drinks or batch brew.`,'stock'])});
+  S.stock.forEach(s=>{const f=fresh(s);if(f&&f[2]===(Number(S.settings.rest)||14)&&Number(s.kg)>0)A.push(['g',`Ready to use: ${s.coffee}`,`It’s had its ${Number(S.settings.rest)||14} days’ rest.`,'stock'])});
+  S.supplies.forEach(x=>{const lo=x.lowAt===''||x.lowAt==null?null:Number(x.lowAt);if(lo!=null&&Number(x.qty)<lo)A.push(['a',`Low on ${x.name}`,`${x.qty} ${x.unit||''} left${x.supplier?' (from '+x.supplier+')':''}.`,'supplies'])});
+  S.retail.forEach(x=>{const lo=x.lowAt===''||x.lowAt==null?null:Number(x.lowAt);if(lo!=null&&Number(x.qty)<lo)A.push(['a',`Retail bags low: ${x.coffee}`,`${Number(x.qty)||0} ${x.size||''} bags left on the shelf.`,'stock'])});
+  S.merch.forEach(x=>{const lo=x.lowAt===''||x.lowAt==null?null:Number(x.lowAt);if(lo!=null&&Number(x.qty)<lo)A.push(['a',`Merch running low: ${x.type}${x.name?' ('+x.name+')':''}`,`${Number(x.qty)||0} left${x.size?' in '+x.size:''}.`,'merch'])});
+  S.cups.forEach(c=>{const lo=Number(c.lowAt)||0;if(lo&&pcs(c)<lo)A.push(['a',`Low on ${String(c.type).toLowerCase()}s: ${c.colourway||''}`,`${pcs(c)} pieces left. Time to order another set of 4.`,'cups'])});
+  S.orders.filter(o=>o.status==='ordered'&&o.expectedOn&&o.expectedOn<t).forEach(o=>A.push(['r',`Late delivery: ${o.coffee}`,`Expected ${nice(o.expectedOn)} from ${rname(o.roasterId)}. Worth a nudge.`,'orders']));
+  S.orders.filter(o=>o.status==='ordered'&&o.expectedOn&&o.expectedOn>=t&&daysBetween(t,o.expectedOn)<=2).forEach(o=>A.push(['g',`Arriving soon: ${o.coffee}`,`${o.kg} kg from ${rname(o.roasterId)}, due ${nice(o.expectedOn)}.`,'orders']));
+  S.samples.filter(s=>s.status==='arrived').forEach(s=>A.push(['a',`Waiting to be cupped: ${s.coffee}`,`From ${rname(s.roasterId)}, arrived ${nice(s.arrivedOn)}.`,'samples']));
+  S.samples.filter(s=>s.status==='cupped').forEach(s=>A.push(['a',`Decide on ${s.coffee}`,`Cupped${sc5(s.score)?' and rated '+sc5(s.score)+' stars':''}. Approve it or pass.`,'samples']));
+  S.samples.filter(s=>s.status==='requested'&&s.requestedOn&&daysBetween(s.requestedOn,t)>10).forEach(s=>A.push(['a',`Sample not here yet: ${s.coffee}`,`Requested from ${rname(s.roasterId)} ${daysBetween(s.requestedOn,t)} days ago.`,'samples']));
+  for(const bw of usedBrews())for(let w=0;w<3;w++){const d=addDays(t,w*7),L=usedBrews().length>1?bw+' ':'';if(!S.rotation.some(r=>brewOf(r)===bw&&r.start<=d&&r.end>=d)){A.push([w?'a':'r',w?`No ${L}guest planned for ${nice(d)}`:`No ${L}guest coffee on right now`,w?'Pick one from approved samples or a roaster you haven’t tried.':'Add one to the guest calendar.','rotation']);break}}
+  return A;
+}
+
+function vToday(){
+  const A=attention(),t=today();
+  const newR=S.roasters.filter(r=>r.status==='new');
+  const pick=newR.length?newR[(new Date().getDate())%newR.length]:null;
+  const nowSlot=S.rotation.filter(r=>r.start<=t&&r.end>=t).sort((a,b)=>brewOf(a).localeCompare(brewOf(b)));
+  const usage={};S.rotation.forEach(r=>usage[r.roasterId]=(usage[r.roasterId]||0)+1);S.orders.forEach(o=>usage[o.roasterId]=(usage[o.roasterId]||0)+1);
+  const tot=Object.values(usage).reduce((a,b)=>a+b,0);
+  const top=Object.entries(usage).sort((a,b)=>b[1]-a[1])[0];
+  const share=top&&tot>=4?Math.round(top[1]/tot*100):0;
+  return `<div class="hero">
+    <div class="stat ${A.length?'hot':''}"><b>${A.length}</b>things to look at</div>
+    ${nowSlot.length?nowSlot.map(n=>`<div class="stat shelf"><b>${esc(n.coffee||rname(n.roasterId))}</b>${usedBrews().length>1?brewL(n).toLowerCase()+' guest':'on the guest shelf'} now<small>${esc(rname(n.roasterId))}</small></div>`).join(''):'<div class="stat shelf"><b>Nothing yet</b>no guest on right now</div>'}
+    <div class="stat"><b>${newR.length}</b>roasters to try</div>
+    <div class="stat"><b>${S.samples.filter(s=>['requested','arrived','cupped'].includes(s.status)).length}</b>samples on the go</div>
+  </div>
+  ${pick?`<div class="try"><div class="meta">Fancy something different? Try someone new:</div><h3>${esc(pick.name)}</h3>
+    <div class="meta">${esc([pick.location,pick.origins].filter(Boolean).join(' · '))}</div>
+    <div class="acts"><button class="btn" data-act="reqsample" data-id="${pick.id}">Request a sample</button><button class="btn ghost" style="color:inherit" data-go="roasters">See all roasters</button></div></div>`:''}
+  ${share>=50?`<div class="warn">${share}% of recent guest coffees and orders came from ${esc(rname(top[0]))}. Mixing it up keeps regulars curious.</div>`:''}
+  ${nowSlot.map(n=>`<div class="card" style="margin-bottom:22px"><div class="row" style="justify-content:space-between"><div><b>How’s ${esc(n.coffee||'the guest')} going down?</b>${usedBrews().length>1?' <span class="tag">'+brewL(n)+'</span>':''}<div class="meta">Tap when a customer says something</div></div><div class="row">${fbBtns(n)}<button class="btn ghost sm" data-act="recipe" data-rid="${esc(n.roasterId)}" data-c="${esc(n.coffee||'')}">Recipe</button><button class="btn ghost sm" data-act="shelf" data-col="rotation" data-id="${n.id}">Shelf card</button></div></div>${recipeBox(recipeFor(n.roasterId,n.coffee))}</div>`).join('')}
+  <h2 class="sec">What needs attention</h2>
+  <div class="list">${A.length?A.map(([c,h,d,g])=>`<div class="att"><span class="dot ${c==='r'?'r':c==='g'?'g':''}"></span><div><b>${esc(h)}</b><div class="meta">${esc(d)}</div></div><button class="btn ghost sm" data-go="${g}">Open</button></div>`).join(''):'<div class="att"><span class="dot g"></span><div><b>All good.</b><div class="meta">Nothing needs doing right now.</div></div></div>'}</div>${lastYear()}${variety()}`;
+}
+
+function fbBtns(r){return `<button class="btn ghost sm" data-act="fb" data-v="up" data-id="${r.id}">Liked it · ${Number(r.up)||0}</button><button class="btn ghost sm" data-act="fb" data-v="down" data-id="${r.id}">Not keen · ${Number(r.down)||0}</button>`}
+const cfield=(r,k)=>{if(r[k])return r[k];const c=ckey(r.coffee);const m=c&&S.samples.find(s=>ckey(s.coffee)===c&&s[k]);return m?m[k]:''};
+const PLAB=k=>(PROC.find(p=>p[0]===k)||['',k])[1];
+function variety(){
+  const t=today(),y=t.slice(0,4)+'-01-01',past=S.rotation.filter(r=>r.start&&r.start<=t);
+  const monthName=s=>pd(s).toLocaleDateString('en-GB',{month:'long',year:pd(s).getFullYear()===new Date().getFullYear()?undefined:'numeric'});
+  const dims=[['origin','origins',coffeeOrigin,CLASSIC,'Never had a guest from'],['varietal','varietals',r=>cfield(r,'varietal'),['Gesha','SL28','Pink Bourbon','Pacamara','Sidra','Wush Wush','Typica','Caturra','Heirloom'],'Varietals to try'],['process','processes',r=>PLAB(cfield(r,'process')),['Washed','Natural','Honey','Anaerobic'],'Not had yet']];
+  const parts=dims.map(([one,many,get,classic,neverL])=>{const served={};
+    past.forEach(r=>{String(get(r)||'').split(/[,\/&]| and /).map(x=>x.trim()).filter(Boolean).forEach(k=>{const K=k.toLowerCase(),e=served[K]=served[K]||{name:k,last:'',n:0,y:0};if(e.last<r.start)e.last=r.start;e.n++;if(r.start>=y)e.y++})});
+    const E=Object.values(served),thisYear=E.filter(v=>v.y).sort((a,b)=>b.y-a.y);
+    const stale=E.filter(v=>daysBetween(v.last,t)>120).sort((a,b)=>a.last.localeCompare(b.last)).slice(0,2);
+    const never=classic.filter(c=>!served[c.toLowerCase()]).slice(0,5);
+    return `<div style="margin-bottom:12px"><p style="margin:0 0 6px"><b>${thisYear.length}</b> ${thisYear.length===1?one:many} on the guest shelf this year${thisYear.length?':':'.'}</p>
+     ${thisYear.length?`<div class="chips" style="margin-bottom:6px">${thisYear.map(v=>`<span class="tag good">${esc(v.name)}${v.y>1?' ×'+v.y:''}</span>`).join(' ')}</div>`:''}
+     ${stale.map(v=>`<div class="meta">No ${esc(v.name)} since ${monthName(v.last)}.</div>`).join('')}
+     ${never.length?`<div class="meta">${neverL}: ${never.map(esc).join(', ')}.</div>`:''}</div>`});
+  return `<h2 class="sec" style="margin-top:6px">Variety</h2><div class="card">${parts.join('')}
+   <div class="meta">Taken from the guest calendar. Fill in origin, varietal and process when you plan a guest, or they’re copied from the matching sample.</div></div>`;
+}
+function vMenu(){const t=today(),now=usedBrews().map(bw=>S.rotation.filter(r=>brewOf(r)===bw&&r.start<=t&&r.end>=t).sort((a,b)=>b.start.localeCompare(a.start))[0]).filter(Boolean);
+  const next=S.rotation.filter(r=>r.start>t).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,3);
+  const nm=x=>x.replace(/ \(example\)$/,'');
+  const card=r=>{const i=shelfInfo('rotation',r.id),bits=[i.origin,i.varietal,i.process].filter(Boolean);
+    return `<div class="mnow"><div class="mk">${usedBrews().length>1?brewL(r)+' guest':'On guest now'}</div><h2>${esc(i.coffee)}</h2><div class="mr">${esc(nm(i.roaster))}${i.place?' · '+esc(i.place):''}</div>
+    ${bits.length?`<div class="mb">${bits.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}${i.notes?`<p class="mn">${esc(i.notes)}</p>`:''}
+    ${(b=>b.length?`<div class="mbag">Take some home: ${b.map(x=>esc(x.size||'bag')+(Number(x.price)?' '+money(x.price):'')).join(', ')}</div>`:'')(S.retail.filter(x=>Number(x.qty)>0&&x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee)))}</div>`};
+  return `<div class="menu"><div class="mhead"><img src="logo.png" alt="" width="79" height="64" id="klogo" draggable="false"><div><b>${esc(S.settings.cafe||'Sloth Coffee Co')}</b><span>Guest coffee</span></div></div>
+   <div class="mgrid">${now.length?now.map(card).join(''):'<div class="mnow"><h2>New guest coming soon</h2></div>'}</div>
+   ${next.length?`<div class="mnext"><div class="mk">Coming up</div>${next.map(r=>`<div>${usedBrews().length>1?brewL(r)+': ':''}<b>${esc(r.coffee||'Guest coffee')}</b> <span>${esc(nm(rname(r.roasterId)))} · from ${nice(r.start)}</span></div>`).join('')}</div>`:''}
+</div>`}
+function vMerch(){
+  if(!S.merch.length)return '<div class="empty">No merch logged yet.<div class="acts" style="justify-content:center"><button class="btn" data-act="merchstart">Start with beanies, caps and reusable cups</button></div></div>';
+  const t=today(),from=addDays(t,-30),types=MERCHT.filter(x=>S.merch.some(m=>m.type===x));
+  const sold=m=>-(m.log||[]).filter(l=>l.n<0&&l.d>=from).reduce((a,l)=>a+l.n,0);
+  const tot=S.merch.reduce((a,m)=>a+sold(m)*(Number(m.price)||0),0);
+  return `<div class="hero">${types.map(x=>{const L=S.merch.filter(m=>m.type===x);return `<div class="stat"><b>${L.reduce((a,m)=>a+(Number(m.qty)||0),0)}</b>${esc(x.toLowerCase())}${x.endsWith('s')?'':'s'} in stock<small>${L.reduce((a,m)=>a+sold(m),0)} sold in 30 days</small></div>`}).join('')}${tot?`<div class="stat"><b>${money(tot)}</b>merch sales in 30 days</div>`:''}</div>`+
+  types.map(x=>`<h2 class="sec">${esc(x)}${x.endsWith('s')?'':'s'}</h2><div class="grid" style="margin-bottom:22px">${S.merch.filter(m=>m.type===x).sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(m=>{const q=Number(m.qty)||0,lo=m.lowAt===''||m.lowAt==null?null:Number(m.lowAt),low=lo!=null&&q<lo,pr=Number(m.price),co=Number(m.cost),n=sold(m);
+   return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(m.name||'Design to add')}</h3>${low?'<span class="tag bad">Low</span>':''}</div>
+   <div class="meta">${[m.size,m.supplier].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</div>${pic(m)}
+   <div class="row" style="justify-content:space-between;margin-top:6px"><b style="font:700 28px Outfit,sans-serif">${q} left</b><span class="meta">${[pr?money(pr)+' each':'',pr&&co?money(pr-co)+' profit':''].filter(Boolean).join(' · ')}</span></div>
+   <div class="meta">${n?'Sold '+n+' in the last 30 days':'No sales logged yet'}</div>
+   ${m.notes?`<p class="meta" style="margin:6px 0 0">${esc(m.notes)}</p>`:''}
+   <div class="acts"><button class="btn sm" data-act="msold" data-id="${m.id}">Sold one</button><button class="btn ghost sm" data-act="madd" data-id="${m.id}">+1</button><button class="btn ghost sm" data-act="edit" data-col="merch" data-id="${m.id}">Edit</button></div>${who(m)}</div>`}).join('')}</div>`).join('');
+}
+function vSupplies(){
+  if(!S.supplies.length)return '<div class="empty">Nothing here yet.<div class="acts" style="justify-content:center"><button class="btn" data-act="usual">Add the usual café items</button></div></div>';
+  const L=S.supplies.slice().sort((a,b)=>{const la=a.lowAt!==''&&a.lowAt!=null&&Number(a.qty)<Number(a.lowAt),lb=b.lowAt!==''&&b.lowAt!=null&&Number(b.qty)<Number(b.lowAt);return (lb-la)||String(a.name).localeCompare(String(b.name))});
+  return `<div class="grid">${L.map(x=>{const low=x.lowAt!==''&&x.lowAt!=null&&Number(x.qty)<Number(x.lowAt);
+   return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(x.name)}</h3>${low?'<span class="tag bad">Low</span>':''}</div>
+   <div class="meta">${x.supplier?esc(x.supplier):'&nbsp;'}</div>
+   <div class="row" style="justify-content:space-between;margin-top:6px"><b style="font:700 28px Outfit,sans-serif">${esc(x.qty)} <span style="font-size:16px">${esc(x.unit||'')}</span></b><span class="meta">${x.lowAt!==''&&x.lowAt!=null?'warns below '+esc(x.lowAt):'no warning set'}</span></div>
+   ${x.notes?`<p class="meta" style="margin:6px 0 0">${esc(x.notes)}</p>`:''}
+   <div class="acts"><button class="btn ghost sm" data-act="qty" data-v="-1" data-id="${x.id}">−1</button><button class="btn ghost sm" data-act="qty" data-v="1" data-id="${x.id}">+1</button><button class="btn ghost sm" data-act="edit" data-col="supplies" data-id="${x.id}">Edit</button></div>${who(x)}</div>`}).join('')}</div>`;
+}
+function dialogText(title,sub,text,extra){formCtx=null;
+  $('#frm').innerHTML=`<h2>${esc(title)}</h2>${sub?`<p class="meta">${sub}</p>`:''}<pre class="mail" id="mailtxt"></pre><p class="meta" id="dmsg"></p>
+   <div class="acts" style="justify-content:flex-end">${extra||''}<button type="button" class="btn ghost" id="fcancel">Close</button><button type="button" class="btn" id="fcopy">Copy</button></div>`;
+  $('#mailtxt').textContent=text;$('#fcopy').dataset.t=text;if(!$('#dlg').open)$('#dlg').showModal()}
+function shelfInfo(col,id){const x=find(col,id)||{},r=find('roasters',x.roasterId)||{},c=String(x.coffee||'').toLowerCase().trim();
+  const s=S.samples.find(q=>String(q.coffee).toLowerCase().trim()===c)||{};return {coffee:x.coffee||'Guest coffee',roaster:r.name?r.name.replace(/ \(example\)$/,''):'',place:r.location||'',origin:x.origin||s.origin||'',varietal:x.varietal||s.varietal||'',process:PLAB(x.process||s.process||''),notes:s.notes||''}}
+function shelfText(i){return ['GUEST COFFEE',i.coffee,[i.roaster,i.place].filter(Boolean).join(' · '),[i.origin&&'Origin: '+i.origin,i.varietal&&'Varietal: '+i.varietal,i.process&&'Process: '+i.process].filter(Boolean).join(' · '),i.notes&&'Tasting notes: '+i.notes].filter(Boolean).join('\n')}
+function shelfCard(col,id){const i=shelfInfo(col,id);shelfCard.i=i;
+  dialogText('Shelf card','For the menu board, a counter card or Instagram.',shelfText(i),sampler?'<button type="button" class="btn ghost" id="fnice">Write it nicer</button>':'')}
+const sc5=v=>{if(v===''||v==null||isNaN(v))return null;v=Number(v);if(!v)return null;return v>5?Math.round(v/20*2)/2:v};
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
+const starRow=v=>`<span class="sbg">${STAR.repeat(5)}</span><span class="sfg" style="width:${(Number(v)||0)/5*100}%">${STAR.repeat(5)}</span>`;
+const starShow=(v,cls)=>`<span class="stars ${cls||'sm'}" role="img" aria-label="${(+v).toFixed(1)} out of 5 stars">${starRow(v)}</span>`;
+function starPick(k,l,v,nm){return `<span class="stars" role="slider" tabindex="0" aria-label="${esc(l)}" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${v}" data-sk="${k}">${starRow(v)}${[...Array(10)].map((_,i)=>`<button type="button" tabindex="-1" class="hit" data-star="${(i+1)/2}" aria-label="${(i+1)/2} stars" style="left:${i*10}%"></button>`).join('')}</span><input type="hidden" name="${nm||'c-'+k}" value="${v}">`}
+function setStar(wrap,v){v=Math.max(0,Math.min(5,v));const k=wrap.dataset.sk;wrap.querySelector('.sfg').style.width=v/5*100+'%';wrap.setAttribute('aria-valuenow',v);wrap.nextElementSibling.value=v;const o=$('#o-'+k);if(o)o.textContent=v?v+' / 5':'tap'}
+function cupSheet(id){const s=find('samples',id),me=myId||'me',mine=(s.tasting||{})[me]||{};formCtx={col:'cupsheet',id};
+  const T=team(s);
+  $('#frm').innerHTML=`<h2>Cupping sheet</h2><p class="meta">${esc(s.coffee)} · ${esc(rname(s.roasterId))}. Everyone fills in their own; the team average shows on the card.</p>
+   ${CA.map(([k,l])=>`<div class="srow"><span>${l}</span>${starPick(k,l,mine[k]||0)}<output id="o-${k}" class="meta">${mine[k]?mine[k]+' / 5':'tap'}</output></div>`).join('')}
+   <label><span>Would we serve it?</span><select name="c-serve">${[['yes','Yes'],['maybe','Maybe'],['no','No']].map(([a,b])=>`<option value="${a}" ${mine.serve===a?'selected':''}>${b}</option>`).join('')}</select></label>
+   <label><span>Your notes</span><textarea name="c-notes" placeholder="e.g. stone fruit, juicy, a bit thin in milk">${esc(mine.notes||'')}</textarea></label>
+   ${T?`<p class="meta row">So far: ${starShow(T.overall)} ${T.overall.toFixed(1)} from ${T.n} taster${T.n===1?'':'s'}.</p>`:''}
+   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">Save my scores</button></div>`;
+  $('#dlg').showModal()}
+async function saveCup(e){const {id}=formCtx,s=find('samples',id),el=e.target.elements,me=myId||'me',v={on:today()};
+  CA.forEach(([k])=>{const x=Number(el['c-'+k].value);if(x)v[k]=x});if(!CA.some(([k])=>v[k])){toast('Tap some stars first');return}v.serve=el['c-serve'].value;v.notes=el['c-notes'].value.trim().slice(0,1000);
+  const o={...strip(s),tasting:{...(s.tasting||{}),[me]:v}};if(o.status==='arrived')o.status='cupped';
+  if(await put('samples',id,o)){$('#dlg').close();toast('Scores saved')}}
+const EXP={roasters:['Roasters',[['name','Name'],['status','Status'],['location','Where'],['contact','Contact'],['email','Email'],['phone','Phone'],['website','Website'],['origins','Origins'],['price','Price/kg'],['moq','Min order kg'],['lead','Lead days'],['notes','Notes']]],
+ samples:['Samples',[['coffee','Coffee'],['roasterId','Roaster'],['origin','Origin'],['varietal','Varietal'],['process','Process'],['status','Stage'],['requestedOn','Requested'],['arrivedOn','Arrived'],['score','Score'],['notes','Notes']]],
+ orders:['Orders',[['coffee','Coffee'],['roasterId','Roaster'],['kg','Kg'],['cost','Cost'],['orderedOn','Ordered'],['expectedOn','Expected'],['status','Status'],['deliveredOn','Delivered']]],
+ stock:['Coffee stock',[['coffee','Coffee'],['roasterId','Roaster'],['kg','Kg left'],['lowAt','Warn below'],['roastDate','Roast date']]],
+ rotation:['Guest calendar',[['brew','Served as'],['start','From'],['end','Until'],['coffee','Coffee'],['roasterId','Roaster'],['origin','Origin'],['varietal','Varietal'],['process','Process'],['up','Liked'],['down','Not keen']]],
+ cups:['HKliving',[['type','Type'],['colourway','Colourway'],['sets','Sets of 4'],['loose','Loose'],['lowAt','Warn below']]],
+ retail:['Retail bags',[['coffee','Coffee'],['roasterId','Roaster'],['size','Size'],['qty','Bags'],['price','Sell price'],['cost','Our cost'],['lowAt','Warn below'],['roastDate','Roast date']]],
+ merch:['Merch',[['type','Type'],['name','Design'],['size','Size'],['qty','Qty'],['price','Sell price'],['cost','Our cost'],['lowAt','Warn below'],['supplier','Supplier']]],
+ supplies:['Supplies',[['name','Item'],['qty','Qty'],['unit','Unit'],['lowAt','Warn below'],['supplier','Supplier']]]};
+function exportDlg(){formCtx=null;$('#frm').innerHTML=`<h2>Copy as spreadsheet</h2><p class="meta">Pick a section. It copies as a table you can paste straight into Google Sheets, Excel or Numbers. Handy as a backup too.</p>
+  <div class="acts">${Object.entries(EXP).map(([k,[l]])=>`<button type="button" class="btn ghost" data-act="copycol" data-v="${k}">${l} (${S[k].length})</button>`).join('')}</div><pre class="mail" id="mailtxt" style="display:none;max-height:200px;overflow:auto"></pre>
+  <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Close</button></div>`;$('#dlg').showModal()}
+async function copyCol(k,btn){const [l,cols]=EXP[k],cell=v=>String(v??'').replace(/[\t\n\r]+/g,' ');
+  const rows=[cols.map(c=>c[1]),...S[k].map(x=>cols.map(([f])=>cell(f==='roasterId'?rname(x[f]):x[f])))];const tsv=rows.map(r=>r.join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(tsv);btn.textContent=l+' copied!'}catch(_){const pre=$('#mailtxt');pre.style.display='block';pre.textContent=tsv;const r=document.createRange();r.selectNodeContents(pre);getSelection().removeAllRanges();getSelection().addRange(r);toast('Selected. Press copy')}}
+function exampleDocs(){const L=[];COLS.forEach(c=>S[c].forEach(x=>{if(/^ex[a-z]?\d+$/.test(x.id)||/\(example\)$/.test(x.name||''))L.push([c,x.id])}));return L}
+function vRoasters(){
+  const last={};S.orders.forEach(o=>{if(!last[o.roasterId]||o.orderedOn>last[o.roasterId])last[o.roasterId]=o.orderedOn});
+  const sc={};S.samples.forEach(s=>{if(sc5(s.score))(sc[s.roasterId]=sc[s.roasterId]||[]).push(sc5(s.score))});
+  const q=rSearch.toLowerCase();
+  const L=S.roasters.filter(r=>(rFilter==='all'||r.status===rFilter)&&(!q||[r.name,r.origins,r.location,r.notes].join(' ').toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!S.roasters.length)return '<div class="empty">No roasters yet. Add the ones you know, and any you’ve heard good things about.</div>';
+  if(!L.length)return '<div class="empty">No roasters match.</div>';
+  return `<div class="grid">${L.map(r=>{const st=RST[r.status]||RST.new,avg=sc[r.id]?sc[r.id].reduce((a,b)=>a+b,0)/sc[r.id].length:null;
+    const web=/^https:\/\//.test(r.website||'')?`<a href="${esc(r.website)}" target="_blank" rel="noopener">Website</a>`:esc(r.website||'');
+    return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(r.name)}</h3><span class="tag ${st[1]}">${st[0]}</span></div>
+    <div class="meta">${esc(r.location||'')}</div>
+    ${r.origins?`<p style="margin:8px 0 4px"><b>Origins:</b> ${esc(r.origins)}</p>`:''}
+    <div class="meta">${[r.price!==''&&r.price!=null?money(r.price)+'/kg':'',r.moq?'min '+esc(r.moq)+' kg':'',r.lead?esc(r.lead)+' day lead time':''].filter(Boolean).join(' · ')}</div>
+    <div class="meta">${[r.contact&&esc(r.contact),r.email&&esc(r.email),r.phone&&esc(r.phone),web].filter(Boolean).join(' · ')}</div>
+    ${r.notes?`<p class="meta" style="margin:8px 0 0">${esc(r.notes)}</p>`:''}
+    <div class="meta" style="margin-top:6px">${last[r.id]?'Last ordered '+nice(last[r.id]):'Never ordered'}${avg!=null?' · samples average '+avg.toFixed(1)+' stars':''}${(f=>f.u+f.d?` · customers liked it ${Math.round(f.u/(f.u+f.d)*100)}% of the time`:'')(S.rotation.filter(x=>x.roasterId===r.id).reduce((a,x)=>({u:a.u+(Number(x.up)||0),d:a.d+(Number(x.down)||0)}),{u:0,d:0}))}</div>
+    ${who(r)}<div class="acts"><button class="btn sm" data-act="reqsample" data-id="${r.id}">Request sample</button><button class="btn ghost sm" data-act="email" data-id="${r.id}">Request email</button><button class="btn ghost sm" data-act="edit" data-col="roasters" data-id="${r.id}">Edit</button></div></div>`}).join('')}</div>`;
+}
+
+function vSamples(){
+  if(!S.samples.length)return '<div class="empty">No samples yet. Ask a roaster for one and log it here so it doesn’t get forgotten.</div>';
+  const next={requested:['arrived','It’s arrived']};
+  return `<div class="kan">${SST.map(([k,l])=>{const L=S.samples.filter(s=>(s.status||'requested')===k).sort((a,b)=>(b.requestedOn||'').localeCompare(a.requestedOn||''));
+   return `<div class="col"><h3>${l}<span class="tag">${L.length}</span></h3>${L.map(s=>`<div class="card"><h3>${esc(s.coffee)}</h3>
+    <div class="meta">${esc(rname(s.roasterId))}${s.origin?' · '+esc(s.origin):''}${s.varietal?' · '+esc(s.varietal):''}${s.process?' · '+esc(s.process):''}</div>
+    ${sc5(s.score)?`<div class="row" style="margin-top:6px">${starShow(sc5(s.score),'md')}<b>${sc5(s.score)}</b><span class="meta">our rating</span></div>`:''}
+    ${(T=>T?`<div class="team"><div class="row">${starShow(T.overall,'md')}<b>${T.overall.toFixed(1)}</b><span class="meta">${T.n} taster${T.n===1?'':'s'}${T.yes?' · '+T.yes+' would serve':''}</span></div>${CA.map(([k,l])=>`<div class="sb"><span class="meta">${l}</span>${starShow(T.avg[k])}<span class="meta">${T.avg[k].toFixed(1)}</span></div>`).join('')}</div>`:'')(team(s))}
+    ${pic(s)}${s.notes?`<p class="meta" style="margin:6px 0 0">${esc(s.notes)}</p>`:''}
+    ${/^https:\/\//.test(s.link||'')?`<div class="meta"><a href="${esc(s.link)}" target="_blank" rel="noopener">Link</a></div>`:''}
+    <div class="meta" style="margin-top:4px">${k==='wish'?'Added '+nice(s.createdOn||s.requestedOn):'Requested '+nice(s.requestedOn)}${s.arrivedOn?' · arrived '+nice(s.arrivedOn):''}</div>
+    <div class="acts">${next[k]?`<button class="btn sm" data-act="${k==='arrived'?'cup':'arrive'}" data-id="${s.id}">${next[k][1]}</button>`:''}
+    ${k==='arrived'?`<button class="btn sm" data-act="cupsheet" data-id="${s.id}">Cup it</button>`:''}${k==='cupped'?`<button class="btn ghost sm" data-act="cupsheet" data-id="${s.id}">Add my scores</button>`:''}
+    ${k==='cupped'?`<button class="btn ok sm" data-act="decide" data-v="approved" data-id="${s.id}">Approve</button><button class="btn no sm" data-act="decide" data-v="rejected" data-id="${s.id}">Not for us</button>`:''}
+    ${k==='approved'?`<button class="btn sm" data-act="orderfrom" data-id="${s.id}">Order it</button><button class="btn ghost sm" data-act="slotfrom" data-id="${s.id}">Put on calendar</button>`:''}
+    ${k==='wish'?`<button class="btn sm" data-act="reqit" data-id="${s.id}">Request it</button>`:''}
+    ${k==='requested'?`<button class="btn ghost sm" data-act="email" data-id="${esc(s.roasterId)}" data-c="${esc(s.coffee)}">Request email</button>`:''}
+    <button class="btn ghost sm" data-act="edit" data-col="samples" data-id="${s.id}">Edit</button></div>${who(s)}</div>`).join('')||'<p class="meta" style="padding:0 6px">Nothing here</p>'}</div>`}).join('')}</div>`;
+}
+
+function vOrders(){
+  if(!S.orders.length)return '<div class="empty">No orders yet. Log one when you order a guest coffee and you’ll get a heads-up if it’s late.</div>';
+  const t=today(),rank={ordered:0,delivered:1,cancelled:2};
+  const L=S.orders.slice().sort((a,b)=>(rank[a.status]-rank[b.status])||(b.orderedOn||'').localeCompare(a.orderedOn||''));
+  return spend()+`<h2 class="sec">All orders</h2><div class="grid">${L.map(o=>{const late=o.status==='ordered'&&o.expectedOn&&o.expectedOn<t;
+   const tag=o.status==='delivered'?['Delivered '+nice(o.deliveredOn),'good']:o.status==='cancelled'?['Cancelled','']:late?['Late','bad']:['On its way','new'];
+   return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(o.coffee)}</h3><span class="tag ${tag[1]}">${tag[0]}</span></div>
+   <div class="meta">${esc(rname(o.roasterId))} · ${esc(o.kg)} kg${o.cost!==''&&o.cost!=null?' · '+money(o.cost):''}</div>
+   <div class="meta">Ordered ${nice(o.orderedOn)}${o.expectedOn?' · due '+nice(o.expectedOn):''}</div>
+   ${o.notes?`<p class="meta" style="margin:6px 0 0">${esc(o.notes)}</p>`:''}
+   <div class="acts">${o.status==='ordered'?`<button class="btn ok sm" data-act="deliver" data-id="${o.id}">It’s arrived</button>`:''}<button class="btn ghost sm" data-act="edit" data-col="orders" data-id="${o.id}">Edit</button></div>${who(o)}</div>`}).join('')}</div>`;
+}
+
+let sp='month';
+function spend(){
+  const t=today(),from=sp==='month'?t.slice(0,8)+'01':sp==='q'?addDays(t,-90):t.slice(0,5)+'01-01';
+  const by={};let kg=0;S.orders.filter(o=>o.status!=='cancelled'&&(o.orderedOn||'')>=from).forEach(o=>{const c=Number(o.cost)||0;by[o.roasterId]=(by[o.roasterId]||0)+c;kg+=Number(o.kg)||0});
+  const E=Object.entries(by).sort((a,b)=>b[1]-a[1]),tot=E.reduce((a,b)=>a+b[1],0),mx=E.length?E[0][1]||1:1;
+  return `<div class="card spend"><div class="bar" style="margin-bottom:6px"><h3 style="flex:1 1 160px">Spend on guest coffee: ${money(tot)||cur()+'0'}</h3><div class="chips">${[['month','This month'],['q','Last 3 months'],['year','This year']].map(([k,l])=>`<button class="chip ${sp===k?'on':''}" data-sp="${k}">${l}</button>`).join('')}</div></div>
+  ${E.length?E.map(([id,c])=>`<div class="sb"><span>${esc(rname(id))}</span><div class="meter"><i style="width:${c/mx*100}%"></i></div><b>${money(c)}</b></div>`).join('')+`<div class="meta">${+kg.toFixed(2)} kg ordered${tot&&kg?' · about '+money(tot/kg)+' per kg':''}</div>`:'<p class="meta">No orders in this period.</p>'}</div>`;
+}
+function vCups(){
+  if(!S.cups.length)return '<div class="empty">No cups logged yet. Add each type and colourway you have.</div>';
+  const tot=t=>S.cups.filter(c=>c.type===t).reduce((a,c)=>a+pcs(c),0);
+  const types=CUPT.filter(t=>S.cups.some(c=>c.type===t));
+  return `<div class="hero">${types.map(t=>{const n=tot(t),s=Math.floor(n/4),l=n%4;return `<div class="stat"><b>${s}</b>${s===1?'set':'sets'} of ${esc(t.toLowerCase())}s${l?' + '+l+' spare':''}</div>`}).join('')}</div>`+
+  types.map(t=>`<h2 class="sec">${esc(t)}s</h2><div class="grid" style="margin-bottom:22px">${S.cups.filter(c=>c.type===t).sort((a,b)=>String(a.colourway).localeCompare(String(b.colourway))).map(c=>{const n=pcs(c),lo=c.lowAt===''||c.lowAt==null?0:Number(c.lowAt),low=lo&&n<lo;
+   return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(c.colourway||'Colourway to add')}</h3>${low?'<span class="tag bad">Low</span>':''}</div>
+   <div class="meta">${esc(c.brand||'HKliving')} · ${esc(c.type)}</div>${pic(c)}
+   <div class="row" style="justify-content:space-between;margin-top:8px"><b style="font:700 28px Outfit,sans-serif">${Number(c.sets)||0} set${Number(c.sets)===1?'':'s'}${Number(c.loose)?' + '+Number(c.loose):''}</b><span class="meta">${n} pieces in total</span></div>
+   ${c.notes?`<p class="meta" style="margin:6px 0 0">${esc(c.notes)}</p>`:''}
+   <div class="acts"><button class="btn ghost sm" data-act="broke" data-id="${c.id}">One broke</button><button class="btn ghost sm" data-act="addset" data-id="${c.id}">+1 set of 4</button><button class="btn ghost sm" data-act="edit" data-col="cups" data-id="${c.id}">Edit</button></div>${who(c)}</div>`}).join('')}</div>`).join('');
+}
+function vStock(){return vStock1()+vRetail()}
+function vStock1(){
+  if(!S.stock.length)return '<div class="empty">No guest coffee in stock. Stock fills in by itself when you mark an order as arrived.</div>';
+  const L=S.stock.slice().sort((a,b)=>(Number(a.kg)-(Number(a.lowAt)||0))-(Number(b.kg)-(Number(b.lowAt)||0)));
+  return `<div class="grid">${L.map(s=>{const kg=Number(s.kg)||0,lo=Number(s.lowAt)||0,low=kg<=lo,pct=Math.min(100,kg/Math.max(lo*4,1)*100);
+   return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(s.coffee)}</h3>${low?'<span class="tag bad">Low</span>':''}</div>
+   <div class="meta">${esc(rname(s.roasterId))}${s.roastDate?' · roasted '+nice(s.roastDate):''}</div>
+   ${(f=>f?`<div style="margin-top:6px"><span class="tag ${f[1]}">${f[0]}</span></div>`:'')(fresh(s))}
+   ${pic(s)}<div class="meter"><i class="${low?'low':''}" style="width:${pct}%"></i></div>
+   <div class="row" style="justify-content:space-between"><b style="font:700 28px Outfit,sans-serif">${+kg.toFixed(2)} kg</b><span class="meta">warns below ${esc(lo)} kg</span></div>
+   ${(r=>r?`<div class="fc ${r.by<=addDays(today(),2)?'hot':''}">Using about ${+(r.rate*7).toFixed(1)} kg a week. Runs out around <b>${nice(r.on)}</b>${r.lead?`, so order by <b>${nice(r.by)}</b> (${r.lead}-day lead time)`:''}.</div>`:'<div class="meta" style="margin-top:6px">Tap −1 kg as you open bags and I’ll forecast when it runs out.</div>')(runout(s))}
+   ${recipeBox(recipeFor(s.roasterId,s.coffee))}${priceLine(s.roasterId,s.coffee)}
+   <div class="acts"><button class="btn ghost sm" data-act="kg" data-v="-1" data-id="${s.id}" aria-label="Used 1 kg">−1 kg</button><button class="btn ghost sm" data-act="kg" data-v="-0.25" data-id="${s.id}">−250 g</button><button class="btn ghost sm" data-act="kg" data-v="1" data-id="${s.id}">+1 kg</button><button class="btn ghost sm" data-act="recipe" data-rid="${esc(s.roasterId)}" data-c="${esc(s.coffee)}">${recipeFor(s.roasterId,s.coffee)?'Edit recipe':'Add recipe'}</button><button class="btn ghost sm" data-act="shelf" data-col="stock" data-id="${s.id}">Shelf card</button><button class="btn ghost sm" data-act="edit" data-col="stock" data-id="${s.id}">Edit</button></div>${who(s)}</div>`}).join('')}</div>`;
+}
+
+function vRotation(){
+  const t=today(),d0=pd(t);d0.setDate(d0.getDate()-((d0.getDay()+6)%7));
+  const weeks=[];for(let i=-1;i<10;i++){const s=new Date(d0);s.setDate(s.getDate()+i*7);weeks.push(ds(s))}
+  const rows=weeks.map(w=>{const we=addDays(w,6),on=S.rotation.filter(r=>r.start<=we&&r.end>=w),isNow=w<=t&&we>=t;
+   return `<div class="wk ${isNow?'now':''}"><div class="d">${isNow?'This week':'w/c '+nice(w)}</div><div>${on.length?on.map(r=>`<div class="row" style="justify-content:space-between;margin-bottom:4px"><div>${usedBrews().length>1?`<span class="tag ${brewOf(r)==='filter'?'new':''}">${brewL(r)}</span> `:''}<b>${esc(r.coffee||'Guest coffee')}</b> <span class="meta">${esc(rname(r.roasterId))} · ${nice(r.start)}–${nice(r.end)}</span></div><div class="row">${r.start<=t?fbBtns(r):''}<button class="btn ghost sm" data-act="shelf" data-col="rotation" data-id="${r.id}">Shelf card</button><button class="btn ghost sm" data-act="edit" data-col="rotation" data-id="${r.id}">Edit</button></div></div>`).join('')+(on.length?usedBrews().filter(bw=>!on.some(r=>brewOf(r)===bw)).map(bw=>`<span class="gap">No ${bw} guest</span> <button class="btn ghost sm" data-act="slot" data-v="${w}" data-b="${bw}">Plan one</button>`).join(' '):''):`<span class="gap">Nothing planned</span> <button class="btn ghost sm" data-act="slot" data-v="${w}">Plan a guest</button>`}</div></div>`}).join('');
+  const past=S.rotation.filter(r=>r.end<weeks[0]).sort((a,b)=>b.start.localeCompare(a.start)).slice(0,8);
+  return `<div class="list">${rows}</div>${past.length?`<h2 class="sec">Earlier guests</h2><div class="list">${past.map(r=>`<div class="att"><div><b>${esc(r.coffee||'Guest coffee')}</b><div class="meta">${esc(rname(r.roasterId))} · ${nice(r.start)}–${nice(r.end)}${(Number(r.up)||0)+(Number(r.down)||0)?` · ${Number(r.up)||0} liked, ${Number(r.down)||0} not keen`:''}</div></div></div>`).join('')}</div>`:''}`;
+}
+
+const HEAD={
+ today:()=>`<div class="bar"><h2>Good to know today</h2><button class="btn ghost" data-act="kiosk">Customer screen</button></div>`,
+ roasters:()=>`<div class="bar"><h2>Roasters</h2><button class="btn" data-act="add" data-col="roasters">Add roaster</button></div>
+  <div class="bar"><div class="sw"><input id="rq" type="search" autocomplete="off" placeholder="Search name, origin, place, notes…" value="${esc(rSearch)}" aria-controls="sugg"><div id="sugg" class="sugg" role="listbox"></div></div>
+  <div class="chips">${[['all','All'],['new','Not tried yet'],['tried','Tried'],['regular','Regulars']].map(([k,l])=>`<button class="chip ${rFilter===k?'on':''}" data-rf="${k}">${l}</button>`).join('')}</div></div>`,
+ samples:()=>`<div class="bar"><h2>Sample pipeline</h2><button class="btn ghost" data-act="wish">Add to wishlist</button><button class="btn" data-act="add" data-col="samples">Request a sample</button></div>`,
+ orders:()=>`<div class="bar"><h2>Orders &amp; deliveries</h2><button class="btn" data-act="add" data-col="orders">Log an order</button></div>`,
+ stock:()=>`<div class="bar"><h2>Guest coffee stock</h2><button class="btn ghost" data-act="price">Price calculator</button><button class="btn ghost" data-act="add" data-col="retail">Add retail bags</button><button class="btn" data-act="add" data-col="stock">Add stock</button></div>`,
+ supplies:()=>`<div class="bar"><h2>Other supplies</h2><button class="btn" data-act="add" data-col="supplies">Add an item</button></div>`,
+ menu:()=>'',
+ merch:()=>`<div class="bar"><h2>Merch</h2><button class="btn" data-act="add" data-col="merch">Add merch</button></div>`,
+ cups:()=>`<div class="bar"><h2>HKliving cups &amp; mugs</h2><button class="btn" data-act="add" data-col="cups">Add a colourway</button></div>`,
+ rotation:()=>`<div class="bar"><h2>Guest calendar</h2><button class="btn" data-act="add" data-col="rotation">Plan a guest</button></div>`
+};
+const BODY={menu:vMenu,merch:vMerch,supplies:vSupplies,cups:vCups,today:vToday,roasters:vRoasters,samples:vSamples,orders:vOrders,stock:vStock,rotation:vRotation};
+
+function shell(){
+  document.body.classList.toggle('kiosk',route==='menu');
+  if(route==='menu'){$('#main').innerHTML='<div id="body"></div>';body();return}
+  const grp=GROUPS.find(g=>g[2].some(p=>p[0]===route))||GROUPS[0];lastIn[grp[0]]=route;
+  $('#nav').innerHTML=GROUPS.map(([k,l,P])=>`<a href="#${lastIn[k]||P[0][0]}" class="${grp[0]===k?'on':''}">${l}</a>`).join('');{const a=$('#nav a.on'),n=$('#nav');if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-40)}
+  $('#main').innerHTML=(grp[2].length>1?`<nav class="subnav" aria-label="${esc(grp[1])}">${grp[2].map(([k,l])=>`<a href="#${k}" class="${route===k?'on':''}" ${route===k?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`:'')+(offline?'<div class="warn">Saving isn’t available in this view. Open this page on claude.ai while signed in to save changes.</div>':'')+HEAD[route]()+'<div id="body"></div><p class="note"><button class="chip" data-act="export">Copy as spreadsheet</button> · Currency: <button class="chip" id="curbtn">'+esc(cur())+'</button><span id="exslot"></span> · <button class="chip" data-act="team">Team</button></p>';
+  body();
+}
+function body(){const b=$('#body');if(!b)return;if(!COLS.every(c=>got[c])&&!offline){b.innerHTML='<p class="meta">Loading your coffees…</p>';return}b.innerHTML=BODY[route]();fillNames();dockBadge();const xs=$('#exslot');if(xs&&!xs.querySelector('[data-sure]'))xs.innerHTML=exampleDocs().length?' · <button class="chip" data-act="clearex">Remove example data</button>':''}
+async function fillNames(){const els=[...document.querySelectorAll('[data-who]')];if(!els.length||!user)return;const ids=[...new Set(els.map(e=>e.dataset.who))];
+  const miss=ids.filter(i=>!(i in NAMES));if(miss.length){try{const ps=await user.profiles(miss);miss.forEach(i=>NAMES[i]=(ps&&ps[i]&&ps[i].name)||'')}catch(_){miss.forEach(i=>NAMES[i]='')}}
+  document.querySelectorAll('[data-who]').forEach(e=>{const n=NAMES[e.dataset.who];e.textContent=e.dataset.who===myId?'you':(n||'someone')})}
+let kioskLocked=false;try{kioskLocked=localStorage.getItem('slothKiosk')==='1'}catch(_){}
+function setKiosk(on){kioskLocked=on;try{on?localStorage.setItem('slothKiosk','1'):localStorage.removeItem('slothKiosk')}catch(_){}}
+function onHash(){if(!started)return;const h=location.hash.slice(1);if(kioskLocked&&h!=='menu'){if($('#dlg').open)$('#dlg').close();location.hash='menu';if(route!=='menu'){route='menu';shell()}return}route=BODY[h]?h:'today';shell()}
+function pinDlg(mode){formCtx={col:'pin',mode};
+  $('#frm').innerHTML=`<h2>${mode==='set'?'Set a staff PIN':'Staff PIN'}</h2><p class="meta">${mode==='set'?'The customer screen stays locked until someone enters this PIN. To leave it, press and hold the logo for 2 seconds.':'Enter the PIN to go back to Sloth HQ.'}</p>
+   <label><span>4-digit PIN</span><input name="p-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required style="font-size:24px;letter-spacing:.4em;max-width:180px"></label><p class="meta" id="pinmsg"></p>
+   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">${mode==='set'?'Save and open screen':'Unlock'}</button></div>`;
+  $('#dlg').showModal();setTimeout(()=>{const i=$('#frm [name=p-pin]');if(i)i.focus()},50)}
+async function savePin(e){const p=e.target.elements['p-pin'].value.trim();if(!/^\d{4}$/.test(p)){$('#pinmsg').textContent='Use 4 numbers';return}
+  if(formCtx.mode==='set'){if(!await put('settings','main',{...S.settings,pin:p}))return;S.settings.pin=p;$('#dlg').close();setKiosk(true);location.hash='menu';return}
+  if(p===String(S.settings.pin||'')){$('#dlg').close();setKiosk(false);location.hash='today'}else{$('#pinmsg').textContent='That’s not the PIN';e.target.elements['p-pin'].value=''}}
+let holdT=null;
+document.addEventListener('pointerdown',e=>{if(e.target.id==='klogo'){clearTimeout(holdT);holdT=setTimeout(()=>{if(S.settings.pin)pinDlg('check');else{setKiosk(false);location.hash='today'}},2000)}});
+['pointerup','pointerleave','pointercancel'].forEach(t=>document.addEventListener(t,()=>clearTimeout(holdT)));
+document.addEventListener('contextmenu',e=>{if(e.target.id==='klogo')e.preventDefault()});
+addEventListener('hashchange',onHash);
+
+/* ---------- actions ---------- */
+document.addEventListener('click',async e=>{
+  const sv=e.target.closest('[data-sv]');if(sv){const v=sv.dataset.sv,t=sv.dataset.st;
+    if(t==='Coffee'){const m=[...S.samples,...S.orders,...S.stock].find(x=>x.coffee===v);rSearch=m?rname(m.roasterId).replace(/ \(example\)$/,''):v}else rSearch=v;
+    $('#rq').value=rSearch;$('#sugg').style.display='none';body();return}
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+  const spb=e.target.closest('[data-sp]');if(spb){sp=spb.dataset.sp;body();return}
+  const rf=e.target.closest('[data-rf]');if(rf){rFilter=rf.dataset.rf;document.querySelectorAll('[data-rf]').forEach(b=>b.classList.toggle('on',b===rf));body();return}
+  if(e.target.id==='curbtn'){const c=['£','€','$','A$','NZ$','CA$'];const n=c[(c.indexOf(cur())+1)%c.length];S.settings.currency=n;if(db)try{await db.doc('settings/main').set({...S.settings})}catch(_){};shell();return}
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const {act,id,col,v}=b.dataset;
+  if(act==='add')openForm(col);
+  else if(act==='edit')openForm(col,id);
+  else if(act==='email')emailFor(id,b.dataset.c||'');
+  else if(act==='reqsample')openForm('samples',null,{roasterId:id,status:'requested'});
+  else if(act==='arrive'){const s=find('samples',id);if(await put('samples',id,{...strip(s),status:'arrived',arrivedOn:today()}))toast('Marked as arrived')}
+  else if(act==='cup')openForm('samples',id,{status:'cupped'});
+  else if(act==='decide'){const s=find('samples',id);if(await put('samples',id,{...strip(s),status:v,decidedOn:today()})){toast(v==='approved'?'Approved, nice!':'Noted, not for us');
+    const r=find('roasters',s.roasterId);if(r&&r.status==='new')await put('roasters',r.id,{...strip(r),status:'tried'})}}
+  else if(act==='orderfrom'){const s=find('samples',id);const r=find('roasters',s.roasterId);const exp=r&&r.lead?addDays(today(),Number(r.lead)):'';openForm('orders',null,{roasterId:s.roasterId,coffee:s.coffee,kg:r&&r.moq?r.moq:'',expectedOn:exp})}
+  else if(act==='slotfrom'){const s=find('samples',id);const st=nextFree();openForm('rotation',null,{roasterId:s.roasterId,coffee:s.coffee,start:st,end:addDays(st,13)})}
+  else if(act==='slot')openForm('rotation',null,{start:v<today()?today():v,end:addDays(v,13),brew:b.dataset.b||'espresso'});
+  else if(act==='deliver'){const o=find('orders',id);if(!await put('orders',id,{...strip(o),status:'delivered',deliveredOn:today()}))return;
+    const ex=S.stock.find(s=>s.roasterId===o.roasterId&&String(s.coffee).toLowerCase().trim()===String(o.coffee).toLowerCase().trim());
+    if(ex)await put('stock',ex.id,{...strip(ex),kg:+(Number(ex.kg||0)+Number(o.kg||0)).toFixed(2)});
+    const sid=ex?ex.id:uid();if(!ex)await put('stock',sid,{roasterId:o.roasterId,coffee:o.coffee,kg:Number(o.kg)||0,lowAt:2,roastDate:'',notes:'',createdOn:today(),log:[{d:today(),kg:Number(o.kg)||0}]});
+    const r=find('roasters',o.roasterId);if(r&&r.status==='new')await put('roasters',r.id,{...strip(r),status:'tried'});
+    toast(`Delivered. ${o.kg} kg added to stock. Add the roast date from the bag`);
+    for(let i=0;i<20&&!find('stock',sid);i++)await new Promise(r=>setTimeout(r,150));if(find('stock',sid))openForm('stock',sid,{roastDate:''})}
+  else if(act==='broke'||act==='addset'){const c=find('cups',id);let s=Number(c.sets)||0,l=Number(c.loose)||0;
+    if(act==='addset')s++;else if(l>0)l--;else if(s>0){s--;l=3}else return;
+    if(await put('cups',id,{...strip(c),sets:s,loose:l}))toast(act==='addset'?'Added a set of 4':'Noted. '+(s*4+l)+' left')}
+  else if(act==='kg'){const s=find('stock',id);const old=Number(s.kg||0),n=Math.max(0,+(old+Number(v)).toFixed(2));await put('stock',id,{...strip(s),kg:n,log:addLog(s,n-old)})}
+  else if(act==='qty'){const s=find('supplies',id);const n=Math.max(0,(Number(s.qty)||0)+Number(v));await put('supplies',id,{...strip(s),qty:n})}
+  else if(act==='fb'){const r=find('rotation',id);await put('rotation',id,{...strip(r),[v]:(Number(r[v])||0)+1});toast(v==='up'?'Nice, noted a happy customer':'Noted')}
+  else if(act==='cupsheet')cupSheet(id);
+  else if(act==='recipe')recipeDlg(b.dataset.rid,b.dataset.c||'');
+  else if(act==='price')priceDlg(b.dataset.rid,b.dataset.c);
+  else if(act==='wish')openForm('samples',null,{status:'wish'});
+  else if(act==='reqit'){const s=find('samples',id);if(await put('samples',id,{...strip(s),status:'requested',requestedOn:today()})){toast('Moved to Requested');emailFor(s.roasterId,s.coffee==='Roaster’s choice'?'':s.coffee)}}
+  else if(act==='msold'||act==='madd'){const x=find('merch',id);const d=act==='msold'?-1:1,n=Math.max(0,(Number(x.qty)||0)+d);if(n===Number(x.qty)&&d<0)return;
+    if(await put('merch',id,{...strip(x),qty:n,log:[...(x.log||[]),{d:today(),n:d}].slice(-200)}))toast(d<0?'Sold one. '+n+' left':'Added one')}
+  else if(act==='merchstart'){for(const t of ['Beanie','Cap','Reusable cup'])await put('merch',uid(),{type:t,name:'',size:t==='Reusable cup'?'12oz':'One size',qty:0,price:'',cost:'',lowAt:3,supplier:'',notes:'',createdOn:today()});toast('Added beanies, caps and reusable cups. Set your counts')}
+  else if(act==='sold'||act==='bag'){const x=find('retail',id);const d=act==='sold'?-1:1,n=Math.max(0,(Number(x.qty)||0)+d);if(n===Number(x.qty)&&d<0)return;
+    if(await put('retail',id,{...strip(x),qty:n,log:[...(x.log||[]),{d:today(),n:d}].slice(-200)}))toast(d<0?'Sold one, nice. '+n+' left':'Added a bag')}
+  else if(act==='kiosk'){if(S.settings.pin){setKiosk(true);location.hash='menu'}else pinDlg('set');return}
+  else if(act==='notif'&&!desk){try{await Notification.requestPermission()}catch(_){}webNotifSlot();if(notifOn)toast('Low-stock alerts are on');return}
+  else if(act==='team'){teamDlg();return}
+  else if(act==='import'){const m=$('#impmsg');let j;try{j=JSON.parse($('#imptxt').value)}catch(_){m.textContent='That doesn’t look like an export';return}
+    if(!j||j.app!=='sloth-hq'||!j.collections){m.textContent='That doesn’t look like a Sloth HQ export';return}
+    const rows=[];Object.entries(j.collections).forEach(([c,L])=>{if(COLS.includes(c))(L||[]).forEach(x=>x&&x.id&&rows.push({collection:c,id:String(x.id),data:x.data||{},updated_by:myUid}))});if(j.settings)rows.push({collection:'settings',id:'main',data:j.settings,updated_by:myUid});
+    b.disabled=true;for(let i=0;i<rows.length;i+=200){m.textContent=`Importing ${Math.min(i+200,rows.length)} of ${rows.length}…`;const {error}=await sbc.from('docs').upsert(rows.slice(i,i+200));if(error){m.textContent='Stopped: '+error.message;b.disabled=false;return}}
+    m.textContent=`Imported ${rows.length} items. Reloading…`;setTimeout(()=>location.reload(),1200);return}
+  else if(act==='addstaff'){const em=($('#frm [name=t-email]')||{}).value||'',nm=($('#frm [name=t-name]')||{}).value||'';if(!/^\S+@\S+\.\S+$/.test(em.trim())){toast('Enter an email address');return}
+    const {error}=await sbc.from('staff').insert({email:em.trim().toLowerCase(),name:nm.trim()});if(error){toast(error.message.includes('row-level')?'Only admins can add people':'Could not add: '+error.message);return}toast('Added. They can sign in now');teamDlg();return}
+  else if(act==='rmstaff'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return}const {error}=await sbc.from('staff').delete().eq('email',v);if(error){toast('Could not remove: '+error.message);return}teamDlg();return}
+  else if(act==='notif'){try{if(v==='manage')await desk.permissions.manage();else await desk.permissions.request(['notifications'])}catch(_){}await notifSlot();if(notifOn)toast('Low-stock alerts are on');return}
+  else if(act==='install'){if(!desk||!desk.install)return;b.disabled=true;try{const st=b.dataset.v==='open'&&desk.install.open?await desk.install.open():await desk.install.request();if(st==='installed')toast('Installing. Look for it in your apps');else if(st==='failed'||st==='unavailable')toast('Couldn’t install here. Try from the Claude desktop app')}catch(err){toast('Couldn’t install: '+(err.message||err))}b.disabled=false;appSlot()}
+  else if(act==='shelf')shelfCard(b.dataset.col,id);
+  else if(act==='export')exportDlg();
+  else if(act==='clearex'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove '+exampleDocs().length+' example items';return}
+    for(const [c,i] of exampleDocs())await del(c,i);toast('Example data removed');shell()}
+  else if(act==='copycol')copyCol(v,b);
+  else if(act==='usual'){for(const n of ['Oat milk','Takeaway cups 8oz','Takeaway cups 12oz','Lids 8oz','Lids 12oz','Sugar sachets','Napkins','Espresso machine cleaning tablets'])await put('supplies',uid(),{name:n,unit:'units',qty:0,lowAt:'',supplier:'',notes:'',createdOn:today()});toast('Added the usual items. Set your counts')}
+});
+function nextFree(){let d=today();for(let i=0;i<60;i++){if(!S.rotation.some(r=>r.start<=d&&r.end>=d))return d;d=addDays(d,1)}return d}
+function sugg(){
+  const box=$('#sugg');if(!box)return;const q=rSearch.trim().toLowerCase();
+  if(!q||document.activeElement!==$('#rq')){box.innerHTML='';box.style.display='none';return}
+  const cnt=(f)=>S.roasters.filter(f).length;
+  const items=[
+   ...S.roasters.filter(r=>r.name.toLowerCase().includes(q)).map(r=>[r.name,'Roaster',1]),
+   ...DL.origins().filter(o=>o.toLowerCase().includes(q)).map(o=>[o,'Origin',cnt(r=>String(r.origins||'').toLowerCase().includes(o.toLowerCase()))]),
+   ...DL.coffees().filter(o=>o.toLowerCase().includes(q)).map(o=>[o,'Coffee',0])
+  ].filter(([v])=>v.toLowerCase()!==q).slice(0,7);
+  box.innerHTML=items.map(([v,t,n],i)=>`<button type="button" role="option" data-sv="${esc(v)}" data-st="${t}"><b>${esc(v)}</b><span class="meta">${t}${t==='Origin'||t==='Place'?' · '+n+' roaster'+(n===1?'':'s'):''}</span></button>`).join('');
+  box.style.display=items.length?'block':'none';
+}
+document.addEventListener('input',e=>{if(e.target.id==='rq'){rSearch=e.target.value;body();sugg()}});
+document.addEventListener('focusin',e=>{if(e.target.id==='rq')sugg()});
+document.addEventListener('focusout',e=>{if(e.target.id==='rq')setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest('#sugg'))sugg()},150)});
+document.addEventListener('keydown',e=>{const box=$('#sugg');if(!box||box.style.display!=='block')return;const bs=[...box.querySelectorAll('button')];const i=bs.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'){e.preventDefault();(bs[i+1]||bs[0]).focus()}else if(e.key==='ArrowUp'&&i>=0){e.preventDefault();(i?bs[i-1]:$('#rq')).focus()}else if(e.key==='Escape'){box.style.display='none';$('#rq').focus()}});
+
+/* ---------- data (Supabase) ---------- */
+const sbc=window.supabase.createClient(window.SLOTH_CONFIG.url,window.SLOTH_CONFIG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+function photoUrl(p){return /^https:\/\//.test(p)?p:window.SLOTH_CONFIG.url+'/storage/v1/object/public/photos/'+encodeURIComponent(p)}
+function makeDb(){
+  const L={},cache={};
+  const emit=c=>{const m=cache[c]||new Map();const docs=[...m.entries()].map(([id,d])=>({id,data:()=>d,exists:true}));(L[c]||[]).forEach(f=>f({docs}));(L['@'+c]||[]).forEach(([id,f])=>{const d=m.get(id);f({exists:!!d,data:()=>d||{}})})};
+  const loading={};
+  const load=c=>loading[c]||(loading[c]=(async()=>{let all=[],from=0;for(;;){const {data,error}=await sbc.from('docs').select('id,data').eq('collection',c).range(from,from+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;from+=1000}cache[c]=new Map(all.map(r=>[r.id,r.data]));emit(c)})());
+  sbc.channel('docs-live').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{const r=p.eventType==='DELETE'?p.old:p.new;if(!r||!r.collection)return;const m=cache[r.collection];if(!m)return;if(p.eventType==='DELETE')m.delete(r.id);else m.set(r.id,r.data);emit(r.collection)}).subscribe();
+  return {collection:c=>({onSnapshot(f,err){(L[c]=L[c]||[]).push(f);load(c).catch(e=>err&&err(e))}}),
+    doc:p=>{const [c,id]=p.split('/');return {
+      async set(d){const {error}=await sbc.from('docs').upsert({collection:c,id,data:d,updated_at:new Date().toISOString(),updated_by:myUid||null});if(error)throw error;(cache[c]=cache[c]||new Map()).set(id,d);emit(c)},
+      async delete(){const {error}=await sbc.from('docs').delete().eq('collection',c).eq('id',id);if(error)throw error;cache[c]&&cache[c].delete(id);emit(c)},
+      onSnapshot(f,err){(L['@'+c]=L['@'+c]||[]).push([id,f]);load(c).catch(e=>err&&err(e))}}}}}
+let myUid='';
+function loginView(msg){document.body.classList.remove('kiosk');$('#nav').innerHTML='';
+  $('#main').innerHTML=`<div class="login"><h2>Sign in to Sloth HQ</h2><p class="meta">${msg||'You stay signed in on this device.'}</p>
+   <form id="lf"><label><span>Email</span><input name="em" type="email" autocomplete="username" required></label><label><span>Password</span><input name="pw" type="password" autocomplete="current-password" minlength="8" required></label>
+   <button class="btn" style="width:100%">Sign in</button></form>
+   <p class="meta" style="margin-top:12px">First time here? <button type="button" class="linkbtn" style="color:var(--ink);font-size:14px" id="lnew">Create your password</button></p><p class="meta" id="lmsg"></p></div>`;
+  let creating=false;
+  $('#lnew').addEventListener('click',()=>{creating=!creating;$('#lf button').textContent=creating?'Create password and sign in':'Sign in';$('#lf [name=pw]').autocomplete=creating?'new-password':'current-password';$('#lnew').textContent=creating?'I already have a password':'Create your password';$('#lmsg').textContent=creating?'Use the email the team admin added. Pick at least 8 characters.':''});
+  $('#lf').addEventListener('submit',async e=>{e.preventDefault();const email=e.target.em.value.trim().toLowerCase(),password=e.target.pw.value;$('#lmsg').textContent=creating?'Creating…':'Signing in…';
+    const {data,error}=creating?await sbc.auth.signUp({email,password}):await sbc.auth.signInWithPassword({email,password});
+    if(error){$('#lmsg').textContent=/already registered/i.test(error.message)?'That email already has a password. Sign in instead.':/invalid login/i.test(error.message)?'Wrong email or password.':error.message;return}
+    if(creating&&!data.session)$('#lmsg').textContent='Account made, but email confirmation is switched on in Supabase. Ask your admin to turn it off.'})}
+async function teamDlg(){formCtx=null;const {data,error}=await sbc.from('staff').select('email,name,is_admin').order('added_at');const me=(await sbc.auth.getUser()).data.user;
+  const admin=(data||[]).some(x=>x.is_admin&&me&&x.email===String(me.email).toLowerCase());
+  $('#frm').innerHTML=`<h2>Team</h2><p class="meta">Everyone here can sign in with their email.${admin?'':' Only admins can add or remove people.'}</p>
+   <div class="list" style="margin-bottom:14px">${(data||[]).map(x=>`<div class="att"><div><b>${esc(x.name||x.email)}</b><div class="meta">${esc(x.email)}${x.is_admin?' · admin':''}</div></div>${admin&&!x.is_admin?`<button type="button" class="btn ghost sm" data-act="rmstaff" data-v="${esc(x.email)}">Remove</button>`:''}</div>`).join('')}</div>
+   ${admin?`<div class="f2"><label><span>Name</span><input name="t-name" autocomplete="off"></label><label><span>Email</span><input name="t-email" type="email" autocomplete="off"></label></div><button type="button" class="btn" data-act="addstaff">Add to team</button>`:''}
+   ${admin?`<details style="margin-top:16px"><summary><b>Import from the old Claude app</b></summary><p class="meta">In the old app tap “Export everything”, then “Copy”, and paste it here. Items with the same id are replaced.</p><textarea id="imptxt" placeholder="Paste the export here"></textarea><button type="button" class="btn sm" data-act="import" style="margin-top:8px">Import</button> <span class="meta" id="impmsg"></span></details>`:''}
+   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Close</button></div>`;if(!$('#dlg').open)$('#dlg').showModal()}
+/* public menu snapshot for the customer page */
+let menuWas='';
+function menuSnapshot(){if(!COLS.every(c=>got[c]))return;const t=today(),until=addDays(t,90);
+  const guests=S.rotation.filter(r=>r.end>=t&&r.start<=until).map(r=>{const i=shelfInfo('rotation',r.id);return {brew:brewOf(r),start:r.start,end:r.end,coffee:i.coffee,roaster:i.roaster,place:i.place,origin:i.origin,varietal:i.varietal,process:i.process,notes:i.notes,
+    bags:S.retail.filter(x=>Number(x.qty)>0&&x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee)).map(x=>({size:x.size||'',price:Number(x.price)?money(x.price):''}))}});
+  const snap={cafe:S.settings.cafe||'Sloth Coffee Co',filter:usedBrews().length>1,guests};const j=JSON.stringify(snap);if(j===menuWas)return;menuWas=j;
+  clearTimeout(menuSnapshot.t);menuSnapshot.t=setTimeout(()=>sbc.from('public_menu').update({data:snap,updated_at:new Date().toISOString()}).eq('id',1).then(({error})=>{if(error)menuWas=''}),1500)}
+let started=false;
+async function startApp(session){if(started)return;started=true;myUid=myId=session.user.id;
+  const {data:ok}=await sbc.rpc('is_staff');if(!ok){started=false;loginView('You’re signed in as '+esc(session.user.email)+', but you’re not on the team yet. Ask an admin to add you on the Team page, then sign in again.');await sbc.auth.signOut();return}
+  const {data:st}=await sbc.from('staff').select('name').eq('email',String(session.user.email).toLowerCase()).maybeSingle();
+  let nm=(st&&st.name)||'';const {data:pr}=await sbc.from('profiles').select('name').eq('id',myId).maybeSingle();if(pr&&pr.name)nm=pr.name;else await sbc.from('profiles').upsert({id:myId,name:nm||session.user.email.split('@')[0]});
+  NAMES[myId]=nm;$('#me').textContent='Signed in as '+(nm||session.user.email)+' · ';{const so=document.createElement('button');so.className='linkbtn';so.style.marginLeft='0';so.textContent='Sign out';so.onclick=async()=>{await sbc.auth.signOut();location.reload()};$('#me').append(so)}
+  user={id:async()=>myId,profiles:async ids=>{const {data}=await sbc.from('profiles').select('id,name').in('id',ids);const o={};(data||[]).forEach(r=>o[r.id]={name:r.name});return o}};
+  assets={upload:async f=>{const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'jpg';const path=uid()+'.'+ext;const {error}=await sbc.storage.from('photos').upload(path,f,{contentType:f.type||undefined});if(error)throw error;return {id:path}}};
+  sampler=null;desk=null;db=makeDb();onHash();notifSlot();
+  const timer=setTimeout(()=>{if(!COLS.every(c=>got[c]))$('#body').innerHTML='<p class="meta">Still loading… check your connection.</p>'},10000);
+  COLS.forEach(c=>db.collection(c).onSnapshot(s=>{S[c]=s.docs.map(d=>({id:d.id,...d.data()}));got[c]=true;if(COLS.every(x=>got[x]))clearTimeout(timer);body();menuSnapshot()},err=>{got[c]=true;toast('Could not load '+c);body()}));
+  db.doc('settings/main').onSnapshot(s=>{S.settings=s.exists?{...s.data()}:{};const n=$('#curbtn');if(n)n.textContent=cur();if(S.settings.cafe)$('#cafe').textContent=S.settings.cafe;body();menuSnapshot()},()=>{});
+}
+sbc.auth.onAuthStateChange((ev,session)=>{if(session)startApp(session);else if(ev==='SIGNED_OUT'||ev==='INITIAL_SESSION')loginView()});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+}
+</script>
+</body>
+</html>
