@@ -119,6 +119,7 @@ pre.mail{white-space:pre-wrap;background:var(--card);border:1px solid var(--line
 .sugg button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;min-height:44px}
 .sugg button:last-child{border:0}
 #nsugg{max-height:320px;overflow-y:auto}
+#tasugg{display:block;max-height:240px;overflow-y:auto}label.tah{position:relative}#tasugg mark{background:none;color:inherit;font-weight:700}
 .sh{position:sticky;top:0;background:var(--brew);color:var(--brewink);font-size:13px;font-weight:600;padding:6px 14px}.sugg button:hover,.sugg button:focus{background:var(--amberbg)}
 .filled{background:var(--leafbg)!important;transition:background .6s}
 details.ai{background:var(--card);border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}
@@ -570,6 +571,27 @@ function autoFill(col,changed,quiet){
   if(done.length&&!quiet)toast('Filled in '+done.join(', ')+' for you');
 }
 document.addEventListener('pointerdown',e=>{if(e.target.closest('.sugg'))e.preventDefault()});
+/* Typeahead for any input with a datalist: shows a tappable list (iPhone Safari hides datalists). Comma-aware for multi values. */
+const TA={el:null};
+function taSeg(v){const i=v.lastIndexOf(',');return {pre:i<0?'':v.slice(0,i+1)+' ',q:(i<0?v:v.slice(i+1)).trim()}}
+function taClose(){const b=document.getElementById('tasugg');if(b)b.remove();if(TA.el&&TA.el.parentElement)TA.el.parentElement.classList.remove('tah');TA.el=null}
+function taShow(el){if(el.hasAttribute('list')){el.dataset.dl=el.getAttribute('list');el.removeAttribute('list')}
+  const dl=document.getElementById(el.dataset.dl);if(!dl)return taClose();
+  const {pre,q}=taSeg(el.value),ql=q.toLowerCase(),have=new Set(pre.split(',').map(x=>x.trim().toLowerCase()).filter(Boolean));
+  const all=[...dl.options].map(o=>o.value).filter(v=>v&&!have.has(v.toLowerCase()));
+  const hit=(ql?[...all.filter(v=>v.toLowerCase().startsWith(ql)),...all.filter(v=>!v.toLowerCase().startsWith(ql)&&v.toLowerCase().includes(ql))]:all).filter(v=>v.toLowerCase()!==ql).slice(0,40);
+  if(!hit.length)return taClose();
+  if(TA.el!==el)taClose();TA.el=el;const host=el.parentElement;host.classList.add('tah');
+  let b=document.getElementById('tasugg');if(!b){b=document.createElement('div');b.id='tasugg';b.className='sugg';b.setAttribute('role','listbox');host.appendChild(b)}
+  const hl=v=>{if(!ql)return esc(v);const i=v.toLowerCase().indexOf(ql);return i<0?esc(v):esc(v.slice(0,i))+'<mark>'+esc(v.slice(i,i+ql.length))+'</mark>'+esc(v.slice(i+ql.length))};
+  b.innerHTML=hit.map(v=>`<button type="button" role="option" data-ta="${esc(v)}"><span>${hl(v)}</span></button>`).join('')}
+document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input[list],input[data-dl]')&&TA.skip!==t)taShow(t)});
+document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('input[data-dl]'))taShow(t)});
+document.addEventListener('focusout',e=>{if(e.target===TA.el)setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest('#tasugg'))taClose()},150)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&TA.el)taClose()});
+document.addEventListener('click',e=>{const o=e.target.closest('[data-ta]');if(!o||!TA.el)return;const el=TA.el,{pre}=taSeg(el.value);el.value=pre+o.dataset.ta;
+  el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));taClose();TA.skip=el;el.focus();setTimeout(()=>{TA.skip=null},50)});
+
 $('#frm').addEventListener('keydown',e=>{const w=e.target.closest&&e.target.closest('.stars[data-sk]');if(!w)return;const v=Number(w.getAttribute('aria-valuenow'))||0;const d={ArrowRight:.5,ArrowUp:.5,ArrowLeft:-.5,ArrowDown:-.5}[e.key];if(d){e.preventDefault();setStar(w,v+d)}});
 $('#frm').addEventListener('focusin',e=>{if(e.target.name==='f-name')namePick()});
 $('#frm').addEventListener('focusout',e=>{if(e.target.name==='f-name')setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest('#nsugg'))namePick()},150)});
