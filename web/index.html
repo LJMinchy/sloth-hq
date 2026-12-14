@@ -86,7 +86,12 @@ label span{display:block;margin-bottom:4px}
 .meter{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 2px}
 .meter i{display:block;height:100%;background:var(--leaf)}
 .meter i.low{background:var(--cherry)}
-.wk{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:start;padding:12px 16px;border-bottom:1px solid var(--line)}
+.wk{display:block;padding:0;border-bottom:1px solid var(--line)}
+.wk summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:110px 1fr 20px;gap:12px;align-items:center;padding:12px 16px;min-height:28px}.wk summary::-webkit-details-marker{display:none}
+.wk .ws{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.wk[open] .ws{visibility:hidden}
+.wk summary .ic{width:18px;height:18px;opacity:.6;transition:transform .2s}.wk[open] summary .ic{transform:rotate(180deg)}
+.wk .wb{padding:0 16px 12px 138px}
+@media(max-width:600px){.wk summary{grid-template-columns:86px 1fr 18px;gap:8px;padding:12px}.wk .wb{padding:0 12px 12px}}
 .wk:last-child{border:0}
 .wk .d{font-weight:600}
 .wk.now{background:var(--leafbg)}
@@ -768,7 +773,7 @@ function vToday(){
   <div class="list">${A.length?A.map(([c,h,d,g])=>`<div class="att"><span class="dot ${c==='r'?'r':c==='g'?'g':''}"></span><div><b>${esc(h)}</b><div class="meta">${esc(d)}</div></div><button class="btn ghost sm" data-go="${g}">Open</button></div>`).join(''):'<div class="att"><span class="dot g"></span><div><b>All good.</b><div class="meta">Nothing needs doing right now.</div></div></div>'}</div>${lastYear()}${variety()}`;
 }
 
-const GOPEN={};document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('gcard')&&d.dataset.bw)GOPEN[d.dataset.bw]=d.open},true);
+const GOPEN={},WOPEN={};document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList)return;if(d.classList.contains('gcard')&&d.dataset.bw)GOPEN[d.dataset.bw]=d.open;if(d.classList.contains('wk')&&d.dataset.w)WOPEN[d.dataset.w]=d.open},true);
 const tidy=v=>String(v??'').trim().replace(/[\s.]+$/,'');
 function fbBtns(r){return `<button class="btn ghost sm" data-act="fb" data-v="up" data-id="${r.id}">Liked it · ${Number(r.up)||0}</button><button class="btn ghost sm" data-act="fb" data-v="down" data-id="${r.id}">Not keen · ${Number(r.down)||0}</button>`}
 const cfield=(r,k)=>{if(r[k])return r[k];const c=ckey(r.coffee);const m=c&&S.samples.find(s=>ckey(s.coffee)===c&&s[k]);return m?m[k]:''};
@@ -962,7 +967,8 @@ function vRotation(){
   const t=today(),d0=pd(t);d0.setDate(d0.getDate()-((d0.getDay()+6)%7));
   const weeks=[];for(let i=-1;i<10;i++){const s=new Date(d0);s.setDate(s.getDate()+i*7);weeks.push(ds(s))}
   const rows=weeks.map(w=>{const we=addDays(w,6),on=S.rotation.filter(r=>r.start<=we&&r.end>=w),isNow=w<=t&&we>=t;
-   return `<div class="wk ${isNow?'now':''}"><div class="d">${isNow?'This week':'w/c '+nice(w)}</div><div>${on.length?on.map(r=>`<div class="row" style="justify-content:space-between;margin-bottom:4px"><div>${usedBrews().length>1?`<span class="tag ${brewOf(r)==='filter'?'new':''}">${brewL(r)}</span> `:''}<b>${esc(r.coffee||'Guest coffee')}</b> <span class="meta">${esc(rname(r.roasterId))} · ${nice(r.start)}–${nice(r.end)}</span></div><div class="row">${r.start<=t?fbBtns(r):''}<button class="btn ghost sm" data-act="shelf" data-col="rotation" data-id="${r.id}">Shelf card</button><button class="btn ghost sm" data-act="edit" data-col="rotation" data-id="${r.id}">Edit</button></div></div>`).join('')+(on.length?usedBrews().filter(bw=>!on.some(r=>brewOf(r)===bw)).map(bw=>`<span class="gap">No ${bw} guest</span> <button class="btn ghost sm" data-act="slot" data-v="${w}" data-b="${bw}">Plan one</button>`).join(' '):''):`<span class="gap">Nothing planned</span> <button class="btn ghost sm" data-act="slot" data-v="${w}">Plan a guest</button>`}</div></div>`}).join('');
+   const sum=on.length?on.map(r=>(usedBrews().length>1?(brewOf(r)==='filter'?'F: ':'E: '):'')+esc(tidy(r.coffee)||'Guest coffee')).join(' · '):'<span class="gap">Nothing planned</span>',op=w in WOPEN?WOPEN[w]:isNow;
+   return `<details class="wk ${isNow?'now':''}" data-w="${w}" ${op?'open':''}><summary><span class="d">${isNow?'This week':'w/c '+nice(w)}</span><span class="ws">${sum}</span>${ic('chev')}</summary><div class="wb">${on.length?on.map(r=>`<div class="row" style="justify-content:space-between;margin-bottom:4px"><div>${usedBrews().length>1?`<span class="tag ${brewOf(r)==='filter'?'new':''}">${brewL(r)}</span> `:''}<b>${esc(tidy(r.coffee)||'Guest coffee')}</b> <span class="meta">${esc(rname(r.roasterId))} · ${nice(r.start)}–${nice(r.end)}</span></div><div class="row">${r.start<=t?fbBtns(r):''}<button class="btn ghost sm" data-act="shelf" data-col="rotation" data-id="${r.id}">Shelf card</button><button class="btn ghost sm" data-act="edit" data-col="rotation" data-id="${r.id}">Edit</button></div></div>`).join('')+(on.length?usedBrews().filter(bw=>!on.some(r=>brewOf(r)===bw)).map(bw=>`<span class="gap">No ${bw} guest</span> <button class="btn ghost sm" data-act="slot" data-v="${w}" data-b="${bw}">Plan one</button>`).join(' '):''):`<span class="gap">Nothing planned</span> <button class="btn ghost sm" data-act="slot" data-v="${w}">Plan a guest</button>`}</div></details>`}).join('');
   const past=S.rotation.filter(r=>r.end<weeks[0]).sort((a,b)=>b.start.localeCompare(a.start)).slice(0,8);
   return `<div class="list">${rows}</div>${past.length?`<h2 class="sec">Earlier guests</h2><div class="list">${past.map(r=>`<div class="att"><div><b>${esc(r.coffee||'Guest coffee')}</b><div class="meta">${esc(rname(r.roasterId))} · ${nice(r.start)}–${nice(r.end)}${(Number(r.up)||0)+(Number(r.down)||0)?` · ${Number(r.up)||0} liked, ${Number(r.down)||0} not keen`:''}</div></div></div>`).join('')}</div>`:''}`;
 }

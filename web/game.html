@@ -20,7 +20,7 @@ canvas{display:block;width:100%;height:100%}
 const cv = document.getElementById('c'), x = cv.getContext('2d');
 const NAVY = '#1d2740', CREAM = '#f0e3d5', FUR = '#8a6a4f', FUR2 = '#6e533d', BEAN = '#5a3a22', RED = '#c8382a';
 let W, H, G, S; // width, height, ground y, scale
-function size() { const d = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); S = Math.max(0.7, Math.min(1.4, H / 520)); G = H * 0.74; }
+function size() { const d = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); S = Math.max(0.7, Math.min(1.4, H / 520, W / 400)); G = H > W * 1.2 ? H * 0.64 : H * 0.74; }
 addEventListener('resize', size); size();
 
 const best = () => Number(localStorage.getItem('sloth-sprint-best') || 0);
@@ -76,24 +76,24 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) music
 const AIR = 64, BREATHE = 4;
 function arriveAt(v) { return t + (W + 40 - 70 * S) / v; }
 function spawn() {
-  const r = Math.random(), fly = t > 480 && Math.random() < Math.min(0.45, 0.25 + t / 24000);
-  const arr = arriveAt(fly ? speed * 1.25 : speed), gapNeed = AIR + BREATHE + (fly ? 10 : 0);
+  const r = Math.random(), fly = t > 420 && Math.random() < Math.min(0.55, 0.25 + t / 16000);
+  const arr = arriveAt(fly ? speed * 1.25 : speed), gapNeed = AIR + Math.max(0, BREATHE - t / 2400) + (fly ? 8 : 0);
   if (arr - lastArrive < gapNeed) { nextAt = Math.ceil(gapNeed - (arr - lastArrive)) + 1; return; }
   const prevArrive = lastArrive; lastArrive = arr + (r >= 0.7 && r < 0.9 && !fly ? 40 * S / speed : 0);
   if (fly) { const hi = Math.random() < 0.5; things.push({ k: 'fly', ph: Math.random() * 6, x: W + 40, w: 54, h: 32, y: hi ? 62 : 14 }); }
   else if (r < 0.42) things.push({ k: 'cup', x: W + 40, w: 34, h: 44 });
   else if (r < 0.7) things.push({ k: 'jug', x: W + 40, w: 44, h: 56 });
-  else if (r < 0.82 || (t > 3600 && r < 0.9)) { things.push({ k: 'cup', x: W + 40, w: 34, h: 44 }); things.push({ k: 'cup', x: W + 80, w: 34, h: 44 }); }
+  else if (r < 0.82 || (t > 3000 && r < 0.9)) { things.push({ k: 'cup', x: W + 40, w: 34, h: 44 }); things.push({ k: 'cup', x: W + 80, w: 34, h: 44 }); if (t > 4800 && Math.random() < 0.5) { things.push({ k: 'cup', x: W + 120, w: 34, h: 44 }); lastArrive += 40 * S / speed; } }
   else { things.push({ k: 'bean', x: W + 40, w: 22, h: 26, y: 60 + Math.random() * 90 }); lastArrive = prevArrive; }
   if (Math.random() < 0.35) things.push({ k: 'bean', x: W + 160 + Math.random() * 80, w: 22, h: 26, y: 20 + Math.random() * 120 });
-  nextAt = Math.max(20, 90 - speed * 5) + Math.random() * Math.max(20, 60 - speed * 3);
+  nextAt = Math.max(12, 80 - speed * 5) + Math.random() * Math.max(14, 50 - speed * 3);
 }
 
 function update() {
   if (state === 'boot') { bootF++; if (bootF >= 130 && fontsOk) { state = 'ready'; t = 0; } return; }
   t++;
   if (state === 'run') {
-    speed = Math.min(18, 4.2 + t / 900 + Math.max(0, t - 5400) / 1800);
+    speed = Math.min(23, 4.4 + t / 650 + Math.max(0, t - 3600) / 1100);
     score += speed / 30; scroll += speed;
     // gentle arc with a lazy, slothy hang at the top; holding floats a bit higher
     sloth.vy += Math.abs(sloth.vy) < 2.5 ? 0.18 : (holding && sloth.vy < 0) ? 0.3 : 0.45; sloth.y += sloth.vy;
@@ -202,6 +202,9 @@ function drawFly(o) { // a flying croissant
   x.restore();
 }
 function cloud(c) { x.fillStyle = '#f0e3d514'; const r = 22 * c.s * S; x.beginPath(); x.arc(c.x, c.y, r, 0, 7); x.arc(c.x + r, c.y - r * 0.4, r * 1.2, 0, 7); x.arc(c.x + r * 2.2, c.y, r, 0, 7); x.fill(); }
+function wrap(str, px, py, sizePx, maxW, weight = 500, col = CREAM) { x.font = `${weight} ${sizePx}px Outfit, Inter, sans-serif`; const lines = []; let line = '';
+  for (const w of str.split(' ')) { const tryL = line ? line + ' ' + w : w; if (x.measureText(tryL).width > maxW && line) { lines.push(line); line = w; } else line = tryL; } lines.push(line);
+  lines.forEach((l, i) => text(l, px, py + i * sizePx * 1.35, sizePx, weight, 'center', col)); return lines.length * sizePx * 1.35; }
 function text(str, px, py, sizePx, weight = 700, align = 'center', col = CREAM) { x.fillStyle = col; x.font = `${weight} ${sizePx}px Outfit, Inter, sans-serif`; x.textAlign = align; x.fillText(str, px, py); }
 
 const TIPS = ['Hold to jump higher', 'Croissant up high? Stay on the ground', 'Beans are worth 10 points', 'It speeds up. A lot.', 'Your best score goes on the team board'];
@@ -247,22 +250,23 @@ function draw() {
   const pad = 18;
   text(String(Math.floor(score)).padStart(5, '0'), pad, 34 + (innerWidth < 500 ? 36 : 0), 22, 700, 'left');
   text(`Best ${String(best()).padStart(5, '0')}  ·  ☕ ${beans}`, pad, 58 + (innerWidth < 500 ? 36 : 0), 14, 500, 'left', '#f0e3d5aa');
+  const TY = Math.max(H * 0.3, (innerWidth < 500 ? 150 : 110)); let boardTop = 0;
   if (state === 'ready') {
-    text('Sloth Sprint', W / 2, H * 0.3, 40 * S);
-    text('Tap or press space to jump (hold for higher). Dodge cups, jugs and flying croissants.', W / 2, H * 0.3 + 34 * S, Math.max(13, 15 * S), 500, 'center', '#f0e3d5cc');
-    text('Tap to start', W / 2, H * 0.3 + 70 * S, 18 * S, 600);
+    text('Sloth Sprint', W / 2, TY, Math.min(40 * S, W / 8));
+    const hh = wrap('Tap or press space to jump (hold for higher). Dodge cups, jugs and flying croissants.', W / 2, TY + 32 * S, Math.max(13, 15 * S), Math.min(560, W - 48), 500, '#f0e3d5cc');
+    text('Tap to start', W / 2, TY + 32 * S + hh + 14 * S, 18 * S, 600); boardTop = TY + 32 * S + hh + 52 * S;
   }
   if (state === 'over') {
-    text(newBest ? 'New best!' : 'Spilled it!', W / 2, H * 0.3, 38 * S);
-    text(`${Math.floor(score)} points · ${beans} bean${beans === 1 ? '' : 's'}`, W / 2, H * 0.3 + 34 * S, 17 * S, 500, 'center', '#f0e3d5cc');
-    if (t > 30) text('Tap to go again', W / 2, H * 0.3 + 70 * S, 18 * S, 600);
+    text(newBest ? 'New best!' : 'Spilled it!', W / 2, TY, Math.min(38 * S, W / 8));
+    text(`${Math.floor(score)} points · ${beans} bean${beans === 1 ? '' : 's'}`, W / 2, TY + 34 * S, 17 * S, 500, 'center', '#f0e3d5cc');
+    if (t > 30) text('Tap to go again', W / 2, TY + 70 * S, 18 * S, 600); boardTop = TY + 108 * S;
   }
-  if ((state === 'ready' || state === 'over') && board && board.length) drawBoard(H * 0.3 + 108 * S);
+  if ((state === 'ready' || state === 'over') && board && board.length) drawBoard(boardTop);
   x.restore();
 }
 function drawBoard(top) {
   const rows = board.slice(0, state === 'ready' ? 5 : 8), lh = Math.max(20, 22 * S), w = Math.min(340, W - 40), left = (W - w) / 2;
-  if (top + lh * (rows.length + 1) > G - 10) top = Math.max(H * 0.3 + 80 * S, G - 10 - lh * (rows.length + 1));
+  if (top + lh * (rows.length + 1) > G - 10) top = Math.max(top - 30 * S, G - 10 - lh * (rows.length + 1));
   x.fillStyle = '#0f162a99'; rr(left - 14, top - lh, w + 28, lh * (rows.length + 1) + 14, 14); x.fill();
   text('Team leaderboard', W / 2, top, Math.max(13, 14 * S), 700, 'center', '#f0e3d5aa');
   rows.forEach((r, i) => { const yy = top + lh * (i + 1), col = r.me ? '#ffc76b' : CREAM;
