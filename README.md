@@ -13,7 +13,7 @@ The back-of-house app for Sloth Coffee Co: guest coffees, roasters, samples, ord
 2. **Sign-in:** in Supabase **Authentication > Sign In / Providers > Email**, switch **Confirm email** off and save. Staff sign in with email and password, so no email setup (SMTP) is needed. Only emails on the Team list can see anything.
 3. **Keys:** put the Project URL and the anon public key into `web/config.js`.
 4. **Website:** in GitHub **Settings > Pages**, set Source to **GitHub Actions**. The site appears at `https://<your-username>.github.io/sloth-hq/` and the customer page at `.../sloth-hq/menu.html`.
-5. **Move your data:** in the old Claude app, tap **Export everything** then **Copy**. In the new app, open **Team > Import from the old Claude app**, paste and import. Photos don't move across, so re-add any you need.
+5. **Updates:** when `supabase/schema.sql` changes, run the whole file again in the SQL Editor. It's safe to re-run.
 
 ## Phones
 
@@ -34,4 +34,29 @@ Open **Team** at the bottom of any page (admins only), and add their name and em
 
 ## QR code
 
-Point it at the customer page URL. The address never changes, so you can print the code. For a nicer address that survives any future move, add a custom domain (for example `menu.slothcoffeeco.com`) in **Settings > Pages**.
+Tap **QR code** on the Today page (or at the bottom of any page) to see, print or download it. It points at `…/menu/`, which opens the customer page: what's on now, what's coming up, and a **Loved it / Not for me** button that adds to the guest's feedback counts. Each phone can vote once per guest.
+
+## Your own domain
+
+GitHub Pages allows one custom domain for this site. The suggestion is `hq.slothcoffeeco.com`, which makes the QR address `hq.slothcoffeeco.com/menu/`.
+
+1. Where `slothcoffeeco.com` is managed (Wix: **Domains > Manage DNS records**), add a **CNAME** record: host `hq`, value `ljminchy.github.io`.
+2. In GitHub **Settings > Pages > Custom domain**, enter `hq.slothcoffeeco.com` and save. Once the check passes (can take up to an hour), tick **Enforce HTTPS**.
+3. In `web/config.js`, change `site` to `https://hq.slothcoffeeco.com/`, and add a repository variable `SITE_URL` with the same value (**Settings > Secrets and variables > Actions > Variables**).
+4. Print the QR code from the app again. The old github.io address redirects to the new one.
+
+## Low-stock alerts and Square
+
+A scheduled job (`.github/workflows/jobs.yml`, code in `jobs/`) runs every 30 minutes between about 6am and 10pm. It takes Square sales off stock, then sends a push alert when something newly goes low, and one morning email listing everything that's low. Nothing secret is ever in this repo: the keys live in GitHub secrets (**Settings > Secrets and variables > Actions > New repository secret**).
+
+| Secret | What it is | Where to get it |
+|---|---|---|
+| `SUPABASE_SERVICE_KEY` | Lets the job read and update stock | Supabase **Project Settings > API Keys**: the **secret** key (`sb_secret_…`). Never put this in `web/` |
+| `RESEND_API_KEY` | Sends the morning email | Free account at resend.com > **API Keys** |
+| `SQUARE_TOKEN` | Reads Square sales | The Square account owner: developer.squareup.com > create an app > **Credentials > Production access token** |
+
+After adding a secret, go to **Actions > Alerts and Square sync > Run workflow** to run it straight away.
+
+- **Push alerts:** in the app, open **Alerts & Square** and tap **Turn on alerts on this device**. On iPhone this only works from the home-screen app (iOS 16.4 or later).
+- **Morning email:** add addresses in the same box. Until you verify your own domain in Resend, it can only send to the email you signed up to Resend with. Once `slothcoffeeco.com` is verified there, add a repository variable `ALERT_FROM` such as `Sloth HQ <hq@slothcoffeeco.com>`.
+- **Square rules:** tell the app what each Square item uses, for example "Guest flat white" uses 18g of the espresso guest, "Beanie" takes 1 off a beanie. Items sold with no rule show up as buttons so you can add one in a tap. The first sync only starts counting from that moment, so old sales aren't taken off.

@@ -13,6 +13,7 @@
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
 <script src="vendor/supabase-2.120.0.js"></script>
+<script src="vendor/qrcode-1.4.4.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -855,7 +856,7 @@ function vRotation(){
 }
 
 const HEAD={
- today:()=>`<div class="bar"><h2>Good to know today</h2><button class="btn ghost" data-act="kiosk">Customer screen</button></div>`,
+ today:()=>`<div class="bar"><h2>Good to know today</h2><div class="row" style="gap:8px"><button class="btn ghost" data-act="qr">QR code</button><button class="btn ghost" data-act="kiosk">Customer screen</button></div></div>`,
  roasters:()=>`<div class="bar"><h2>Roasters</h2><button class="btn" data-act="add" data-col="roasters">Add roaster</button></div>
   <div class="bar"><div class="sw"><input id="rq" type="search" autocomplete="off" placeholder="Search name, origin, place, notes…" value="${esc(rSearch)}" aria-controls="sugg"><div id="sugg" class="sugg" role="listbox"></div></div>
   <div class="chips">${[['all','All'],['new','Not tried yet'],['tried','Tried'],['regular','Regulars']].map(([k,l])=>`<button class="chip ${rFilter===k?'on':''}" data-rf="${k}">${l}</button>`).join('')}</div></div>`,
@@ -875,7 +876,7 @@ function shell(){
   if(route==='menu'){$('#main').innerHTML='<div id="body"></div>';body();return}
   const grp=GROUPS.find(g=>g[2].some(p=>p[0]===route))||GROUPS[0];lastIn[grp[0]]=route;
   $('#nav').innerHTML=GROUPS.map(([k,l,P])=>`<a href="#${lastIn[k]||P[0][0]}" class="${grp[0]===k?'on':''}">${l}</a>`).join('');{const a=$('#nav a.on'),n=$('#nav');if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-40)}
-  $('#main').innerHTML=(grp[2].length>1?`<nav class="subnav" aria-label="${esc(grp[1])}">${grp[2].map(([k,l])=>`<a href="#${k}" class="${route===k?'on':''}" ${route===k?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`:'')+(offline?'<div class="warn">Saving isn’t available in this view. Open this page on claude.ai while signed in to save changes.</div>':'')+HEAD[route]()+'<div id="body"></div><p class="note"><button class="chip" data-act="export">Copy as spreadsheet</button> · Currency: <button class="chip" id="curbtn">'+esc(cur())+'</button><span id="exslot"></span> · <button class="chip" data-act="team">Team</button></p>';
+  $('#main').innerHTML=(grp[2].length>1?`<nav class="subnav" aria-label="${esc(grp[1])}">${grp[2].map(([k,l])=>`<a href="#${k}" class="${route===k?'on':''}" ${route===k?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`:'')+(offline?'<div class="warn">Saving isn’t available in this view. Open this page on claude.ai while signed in to save changes.</div>':'')+HEAD[route]()+'<div id="body"></div><p class="note"><button class="chip" data-act="export">Copy as spreadsheet</button> · Currency: <button class="chip" id="curbtn">'+esc(cur())+'</button><span id="exslot"></span> · <button class="chip" data-act="team">Team</button> · <button class="chip" data-act="setup">Alerts &amp; Square</button> · <button class="chip" data-act="qr">QR code</button></p>';
   body();
 }
 function body(){const b=$('#body');if(!b)return;if(!COLS.every(c=>got[c])&&!offline){b.innerHTML='<p class="meta">Loading your coffees…</p>';return}b.innerHTML=BODY[route]();fillNames();dockBadge();const xs=$('#exslot');if(xs&&!xs.querySelector('[data-sure]'))xs.innerHTML=exampleDocs().length?' · <button class="chip" data-act="clearex">Remove example data</button>':''}
@@ -947,11 +948,19 @@ document.addEventListener('click',async e=>{
   else if(act==='kiosk'){if(S.settings.pin){setKiosk(true);location.hash='menu'}else pinDlg('set');return}
   else if(act==='notif'&&!desk){try{await Notification.requestPermission()}catch(_){}webNotifSlot();if(notifOn)toast('Low-stock alerts are on');return}
   else if(act==='team'){teamDlg();return}
-  else if(act==='import'){const m=$('#impmsg');let j;try{j=JSON.parse($('#imptxt').value)}catch(_){m.textContent='That doesn’t look like an export';return}
-    if(!j||j.app!=='sloth-hq'||!j.collections){m.textContent='That doesn’t look like a Sloth HQ export';return}
-    const rows=[];Object.entries(j.collections).forEach(([c,L])=>{if(COLS.includes(c))(L||[]).forEach(x=>x&&x.id&&rows.push({collection:c,id:String(x.id),data:x.data||{},updated_by:myUid}))});if(j.settings)rows.push({collection:'settings',id:'main',data:j.settings,updated_by:myUid});
-    b.disabled=true;for(let i=0;i<rows.length;i+=200){m.textContent=`Importing ${Math.min(i+200,rows.length)} of ${rows.length}…`;const {error}=await sbc.from('docs').upsert(rows.slice(i,i+200));if(error){m.textContent='Stopped: '+error.message;b.disabled=false;return}}
-    m.textContent=`Imported ${rows.length} items. Reloading…`;setTimeout(()=>location.reload(),1200);return}
+  else if(act==='qr'){qrDlg();return}
+  else if(act==='qrprint'){qrPrint();return}
+  else if(act==='qrsave'){const u=$('#frm [name=q-url]').value.trim();if(u&&!/^https:\/\/\S+$/.test(u)){toast('Use a full https:// address');return}if(await put('settings','main',{...S.settings,siteUrl:u}))toast('Saved. Print the new code');qrDlg();return}
+  else if(act==='setup'){setupDlg();return}
+  else if(act==='pushon'){b.disabled=true;const m=await pushOn();toast(m);setupDlg();return}
+  else if(act==='pushoff'){await pushOff();toast('Alerts are off on this device');setupDlg();return}
+  else if(act==='mailsave'){const v=$('#frm [name=s-mail]').value.split(/[,;\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean),bad=v.find(x=>!/^\S+@\S+\.\S+$/.test(x));if(bad){toast('Check this address: '+bad);return}
+    if(await put('settings','main',{...S.settings,alertEmails:v,alertHour:Number($('#frm [name=s-hour]').value)||7}))toast(v.length?'Saved. The email goes out each morning when something is low':'Morning email is off');return}
+  else if(act==='sqadd'){const f=n=>($('#frm [name='+n+']')||{}).value||'';const m=f('q-match').trim(),k=f('q-kind'),t=f('q-target'),a=Number(f('q-amt'));
+    if(!m){toast('Type the item name exactly as it shows in Square');return}if(['stock','retail','merch'].includes(k)&&!t){toast('Pick which item it takes from');return}if(!(a>0)){toast('Enter how much each sale uses');return}
+    if(await put('settings','main',{...S.settings,squareRules:[...(S.settings.squareRules||[]),{match:m,kind:k,target:t,amt:a}]}))toast('Rule added');setupDlg();return}
+  else if(act==='sqdel'){const L=(S.settings.squareRules||[]).slice();L.splice(Number(v),1);if(await put('settings','main',{...S.settings,squareRules:L}))toast('Rule removed');setupDlg();return}
+  else if(act==='squse'){setupDlg(v);return}
   else if(act==='addstaff'){const em=($('#frm [name=t-email]')||{}).value||'',nm=($('#frm [name=t-name]')||{}).value||'';if(!/^\S+@\S+\.\S+$/.test(em.trim())){toast('Enter an email address');return}
     const {error}=await sbc.from('staff').insert({email:em.trim().toLowerCase(),name:nm.trim()});if(error){toast(error.message.includes('row-level')?'Only admins can add people':'Could not add: '+error.message);return}toast('Added. They can sign in now');teamDlg();return}
   else if(act==='rmstaff'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return}const {error}=await sbc.from('staff').delete().eq('email',v);if(error){toast('Could not remove: '+error.message);return}teamDlg();return}
@@ -1014,12 +1023,63 @@ async function teamDlg(){formCtx=null;const {data,error}=await sbc.from('staff')
   $('#frm').innerHTML=`<h2>Team</h2><p class="meta">Everyone here can sign in with their email.${admin?'':' Only admins can add or remove people.'}</p>
    <div class="list" style="margin-bottom:14px">${(data||[]).map(x=>`<div class="att"><div><b>${esc(x.name||x.email)}</b><div class="meta">${esc(x.email)}${x.is_admin?' · admin':''}</div></div>${admin&&!x.is_admin?`<button type="button" class="btn ghost sm" data-act="rmstaff" data-v="${esc(x.email)}">Remove</button>`:''}</div>`).join('')}</div>
    ${admin?`<div class="f2"><label><span>Name</span><input name="t-name" autocomplete="off"></label><label><span>Email</span><input name="t-email" type="email" autocomplete="off"></label></div><button type="button" class="btn" data-act="addstaff">Add to team</button>`:''}
-   ${admin?`<details style="margin-top:16px"><summary><b>Import from the old Claude app</b></summary><p class="meta">In the old app tap “Export everything”, then “Copy”, and paste it here. Items with the same id are replaced.</p><textarea id="imptxt" placeholder="Paste the export here"></textarea><button type="button" class="btn sm" data-act="import" style="margin-top:8px">Import</button> <span class="meta" id="impmsg"></span></details>`:''}
    <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Close</button></div>`;if(!$('#dlg').open)$('#dlg').showModal()}
+/* QR code for the public guest page */
+function siteBase(){let u=S.settings.siteUrl||window.SLOTH_CONFIG.site||'';if(!u&&/^https?:/.test(location.protocol))u=location.origin+location.pathname.replace(/[^/]*$/,'');return u.replace(/\/?$/,'/')}
+function menuLink(){return siteBase()+'menu/'}
+function qrSvg(text,px){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),m=4,t=n+m*2;let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+m},${r+m}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}" width="${px}" height="${px}" shape-rendering="crispEdges"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#1d2740"/></svg>`}
+function qrDlg(){formCtx=null;const u=menuLink(),svg=qrSvg(u,240),png='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(qrSvg(u,1200));
+  $('#frm').innerHTML=`<h2>QR code for customers</h2><p class="meta">Scanning it opens the guest coffee page: what’s on now, what’s coming up, and a “Loved it / Not for me” vote. It never shows HQ.</p>
+   <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin:10px 0 14px"><div style="background:#fff;padding:8px;border-radius:12px;line-height:0">${svg}</div>
+   <div style="flex:1;min-width:200px"><div class="meta">It opens</div><a href="${esc(u)}" target="_blank" rel="noopener" style="word-break:break-all;font-weight:600">${esc(u)}</a>
+   <div class="row" style="gap:8px;margin-top:12px"><button type="button" class="btn" data-act="qrprint">Print</button><a class="btn ghost" href="${png}" download="sloth-guest-qr.svg">Download</a></div>
+   <p class="meta" style="margin-top:10px">The code stays the same as long as this address does. Once your own domain is set up, put it below and print the new code once.</p></div></div>
+   <label><span>Address of this app</span><input name="q-url" value="${esc(S.settings.siteUrl||'')}" placeholder="${esc(siteBase())}"></label>
+   <div class="acts"><button type="button" class="btn ghost" id="fcancel">Close</button><button type="button" class="btn" data-act="qrsave">Save address</button></div>`;if(!$('#dlg').open)$('#dlg').showModal()}
+function qrPrint(){const u=menuLink(),w=window.open('','_blank');if(!w){toast('Allow pop-ups to print, or use Download');return}
+  w.document.write(`<!DOCTYPE html><title>Guest coffee QR</title><style>body{font:18px/1.4 Inter,system-ui,sans-serif;color:#1d2740;text-align:center;margin:40px}h1{font-size:34px;margin:0 0 6px}p{margin:0 0 24px}small{display:block;margin-top:16px;opacity:.6}</style>
+   <h1>What’s our guest coffee?</h1><p>Scan to see what’s on, and tell us what you think.</p>${qrSvg(u,360)}<small>${esc(u.replace(/^https:\/\//,''))}</small><script>onload=()=>setTimeout(()=>print(),300)<\/script>`);w.document.close()}
+/* Alerts (push + morning email) and Square, run by the scheduled job in .github/workflows/jobs.yml */
+let SYNC={};
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const swReg=async()=>{try{return await navigator.serviceWorker.getRegistration()}catch(_){return null}};
+async function pushState(){if(!('serviceWorker' in navigator)||!('PushManager' in window))return 'none';try{const r=await swReg();if(!r)return 'none';const sub=await r.pushManager.getSubscription();return sub?'on':'off'}catch(_){return 'none'}}
+async function pushOn(){const pub=SYNC.push&&SYNC.push.publicKey;if(!pub)return 'The alerts job hasn’t run yet. Finish the setup steps first';
+  if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')return 'Notifications are blocked for this app in your settings';
+  try{const r=await swReg();if(!r)throw new Error('the app isn’t installed properly, reload and try again');const sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(pub)});const j=sub.toJSON();
+    const {error}=await sbc.from('push_subs').upsert({endpoint:j.endpoint,sub:j,user_id:myUid});if(error)throw error;return 'Alerts are on for this device'}catch(e){return 'Couldn’t turn alerts on: '+(e.message||e)}}
+async function pushOff(){try{const r=await swReg();const sub=r&&await r.pushManager.getSubscription();if(sub){await sbc.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(_){}}
+const SQK=[['espresso','Espresso guest beans (grams)'],['filter','Filter guest beans (grams)'],['stock','A coffee in stock (grams)'],['retail','A retail bag (how many)'],['merch','A merch item (how many)']];
+function sqTargetName(r){if(r.kind==='espresso')return 'whichever espresso guest is on';if(r.kind==='filter')return 'whichever filter guest is on';const x=find(r.kind,r.target);if(!x)return 'an item that’s been deleted';return r.kind==='merch'?[x.type,x.name,x.size].filter(Boolean).join(' '):x.coffee+(x.size?' '+x.size:'')}
+async function setupDlg(prefill){formCtx=null;const {data}=await sbc.from('docs').select('id,data').eq('collection','sync');SYNC={};(data||[]).forEach(r=>SYNC[r.id]=r.data||{});
+  const ps=await pushState(),ios=/iphone|ipad/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const al=SYNC.alerts||{},sq=SYNC.square||{},rules=S.settings.squareRules||[],when=t=>t?new Date(t).toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit'}):'';
+  const opts=k=>k==='stock'?S.stock.map(x=>[x.id,x.coffee+' · '+rname(x.roasterId)]):k==='retail'?S.retail.map(x=>[x.id,x.coffee+(x.size?' '+x.size:'')]):k==='merch'?S.merch.map(x=>[x.id,[x.type,x.name,x.size].filter(Boolean).join(' ')]):[];
+  $('#frm').innerHTML=`<h2>Alerts &amp; Square</h2>
+   <h3 style="margin:14px 0 4px">Low-stock alerts on this device</h3>
+   <p class="meta">${!al.at?'The alerts job hasn’t run yet, so nothing is sent. The setup steps are in the README on GitHub.':`Checked ${esc(when(al.at))}. ${esc(al.msg||'')}`}</p>
+   ${ps==='none'?`<p class="meta">${ios&&!standalone?'On iPhone, add Sloth HQ to your home screen first (Share, then Add to Home Screen), open it from there and come back here.':'This browser or app can’t get push alerts. Use the morning email instead, or open HQ in Chrome, Edge or Safari.'}</p>`:ps==='on'?'<div class="row" style="gap:8px"><span class="meta">Alerts are on for this device.</span><button type="button" class="btn ghost sm" data-act="pushoff">Turn off</button></div>':'<button type="button" class="btn" data-act="pushon">Turn on alerts on this device</button>'}
+   <h3 style="margin:18px 0 4px">Morning email</h3><p class="meta">One email each morning listing anything that’s low. Nothing is sent on days when everything’s fine.</p>
+   <div class="f2"><label><span>Send it to (comma between addresses)</span><input name="s-mail" value="${esc((S.settings.alertEmails||[]).join(', '))}" autocomplete="off"></label><label><span>Around</span><select name="s-hour">${[6,7,8,9,10].map(h=>`<option value="${h}" ${(S.settings.alertHour||7)===h?'selected':''}>${h}am</option>`).join('')}</select></label></div>
+   <button type="button" class="btn sm" data-act="mailsave">Save email</button>
+   <h3 style="margin:18px 0 4px">Square sales take stock off</h3>
+   <p class="meta">${sq.state==='on'?`Last synced ${esc(when(sq.at))}. ${esc(sq.msg||'')}`:'Not connected yet: it needs a Square access token from the account owner (the README says how). You can set up the rules now and they’ll start working once it’s connected.'}</p>
+   ${rules.length?`<div class="list" style="margin:8px 0">${rules.map((r,i)=>`<div class="att"><div><b>${esc(r.match)}</b><div class="meta">each one sold takes ${esc(r.amt)}${['espresso','filter','stock'].includes(r.kind)?'g':''} off ${esc(sqTargetName(r))}</div></div><button type="button" class="btn ghost sm" data-act="sqdel" data-v="${i}">Remove</button></div>`).join('')}</div>`:''}
+   ${(sq.unmatched||[]).length?`<p class="meta" style="margin-bottom:4px">Sold in Square with no rule yet (tap to use):</p><div class="row" style="gap:6px;flex-wrap:wrap">${sq.unmatched.slice(0,24).map(n=>`<button type="button" class="chip" data-act="squse" data-v="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}
+   <div class="f2" style="margin-top:10px"><label><span>Square item name</span><input name="q-match" value="${esc(prefill||'')}" placeholder="e.g. Guest flat white" autocomplete="off"></label>
+   <label><span>Each sale uses</span><select name="q-kind">${SQK.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label></div>
+   <div class="f2"><label id="q-tl" hidden><span>Which one</span><select name="q-target"><option value="">Pick…</option></select></label><label><span>How much</span><input name="q-amt" type="number" step="any" min="0" value="${esc(S.settings.dose||18)}"></label></div>
+   <button type="button" class="btn sm" data-act="sqadd">Add rule</button>
+   <p class="meta" style="margin-top:6px">A rule matches the item name, the item plus its variation (like “Flat white (Oat)”), or a modifier with that name.</p>
+   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Close</button></div>`;
+  const ks=$('#frm [name=q-kind]'),ts=$('#frm [name=q-target]'),tl=$('#q-tl'),am=$('#frm [name=q-amt]');
+  ks.onchange=()=>{const k=ks.value,o=opts(k);tl.hidden=!o.length&&!['stock','retail','merch'].includes(k);ts.innerHTML='<option value="">Pick…</option>'+o.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');am.value=['retail','merch'].includes(k)?1:k==='filter'?15:(S.settings.dose||18)};
+  if(!$('#dlg').open)$('#dlg').showModal();if(prefill)$('#frm [name=q-match]').focus()}
 /* public menu snapshot for the customer page */
 let menuWas='';
 function menuSnapshot(){if(!COLS.every(c=>got[c]))return;const t=today(),until=addDays(t,90);
-  const guests=S.rotation.filter(r=>r.end>=t&&r.start<=until).map(r=>{const i=shelfInfo('rotation',r.id);return {brew:brewOf(r),start:r.start,end:r.end,coffee:i.coffee,roaster:i.roaster,place:i.place,origin:i.origin,varietal:i.varietal,process:i.process,notes:i.notes,
+  const guests=S.rotation.filter(r=>r.end>=t&&r.start<=until).map(r=>{const i=shelfInfo('rotation',r.id);return {id:r.id,brew:brewOf(r),start:r.start,end:r.end,coffee:i.coffee,roaster:i.roaster,place:i.place,origin:i.origin,varietal:i.varietal,process:i.process,notes:i.notes,
     bags:S.retail.filter(x=>Number(x.qty)>0&&x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee)).map(x=>({size:x.size||'',price:Number(x.price)?money(x.price):''}))}});
   const snap={cafe:S.settings.cafe||'Sloth Coffee Co',filter:usedBrews().length>1,guests};const j=JSON.stringify(snap);if(j===menuWas)return;menuWas=j;
   clearTimeout(menuSnapshot.t);menuSnapshot.t=setTimeout(()=>sbc.from('public_menu').update({data:snap,updated_at:new Date().toISOString()}).eq('id',1).then(({error})=>{if(error)menuWas=''}),1500)}

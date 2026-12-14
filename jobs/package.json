@@ -1,0 +1,8 @@
+{
+  "name": "sloth-hq-jobs",
+  "private": true,
+  "type": "module",
+  "description": "Scheduled jobs for Sloth HQ: Square sales sync and low-stock alerts. Run by .github/workflows/jobs.yml.",
+  "scripts": { "start": "node run.mjs" },
+  "dependencies": { "web-push": "^3.6.7" }
+}

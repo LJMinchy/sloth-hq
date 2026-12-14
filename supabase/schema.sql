@@ -78,3 +78,57 @@ create policy "staff upload photos" on storage.objects for insert to authenticat
 
 -- FIRST ADMIN: replace the address below with your own email, then run just this line.
 -- insert into public.staff (email, name, is_admin) values ('you@example.com', 'Your name', true);
+
+-- ===================== Added December 2026: alerts, Square, customer ratings =====================
+-- Run this whole file again after updating (it's safe to re-run).
+
+-- Phones and computers that asked for low-stock push alerts.
+create table if not exists public.push_subs (
+  endpoint text primary key,
+  sub jsonb not null,
+  user_id uuid default auth.uid(),
+  created_at timestamptz default now()
+);
+alter table public.push_subs enable row level security;
+drop policy if exists "own push subs" on public.push_subs;
+create policy "own push subs" on public.push_subs for all using (public.is_staff() and user_id = auth.uid()) with check (public.is_staff() and user_id = auth.uid());
+
+-- Private memory for the scheduled jobs (what was already alerted, Square sync position, push keys).
+-- No policies on purpose: only the jobs (using the secret key) can read or write it.
+create table if not exists public.server_state (
+  key text primary key,
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz default now()
+);
+alter table public.server_state enable row level security;
+
+-- Customer "Loved it / Not for me" votes from the QR page.
+create table if not exists public.guest_votes (
+  id bigint generated always as identity primary key,
+  guest_id text not null,
+  vote text not null check (vote in ('up', 'down')),
+  at timestamptz default now()
+);
+alter table public.guest_votes enable row level security;
+drop policy if exists "staff read votes" on public.guest_votes;
+create policy "staff read votes" on public.guest_votes for select using (public.is_staff());
+
+-- Only accepts a vote for a guest that is on the public menu today, and caps votes per guest per day.
+create or replace function public.rate_guest(gid text, vote text) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare d text := to_char(now() at time zone 'Europe/London', 'YYYY-MM-DD'); n int;
+begin
+  if vote not in ('up', 'down') then return false; end if;
+  if not exists (
+    select 1 from public_menu m, jsonb_array_elements(coalesce(m.data -> 'guests', '[]'::jsonb)) g
+    where m.id = 1 and g ->> 'id' = gid and g ->> 'start' <= d and g ->> 'end' >= d
+  ) then return false; end if;
+  select count(*) into n from guest_votes where guest_id = gid and at > now() - interval '1 day';
+  if n >= 400 then return false; end if;
+  insert into guest_votes (guest_id, vote) values (gid, vote);
+  update docs set data = jsonb_set(data, array[vote], to_jsonb(coalesce((data ->> vote)::numeric, 0) + 1)), updated_at = now()
+    where collection = 'rotation' and id = gid;
+  return true;
+end $$;
+revoke all on function public.rate_guest(text, text) from public;
+grant execute on function public.rate_guest(text, text) to anon, authenticated;

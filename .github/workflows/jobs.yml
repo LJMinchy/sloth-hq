@@ -1,0 +1,43 @@
+name: Alerts and Square sync
+
+# Every 30 minutes from 6am to 10pm (UK winter time; an hour later in summer), plus a manual "Run workflow" button.
+on:
+  schedule:
+    - cron: '*/30 6-21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write   # only used to keep this schedule switched on (see the last step)
+
+concurrency:
+  group: jobs
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: jobs/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: jobs
+      - run: node run.mjs
+        working-directory: jobs
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          SQUARE_TOKEN: ${{ secrets.SQUARE_TOKEN }}
+          ALERT_FROM: ${{ vars.ALERT_FROM }}
+          SITE_URL: ${{ vars.SITE_URL }}
+      # GitHub pauses scheduled workflows in repos with no commits for 60 days. Re-enabling it on each run keeps it going.
+      - name: Keep the schedule switched on
+        if: always()
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/jobs.yml/enable" || true
+        env:
+          GH_TOKEN: ${{ github.token }}
