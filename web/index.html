@@ -1099,7 +1099,7 @@ async function teamDlg(){formCtx=null;const {data,error}=await sbc.from('staff')
    <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Close</button></div>`;if(!$('#dlg').open)$('#dlg').showModal()}
 /* Secret: tap the header sloth 5 times */
 {let taps=[];document.querySelector('header .logo').addEventListener('click',()=>{const n=Date.now();taps=taps.filter(x=>n-x<2500);taps.push(n);if(taps.length>=5){taps=[];openGame()}})}
-function openGame(){if($('#gameframe'))return;const f=document.createElement('iframe');f.id='gameframe';f.src='game.html';f.title='Sloth Sprint';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100;background:#1d2740';document.body.append(f);f.focus()}
+function openGame(){if($('#gameframe'))return;const f=document.createElement('iframe');f.id='gameframe';f.src='game.html?v='+Date.now();f.title='Sloth Sprint';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100;background:#1d2740';document.body.append(f);f.focus()}
 addEventListener('message',e=>{if(e.data==='sloth-game-close'){const f=$('#gameframe');if(f)f.remove()}});
 /* Icons (simple line drawings, 24px grid) */
 const ICONS={today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
