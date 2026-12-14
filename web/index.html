@@ -88,7 +88,7 @@ label span{display:block;margin-bottom:4px}
 .meter i.low{background:var(--cherry)}
 .wk{display:block;padding:0;border-bottom:1px solid var(--line)}
 .wk summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:110px 1fr 20px;gap:12px;align-items:center;padding:12px 16px;min-height:28px}.wk summary::-webkit-details-marker{display:none}
-.wk .ws{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.wk[open] .ws{visibility:hidden}
+.wk .ws{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.6;padding:1px 0}.wk[open] .ws{visibility:hidden}
 .wk summary .ic{width:18px;height:18px;opacity:.6;transition:transform .2s}.wk[open] summary .ic{transform:rotate(180deg)}
 .wk .wb{padding:0 16px 12px 138px}
 @media(max-width:600px){.wk summary{grid-template-columns:86px 1fr 18px;gap:8px;padding:12px}.wk .wb{padding:0 12px 12px}}
@@ -162,6 +162,7 @@ input[type=range]{accent-color:var(--navy);border:0;background:none}
 .tier small{display:block;font-size:13px;color:var(--mute)}
 .subnav{display:flex;gap:6px;overflow-x:auto;margin:0 0 18px;padding:2px 0;scrollbar-width:none;-webkit-mask-image:none;mask-image:none}
 .subnav a{opacity:1;flex:none;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:8px 16px;font-weight:600;font-size:15px;min-height:40px;display:flex;align-items:center}
+@media(max-width:600px){.subnav a{padding:7px 13px;font-size:14px;min-height:36px}}
 .subnav a.on{background:var(--navy);color:var(--navyink);border-color:var(--navy)}
 .kiosk header,.kiosk .note{display:none}
 .kiosk main.wrap{max-width:none;padding:0}
@@ -608,9 +609,13 @@ function recipeLines(r){if(!r)return [];const e=r.e||{},f=r.f||{},L=[];
   const fs=[f.grind&&'grind '+f.grind,f.bloom&&lmh(f.bloom)+' bloom',f.flow&&lmh(f.flow)+' flow',f.temp!==''&&f.temp!=null&&f.temp+'°C'].filter(Boolean);
   if(fs.length)L.push(['Filter',fs.join(' · ')]);if(r.notes)L.push(['Notes',r.notes]);return L}
 const recipeBox=r=>{const L=recipeLines(r);return L.length?`<div class="rec">${L.map(([a,b])=>`<div><b>${a}:</b> ${esc(b)}</div>`).join('')}</div>`:''};
-function vRecipes(){const L=S.recipes.slice().sort((a,b)=>String(a.coffee).localeCompare(String(b.coffee)));
+let recQ='',recF='';
+function vRecipes(){return HEAD._recbar()+'<div id="reclist">'+recList()+'</div>'}
+function recList(){const t=today(),q=recQ.trim().toLowerCase(),has=o=>o&&Object.values(o).some(v=>v!==''&&v!=null);
+  const L=S.recipes.filter(r=>(!q||[r.coffee,rname(r.roasterId),r.notes,(r.e||{}).notes,(r.f||{}).notes].join(' ').toLowerCase().includes(q))&&(!recF||(recF==='e'?has(r.e):recF==='f'?has(r.f):S.rotation.some(g=>g.start<=t&&g.end>=t&&g.roasterId===r.roasterId&&ckey(g.coffee)===ckey(r.coffee))))).sort((a,b)=>String(a.coffee).localeCompare(String(b.coffee)));
+  if(!L.length&&S.recipes.length)return '<div class="empty">No recipes match that. Try another word or tap All.</div>';
   if(!L.length)return '<div class="empty">No recipes yet. Add one from a coffee’s stock card (“Add recipe”) or the guest card on Today.</div>';
-  return `<div class="grid">${L.map(r=>`<div class="card"><h3>${esc(r.coffee)}</h3><div class="meta">${esc(rname(r.roasterId))}${r.changedOn?' · updated '+nice(r.changedOn):''}</div>${recipeBox(r)||'<p class="meta">Nothing filled in yet.</p>'}
+  return `<div class="grid">${L.map(r=>`<div class="card"><h3>${esc(tidy(r.coffee))}</h3><div class="meta">${esc(rname(r.roasterId))}${r.changedOn?' · updated '+nice(r.changedOn):''}</div>${recipeBox(r)||'<p class="meta">Nothing filled in yet.</p>'}
    <div class="acts"><button class="btn ghost sm" data-act="recipe" data-rid="${esc(r.roasterId)}" data-c="${esc(r.coffee)}">Edit</button><button class="btn ghost sm" data-act="recipedel" data-id="${r.id}">Delete</button></div>${who(r)}</div>`).join('')}</div>`}
 function recipeDlg(rid,coffee){if(!coffee){toast('Add the coffee’s name first');return}const r=recipeFor(rid,coffee)||{},e=r.e||{},f=r.f||{};formCtx={col:'recipe',rid,coffee,id:r.roasterId===rid?r.id:null};
   const num=(n,l,v,ph)=>`<label><span>${l}</span><input name="${n}" type="number" step="any" min="0" inputmode="decimal" value="${esc(v??'')}" placeholder="${ph}"></label>`;
@@ -717,7 +722,7 @@ function deskSetup(){if(!desk)return;
   appSlot()}
 /* ---------- views ---------- */
 const VIEWS=[['today','Needs attention'],['recipes','Recipes'],['roasters','Roasters'],['samples','Samples'],['orders','Orders'],['stock','Stock'],['rotation','Guest calendar'],['cups','HKliving'],['merch','Merch'],['supplies','Supplies']];
-const GROUPS=[['today','Today',[['today','Needs attention']]],['coffee','Coffee',[['roasters','Roasters'],['samples','Samples'],['orders','Orders'],['rotation','Guest calendar'],['recipes','Recipes']]],['stock','Stock',[['stock','Coffee & retail'],['merch','Merch'],['cups','HKliving'],['supplies','Supplies']]]];
+const GROUPS=[['today','Today',[['today','Needs attention']]],['coffee','Coffee',[['roasters','Roasters'],['samples','Samples'],['orders','Orders'],['rotation','Calendar'],['recipes','Recipes']]],['stock','Stock',[['stock','Coffee & retail'],['merch','Merch'],['cups','HKliving'],['supplies','Supplies']]]];
 const lastIn={};
 let route='today',rFilter='all',rSearch='';
 function go(r){location.hash=r}
@@ -975,6 +980,7 @@ function vRotation(){
 
 const HEAD={
  recipes:()=>`<div class="bar"><h2>Recipes</h2></div>`,
+ _recbar:()=>`${S.recipes.length>3?`<div class="bar recbar"><input id="recq" type="search" autocomplete="off" placeholder="Search coffee, roaster, notes…" value="${esc(recQ)}" style="flex:1 1 220px"><div class="row" style="gap:6px">${[['','All'],['e','Espresso'],['f','Filter'],['now','On now']].map(([v,l])=>`<button type="button" class="btn ${recF===v?'':'ghost'} sm" data-recf="${v}">${l}</button>`).join('')}</div></div>`:''}`,
  today:()=>{const h=new Date().getHours(),nm=(NAMES[myId]||'').split(' ')[0];return `<div class="bar"><div class="greet" style="flex:1 1 220px"><h2>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}${nm?', '+esc(nm):''}</h2><div class="meta">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div></div><div class="row" style="gap:8px"><button class="btn ghost" data-act="qr">${ic('qr')}QR code</button><button class="btn ghost" data-act="kiosk">${ic('screen')}Customer screen</button></div></div>`},
  roasters:()=>`<div class="bar"><h2>Roasters</h2><button class="btn" data-act="add" data-col="roasters">Add roaster</button></div>
   <div class="bar"><div class="sw"><input id="rq" type="search" autocomplete="off" placeholder="Search name, origin, place, notes…" value="${esc(rSearch)}" aria-controls="sugg"><div id="sugg" class="sugg" role="listbox"></div></div>
@@ -995,7 +1001,7 @@ function shell(){
   if(route==='menu'){$('#main').innerHTML='<div id="body"></div>';body();return}
   const grp=GROUPS.find(g=>g[2].some(p=>p[0]===route))||GROUPS[0];lastIn[grp[0]]=route;
   $('#nav').innerHTML=GROUPS.map(([k,l,P])=>`<a href="#${lastIn[k]||P[0][0]}" class="${grp[0]===k?'on':''}" ${grp[0]===k?'aria-current="page"':''}>${ic(k)}<span>${l}</span></a>`).join('');{const a=$('#nav a.on'),n=$('#nav');if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-40)}
-  $('#main').innerHTML=(grp[2].length>1?`<nav class="subnav" aria-label="${esc(grp[1])}">${grp[2].map(([k,l])=>`<a href="#${k}" class="${route===k?'on':''}" ${route===k?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`:'')+(offline?'<div class="warn">Saving isn’t available in this view. Open this page on claude.ai while signed in to save changes.</div>':'')+HEAD[route]()+'<div id="body"></div><p class="note"><span id="exslot"></span></p></p>';
+  $('#main').innerHTML=(grp[2].length>1?`<nav class="subnav" aria-label="${esc(grp[1])}">${grp[2].map(([k,l])=>`<a href="#${k}" class="${route===k?'on':''}" ${route===k?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`:'')+(offline?'<div class="warn">Saving isn’t available in this view. Open this page on claude.ai while signed in to save changes.</div>':'')+HEAD[route]()+'<div id="body"></div><p class="note"><span id="exslot"></span></p></p>';{const a=$('.subnav a.on'),n=$('.subnav');if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2)}
   body();
 }
 function body(){const b=$('#body');if(!b)return;if(!COLS.every(c=>got[c])&&!offline){b.innerHTML='<div class="splash"><span>Brewing…</span></div>';return}b.innerHTML=BODY[route]();fillNames();dockBadge();const xs=$('#exslot');if(xs&&!xs.querySelector('[data-sure]'))xs.innerHTML=exampleDocs().length?'<button class="chip" data-act="clearex">Remove example data</button>':''}
@@ -1120,6 +1126,8 @@ function sugg(){
   box.innerHTML=items.map(([v,t,n],i)=>`<button type="button" role="option" data-sv="${esc(v)}" data-st="${t}"><b>${esc(v)}</b><span class="meta">${t}${t==='Origin'||t==='Place'?' · '+n+' roaster'+(n===1?'':'s'):''}</span></button>`).join('');
   box.style.display=items.length?'block':'none';
 }
+document.addEventListener('input',e=>{if(e.target.id==='recq'){recQ=e.target.value;const l=$('#reclist');if(l){l.innerHTML=recList();fillNames()}return}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-recf]');if(!b)return;recF=b.dataset.recf;document.querySelectorAll('[data-recf]').forEach(x=>x.classList.toggle('ghost',x.dataset.recf!==recF));const l=$('#reclist');if(l){l.innerHTML=recList();fillNames()}});
 document.addEventListener('input',e=>{if(e.target.id==='rq'){rSearch=e.target.value;body();sugg()}});
 document.addEventListener('focusin',e=>{if(e.target.id==='rq')sugg()});
 document.addEventListener('focusout',e=>{if(e.target.id==='rq')setTimeout(()=>{if(!document.activeElement||!document.activeElement.closest('#sugg'))sugg()},150)});
