@@ -864,7 +864,15 @@ async function saveChk(e){const k=formCtx.id,c=CHK[k],el=e.target.elements,name=
 function chkLog(){formCtx=null;const L=S.checks.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,60);
   $('#frm').innerHTML=`<h2>Checklist log</h2><p class="meta">Recent opening and closing checklists done in Sloth HQ. Ones done on the Google Form aren’t shown here.</p>
    <div class="list">${L.length?L.map(c=>`<div class="att"><span class="dot ${c.tempBad&&c.tempBad.length?'r':c.missed&&c.missed.length?'':'g'}"></span><div><b>${c.type==='open'?'Opening':'Closing'} · ${esc(nice(c.date))} ${hm(c.at)}</b><div class="meta">${esc(c.name||'')}${c.temps&&Object.keys(c.temps).length?' · '+Object.entries(c.temps).map(([n,v])=>esc(n)+' '+v+'°C').join(', '):''}${c.qc?' · QC '+esc(c.qc):''}${c.tempBad&&c.tempBad.length?` · <b style="color:var(--cherry)">out of range: ${esc(c.tempBad.join(', '))}</b>`:''}${c.missed&&c.missed.length?' · missed: '+esc(c.missed.join(', ')):' · all done'}${c.notes?' · '+esc(c.notes):''}</div></div></div>`).join(''):'<div class="att"><div class="meta">None yet.</div></div>'}</div>
-   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Close</button></div>`;if(!$('#dlg').open)$('#dlg').showModal()}
+   <div class="acts" style="justify-content:space-between;align-items:center">${L.length?`<span><button type="button" class="btn ghost" data-act="chkcsv">Download spreadsheet</button> <button type="button" class="btn ghost" data-act="copycol" data-v="checks">Copy</button></span>`:'<span></span>'}<button type="button" class="btn ghost" id="fcancel" style="margin-left:auto">Close</button></div><pre class="mail" id="mailtxt" style="display:none;max-height:200px;overflow:auto"></pre>`;if(!$('#dlg').open)$('#dlg').showModal()}
+function chkRows(){const L=S.checks.slice().sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+  const fr=[];L.forEach(c=>Object.keys(c.temps||{}).forEach(n=>{if(!fr.includes(n))fr.push(n)}));FRIDGES().forEach(f=>{if(!fr.includes(f.n))fr.push(f.n)});
+  const it=[...CHK.open.items.map(x=>['open',...x]),...CHK.close.items.map(x=>['close',...x])];
+  const head=['Date','Time','Checklist','Name',...fr.map(n=>n+' °C'),'Temps OK','Espresso QC','Stock checked',...it.map(([t,,l])=>(t==='open'?'Opening: ':'Closing: ')+l),'Missed','Notes'];
+  const yn=(c,t,id)=>c.type!==t?'':c.items&&c.items[id]?'Yes':'No';
+  return [head,...L.map(c=>[c.date,hm(c.at),c.type==='open'?'Opening':'Closing',c.name||'',...fr.map(n=>c.temps&&c.temps[n]!=null?c.temps[n]:''),c.tempBad&&c.tempBad.length?'No: '+c.tempBad.join(', '):Object.keys(c.temps||{}).length?'Yes':'',c.qc||'',(c.stock||[]).join(', '),...it.map(([t,id])=>yn(c,t,id)),(c.missed||[]).join(', '),c.notes||''])]}
+function chkCsv(){const q=v=>{v=String(v??'');return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const csv='﻿'+chkRows().map(r=>r.map(q).join(',')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`sloth-checklists-${today()}.csv`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Spreadsheet downloaded')}
 document.addEventListener('input',e=>{const t=e.target;if(t.name&&t.name.startsWith('ct-')){const v=t.value.trim();t.closest('.chkitem').classList.toggle('tbad',v!==''&&!tempOk(t.dataset.ft,Number(v)))}});
 function fridgeDlg(back){formCtx=null;const F=FRIDGES();$('#frm').innerHTML=`<h2>Fridges and freezers</h2><p class="meta">These appear in the temperature checks. Fridges should be 0–8°C, freezers −18°C or colder.</p><div id="frows">${F.map(f=>frow(f)).join('')}</div><button type="button" class="btn ghost sm" id="fradd">+ Add another</button>
    <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" data-back="${back}" id="frcancel">Cancel</button><button type="button" class="btn" data-back="${back}" id="frsave">Save</button></div>`}
@@ -998,10 +1006,11 @@ const EXP={roasters:['Roasters',[['name','Name'],['status','Status'],['location'
  merch:['Merch',[['type','Type'],['name','Design'],['size','Size'],['qty','Qty'],['price','Sell price'],['cost','Our cost'],['lowAt','Warn below'],['supplier','Supplier']]],
  supplies:['Supplies',[['name','Item'],['qty','Qty'],['unit','Unit'],['lowAt','Warn below'],['supplier','Supplier']]]};
 function exportDlg(){formCtx=null;$('#frm').innerHTML=`<h2>Copy as spreadsheet</h2><p class="meta">Pick a section. It copies as a table you can paste straight into Google Sheets, Excel or Numbers. Handy as a backup too.</p>
-  <div class="acts">${Object.entries(EXP).map(([k,[l]])=>`<button type="button" class="btn ghost" data-act="copycol" data-v="${k}">${l} (${S[k].length})</button>`).join('')}</div><pre class="mail" id="mailtxt" style="display:none;max-height:200px;overflow:auto"></pre>
+  <div class="acts">${Object.entries(EXP).map(([k,[l]])=>`<button type="button" class="btn ghost" data-act="copycol" data-v="${k}">${l} (${S[k].length})</button>`).join('')}<button type="button" class="btn ghost" data-act="copycol" data-v="checks">Checklists (${S.checks.length})</button> <button type="button" class="btn ghost" data-act="chkcsv">Download checklists</button></div><pre class="mail" id="mailtxt" style="display:none;max-height:200px;overflow:auto"></pre>
   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Close</button></div>`;$('#dlg').showModal()}
-async function copyCol(k,btn){const [l,cols]=EXP[k],cell=v=>String(v??'').replace(/[\t\n\r]+/g,' ');
-  const rows=[cols.map(c=>c[1]),...S[k].map(x=>cols.map(([f])=>cell(f==='roasterId'?rname(x[f]):x[f])))];const tsv=rows.map(r=>r.join('\t')).join('\n');
+async function copyCol(k,btn){const cell=v=>String(v??'').replace(/[\t\n\r]+/g,' ');if(k==='checks')return copyTsv('Checklists',chkRows().map(r=>r.map(cell)),btn);const [l,cols]=EXP[k];
+  const rows=[cols.map(c=>c[1]),...S[k].map(x=>cols.map(([f])=>cell(f==='roasterId'?rname(x[f]):x[f])))];return copyTsv(l,rows,btn)}
+async function copyTsv(l,rows,btn){const tsv=rows.map(r=>r.join('\t')).join('\n');
   try{await navigator.clipboard.writeText(tsv);btn.textContent=l+' copied!'}catch(_){const pre=$('#mailtxt');pre.style.display='block';pre.textContent=tsv;const r=document.createRange();r.selectNodeContents(pre);getSelection().removeAllRanges();getSelection().addRange(r);toast('Selected. Press copy')}}
 function exampleDocs(){const L=[];COLS.forEach(c=>S[c].forEach(x=>{if(/^ex[a-z]?\d+$/.test(x.id)||/\(example\)$/.test(x.name||''))L.push([c,x.id])}));return L}
 function vRoasters(){
@@ -1245,6 +1254,7 @@ document.addEventListener('click',async e=>{
   else if(act==='cmtdel'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}const {error}=await sbc.from('guest_comments').delete().eq('id',id);if(error){toast('Couldn’t delete: '+error.message);return}const g=b.dataset.g;CMT[g]=(CMT[g]||[]).filter(c=>String(c.id)!==String(id));cmtDlg(g);body();toast('Comment deleted')}
   else if(act==='report')reportDlg();
   else if(act==='chklog')chkLog();
+  else if(act==='chkcsv')chkCsv();
   else if(act==='recipedel'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}if(await del('recipes',id)){toast('Recipe deleted');if($('#dlg').open)$('#dlg').close()}}
   else if(act==='price')priceDlg(b.dataset.rid,b.dataset.c);
   else if(act==='wish')openForm('samples',null,{status:'wish'});
