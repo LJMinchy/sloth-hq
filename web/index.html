@@ -91,6 +91,10 @@ label span{display:block;margin-bottom:4px}
 .meter{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 2px}
 .meter i{display:block;height:100%;background:var(--leaf)}
 .meter i.low{background:var(--cherry)}
+.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px}.fold>summary::-webkit-details-marker{display:none}.fold>summary .ic{width:18px;height:18px;opacity:.6;margin-left:auto;transition:transform .2s}.fold[open]>summary .ic{transform:rotate(180deg)}
+.list.fold>summary .dot{display:block;flex:none;width:12px;height:12px;border-radius:50%;background:var(--amber)}.list.fold>summary .dot.r{background:var(--cherry)}.list.fold>summary .dot.g{background:var(--leaf)}
+.list.fold{margin-bottom:10px}.list.fold>summary{padding:13px 16px;font-size:16px}.list.fold[open]>summary{border-bottom:1px solid var(--line)}.list.fold .cnt{font-size:13px;font-weight:600;background:var(--line);border-radius:99px;padding:1px 9px}.list.fold .att:last-child{border-bottom:0}
+.vfold{margin:18px 0 22px}.vfold>summary{padding:4px 0}.vfold>summary .sec{margin:0}.vfold .vsum{font-size:13px;color:var(--mute)}.vfold[open]>summary{margin-bottom:10px}
 .wk{display:block;padding:0;border-bottom:1px solid var(--line)}
 .wk summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:110px 1fr 20px;gap:12px;align-items:center;padding:12px 16px;min-height:28px}.wk summary::-webkit-details-marker{display:none}
 .wk .ws{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.6;padding:1px 0}.wk[open] .ws{visibility:hidden}
@@ -438,7 +442,7 @@ function openForm(col,id,preset){
     if(f.t==='stars'){const sv=sc5(val)||0;inp=`<div class="srow" style="grid-template-columns:auto 1fr;margin:0">${starPick(f.k,f.l,sv,'f-'+f.k)}<output id="o-${f.k}" class="meta">${sv?sv+' / 5':'tap a star'}</output></div>`;return `<div ${f.w?'style="grid-column:1/-1;margin-bottom:12px"':''}><span style="display:block;font-weight:600;font-size:14px;margin-bottom:4px">${esc(f.l)}</span>${inp}</div>`}
     if(f.t==='photo'){if(!assets)return '';inp=(val?`<img class="thumb" src="${photoUrl(val)}" alt=""><span style="font-weight:500;display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" name="photo_rm" style="width:auto;min-height:0"> Remove photo</span>`:'')+`<input type="file" name="f-photo" accept="image/*">`}
     else if(f.all&&!item){const have=new Set(S.roasters.map(r=>r.name.toLowerCase().replace(/ \(example\)$/,'')));const K=KNOWN.filter(k=>!have.has(k[0].toLowerCase()));
-      inp=`<select name="f-${f.k}" required>${S.roasters.length?'':'<option value="">Pick a roaster</option>'}${S.roasters.length?`<optgroup label="Your roasters">${f.o().map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(val)?'selected':''}>${esc(b)}</option>`).join('')}</optgroup>`:''}<option value="new:">+ A roaster that isn’t listed…</option>${ALLREG().map(g=>{const L=K.filter(k=>k[2]===g).sort((a,b)=>a[0].localeCompare(b[0]));return L.length?`<optgroup label="${esc(g)}">${L.map(k=>`<option value="kn:${esc(k[0])}">${esc(k[0])} · ${esc(k[1])}</option>`).join('')}</optgroup>`:''}).join('')}</select>`}
+      inp=`<select name="f-${f.k}" required>${S.roasters.length?'':'<option value="">Pick a roaster</option>'}${S.roasters.length?`<optgroup label="Your roasters">${f.o().map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(val)?'selected':''}>${esc(b)}</option>`).join('')}</optgroup>`:''}<option value="new:">+ A roaster that isn’t listed…</option>${ALLREG().map(g=>{const L=K.filter(k=>k[2]===g).sort((a,b)=>a[0].localeCompare(b[0]));return L.length?`<optgroup label="${esc(g)}">${L.map(k=>`<option value="kn:${esc(k[0])}" ${'kn:'+k[0]===String(val)?'selected':''}>${esc(k[0])} · ${esc(k[1])}</option>`).join('')}</optgroup>`:''}).join('')}</select>`}
     else if(f.t==='select')inp=`<select name="f-${f.k}" ${f.req?'required':''}>${f.o().map(([a,b])=>`<option value="${esc(a)}" ${a==='__sep'?'disabled':''} ${String(a)===String(val)?'selected':''}>${esc(b)}</option>`).join('')}</select>`;
     else if(f.t==='textarea')inp=`<textarea name="f-${f.k}">${esc(val)}</textarea>`;
     else inp=`<input name="f-${f.k}" autocomplete="off" type="${f.t||'text'}" ${f.t==='number'?'step="any" min="0" inputmode="decimal"':''} value="${esc(val)}" placeholder="${esc(f.ph||'')}" ${f.req?'required':''}>`;
@@ -796,8 +800,8 @@ function attention(){
 
 function vToday(){loadCmts();
   const A=attention(),t=today();
-  const newR=S.roasters.filter(r=>r.status==='new');
-  const pick=newR.length?newR[(new Date().getDate())%newR.length]:null;
+  const usedR=new Set([...S.rotation,...S.orders,...S.stock,...S.samples].map(x=>x.roasterId).filter(Boolean)),newR=S.roasters.filter(r=>r.status==='new'&&!usedR.has(r.id));
+  const pick=newR.length?newR[(new Date().getDate())%newR.length]:(()=>{const have=new Set(S.roasters.map(r=>r.name.toLowerCase().replace(/ \(example\)$/,''))),K=KNOWN.filter(k=>!have.has(k[0].toLowerCase()));if(!K.length)return null;const d=Math.floor(Date.now()/864e5),k=K[(d*7919)%K.length];return {id:'kn:'+k[0],name:k[0],location:[k[1],k[2]].filter(Boolean).join(', ')}})();
   const nowSlot=S.rotation.filter(r=>r.start<=t&&r.end>=t).sort((a,b)=>brewOf(a).localeCompare(brewOf(b)));
   const usage={};S.rotation.forEach(r=>usage[r.roasterId]=(usage[r.roasterId]||0)+1);S.orders.forEach(o=>usage[o.roasterId]=(usage[o.roasterId]||0)+1);
   const tot=Object.values(usage).reduce((a,b)=>a+b,0);
@@ -811,7 +815,7 @@ function vToday(){loadCmts();
     return `<details class="gcard" data-bw="${bw}" ${GOPEN[bw]?'open':''}><summary><div class="gtop"><div class="k">${lab}</div>${ic('chev')}</div><h3>${esc(tidy(n.coffee)||'Guest coffee')}</h3><div class="r">${esc(rname(n.roasterId))}${i.place?' · '+esc(i.place):''}</div>
      <div class="gline"><span class="pill ${low}">${stockTxt}</span><span class="pill">${daysTxt}</span><span class="fbc">${ic('up')}${Number(n.up)||0} ${ic('down')}${Number(n.down)||0}</span></div></summary>
      <div class="gbody">${chips.length?`<div class="chips">${chips.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}${vr?`<div class="vr">${esc(vr)}</div>`:''}
-     ${i.notes?`<div class="tn"><div class="k">Tasting notes</div><p>${esc(i.notes)}</p><button class="linkbtn" data-act="taste" data-id="${n.id}">Edit</button></div>`:`<button class="btn ghost sm tadd" data-act="taste" data-id="${n.id}">+ Add tasting notes</button>`}
+     ${i.notes?`<div class="tn"><div class="k">Tasting notes</div><p>${esc((window.menuClean||(x=>x))(i.notes))}</p><button class="linkbtn" data-act="taste" data-id="${n.id}">Edit</button></div>`:`<button class="btn ghost sm tadd" data-act="taste" data-id="${n.id}">+ Add tasting notes</button>`}
      ${cmtList(n.id)}
      ${recipeBox(recipeFor(n.roasterId,n.coffee))}
      <div class="gacts"><button class="btn ghost sm" data-act="fb" data-v="up" data-id="${n.id}" aria-label="Liked it">${ic('up')}<b>${Number(n.up)||0}</b></button><button class="btn ghost sm" data-act="fb" data-v="down" data-id="${n.id}" aria-label="Not keen">${ic('down')}<b>${Number(n.down)||0}</b></button><button class="btn ghost sm" data-act="recipe" data-rid="${esc(n.roasterId)}" data-c="${esc(n.coffee||'')}">${ic('coffee')}<span>Recipe</span></button><button class="btn ghost sm" data-act="shelf" data-col="rotation" data-id="${n.id}">${ic('tag')}<span>Shelf</span></button></div></div></details>`};
@@ -823,13 +827,14 @@ function vToday(){loadCmts();
   </div>
   ${pick?`<div class="try"><div class="meta">Fancy something different? Try someone new:</div><h3>${esc(pick.name)}</h3>
     <div class="meta">${esc([pick.location,pick.origins].filter(Boolean).join(' · '))}</div>
-    <div class="acts"><button class="btn" data-act="reqsample" data-id="${pick.id}">Request a sample</button><button class="btn ghost" style="color:inherit" data-go="roasters">See all roasters</button></div></div>`:''}
+    <div class="acts"><button class="btn" data-act="reqsample" data-id="${esc(pick.id)}">Request a sample</button><button class="btn ghost" style="color:inherit" data-go="roasters">See all roasters</button></div></div>`:''}
   ${share>=50?`<div class="warn">${share}% of recent guest coffees and orders came from ${esc(rname(top[0]))}. Mixing it up keeps regulars curious.</div>`:''}
   <h2 class="sec">What needs attention</h2>
-  <div class="list">${A.length?A.map(([c,h,d,g])=>`<div class="att"><span class="dot ${c==='r'?'r':c==='g'?'g':''}"></span><div><b>${esc(h)}</b><div class="meta">${esc(d)}</div></div><button class="btn ghost sm" data-go="${g}">Open</button></div>`).join(''):'<div class="att"><span class="dot g"></span><div><b>All good.</b><div class="meta">Nothing needs doing right now.</div></div></div>'}</div>${lastYear()}${variety()}`;
+  ${A.length?[['r','Urgent'],['a','To do'],['g','Good to know']].map(([c,l])=>{const L=A.filter(x=>x[0]===c);if(!L.length)return '';const op=c in AOPEN?AOPEN[c]:c==='r';
+    return `<details class="fold list" data-fold="a${c}" ${op?'open':''}><summary><span class="dot ${c==='r'?'r':c==='g'?'g':''}"></span><b>${l}</b><span class="cnt">${L.length}</span>${ic('chev')}</summary>${L.map(([c,h,d,g])=>`<div class="att"><span class="dot ${c==='r'?'r':c==='g'?'g':''}"></span><div><b>${esc(h)}</b><div class="meta">${esc(d)}</div></div><button class="btn ghost sm" data-go="${g}">Open</button></div>`).join('')}</details>`}).join(''):'<div class="list"><div class="att"><span class="dot g"></span><div><b>All good.</b><div class="meta">Nothing needs doing right now.</div></div></div></div>'}${lastYear()}${variety()}`;
 }
 
-const GOPEN={},WOPEN={};document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList)return;if(d.classList.contains('gcard')&&d.dataset.bw)GOPEN[d.dataset.bw]=d.open;if(d.classList.contains('wk')&&d.dataset.w)WOPEN[d.dataset.w]=d.open},true);
+const GOPEN={},WOPEN={},AOPEN={};document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList)return;if(d.classList.contains('gcard')&&d.dataset.bw)GOPEN[d.dataset.bw]=d.open;if(d.classList.contains('wk')&&d.dataset.w)WOPEN[d.dataset.w]=d.open;if(d.classList.contains('fold')&&d.dataset.fold)AOPEN[d.dataset.fold.slice(1)]=d.open},true);
 const tidy=v=>String(v??'').trim().replace(/[\s.]+$/,'');
 function fbBtns(r){return `<button class="btn ghost sm" data-act="fb" data-v="up" data-id="${r.id}">Liked it · ${Number(r.up)||0}</button><button class="btn ghost sm" data-act="fb" data-v="down" data-id="${r.id}">Not keen · ${Number(r.down)||0}</button>`}
 const cfield=(r,k)=>{if(r[k])return r[k];const c=ckey(r.coffee);const m=c&&S.samples.find(s=>ckey(s.coffee)===c&&s[k]);return m?m[k]:''};
@@ -847,8 +852,9 @@ function variety(){
      ${thisYear.length?`<div class="chips" style="margin-bottom:6px">${thisYear.map(v=>`<span class="tag good">${esc(v.name)}${v.y>1?' ×'+v.y:''}</span>`).join(' ')}</div>`:''}
      ${stale.map(v=>`<div class="meta">No ${esc(v.name)} since ${monthName(v.last)}.</div>`).join('')}
      ${never.length?`<div class="meta">${neverL}: ${never.map(esc).join(', ')}.</div>`:''}</div>`});
-  return `<h2 class="sec" style="margin-top:6px">Variety</h2><div class="card">${parts.join('')}
-   <div class="meta">Taken from the guest calendar. Fill in origin, varietal and process when you plan a guest, or they’re copied from the matching sample.</div></div>`;
+  const cnt=dims.map(([one,many,get])=>{const k=new Set();past.filter(r=>r.start>=y).forEach(r=>String(get(r)||'').split(/[,\/&]| and /).map(x=>tidy(x).toLowerCase()).filter(Boolean).forEach(x=>k.add(x)));return k.size+' '+(k.size===1?one:many)}).join(' · ');
+  return `<details class="fold vfold" data-fold="v" ${AOPEN.v?'open':''}><summary><h2 class="sec">Variety</h2><span class="vsum">${cnt} this year</span>${ic('chev')}</summary><div class="card">${parts.join('')}
+   <div class="meta">Taken from the guest calendar. Fill in origin, varietal and process when you plan a guest, or they’re copied from the matching sample.</div></div></details>`;
 }
 function vMenu(){const t=today(),now=usedBrews().map(bw=>S.rotation.filter(r=>brewOf(r)===bw&&r.start<=t&&r.end>=t).sort((a,b)=>b.start.localeCompare(a.start))[0]).filter(Boolean);
   const next=S.rotation.filter(r=>r.start>t).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,3),two=usedBrews().length>1;
