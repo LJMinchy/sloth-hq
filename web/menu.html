@@ -49,6 +49,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('.rate butt
   if(v==='undo'){const u=undoInfo(id);b.disabled=true;
     if(u&&u.tok){const {data,error}=await sb.rpc('unrate_guest',{gid:id,tok:u.tok});if(error||!data){b.textContent='Too late to undo';return}try{localStorage.removeItem('sloth-vote-'+id)}catch(_){}}
     if(u&&(u.fresh||u.stampOnly)){delete PP.stamps[id];ppSave();ppPush()}else if(PP.stamps[id])PP.stamps[id].vote='',ppSave(),ppPush();
+    {const have=new Set(badgeState().filter(x=>x.got).map(x=>x.id));PP.seen=(PP.seen||[]).filter(k=>have.has(k));ppSave();ppPush()}
     try{localStorage.removeItem('sloth-undo-'+id)}catch(_){}JUST='';render();return}
   burst(b,v);box.querySelectorAll('button').forEach(x=>x.disabled=true);let tok=newCode().slice(0,24),{data,error}=await sb.rpc('rate_guest',{gid:id,vote:v,tok});
   if(error){tok='';({data,error}=await sb.rpc('rate_guest',{gid:id,vote:v}))}
