@@ -110,7 +110,7 @@ dialog::backdrop{background:#0008}
 dialog form{padding:20px}
 dialog h2{font-size:24px;margin-bottom:14px}
 .f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 12px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;display:none;z-index:9;max-width:92vw}
+.toast{align-items:center;gap:14px;}.toast span{white-space:nowrap}.toast .tundo{background:none;border:0;color:inherit;font:700 14px Inter,sans-serif;text-decoration:underline;padding:4px 2px;cursor:pointer;min-height:0}.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;display:none;z-index:9;max-width:92vw}
 .note{font-size:13px;color:var(--mute);margin-top:30px}
 a{color:var(--cherry)}
 .thumb{width:100%;max-height:180px;object-fit:cover;border-radius:10px;margin:8px 0}
@@ -313,6 +313,7 @@ const money=n=>n===''||n==null||isNaN(n)?'':cur()+Number(n).toFixed(2).replace(/
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,16);
 const rname=id=>S.roasters.find(r=>r.id===id)?.name||'Unknown roaster';
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3200)};
+const toastUndo=(m,fn)=>{const t=$('#toast');t.innerHTML='';const sp=document.createElement('span');sp.textContent=m;const b=document.createElement('button');b.type='button';b.className='tundo';b.textContent='Undo';b.onclick=async()=>{b.disabled=true;t.style.display='none';await fn()};t.append(sp,b);t.style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',7000)};
 
 const GEART=['V60','Mini mill','Cold brewer','AeroPress','Chemex','Kettle','Scales','Filter papers','Other'];
 const MERCHT=['Beanie','Cap','Reusable cup','Tote bag','T-shirt','Hoodie','Sticker','Other'];
@@ -1190,7 +1191,7 @@ document.addEventListener('click',async e=>{
   else if(act==='kg'){const s=find('stock',id);const old=Number(s.kg||0),n=Math.max(0,+(old+Number(v)).toFixed(2));await put('stock',id,{...strip(s),kg:n,log:addLog(s,n-old)})}
   else if(act==='qty'){const s=find('supplies',id);const n=Math.max(0,(Number(s.qty)||0)+Number(v));await put('supplies',id,{...strip(s),qty:n})}
   else if(act==='signout'){await sbc.auth.signOut();location.reload();return}
-  else if(act==='fb'){const r=find('rotation',id);await put('rotation',id,{...strip(r),[v]:(Number(r[v])||0)+1});toast(v==='up'?'Nice, noted a happy customer':'Noted')}
+  else if(act==='fb'){const r=find('rotation',id);if(await put('rotation',id,{...strip(r),[v]:(Number(r[v])||0)+1}))toastUndo(v==='up'?'Noted a happy customer':'Noted an unhappy customer',async()=>{const r2=find('rotation',id);if(await put('rotation',id,{...strip(r2),[v]:Math.max(0,(Number(r2[v])||0)-1)}))toast('Undone')})}
   else if(act==='cupsheet')cupSheet(id);
   else if(act==='recipe')recipeDlg(b.dataset.rid,b.dataset.c||'');
   else if(act==='recipeadd')recipeDlg('','',1);
