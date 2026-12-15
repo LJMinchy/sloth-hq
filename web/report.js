@@ -55,7 +55,12 @@
     const sc = v => { v = num(v); return v > 5 ? Math.round(v / 20 * 2) / 2 : v; };
     const topS = arr.filter(s => sc(s.score)).sort((a, b) => sc(b.score) - sc(a.score))[0];
 
-    const empty = !guests.length && !orders.length && !req.length && !arr.length && !bags && !usedL.length;
+    // customer comments left this month (QR page)
+    const mon = new Set(guests.map(r => r.id));
+    const cm = (D.comments || []).filter(c => c.at && inM(String(c.at).slice(0, 10)));
+    const cmBy = {}; for (const c of cm) (cmBy[c.guest_id] = cmBy[c.guest_id] || []).push(c);
+    const cmGuests = (D.rotation || []).filter(r => cmBy[r.id]).sort((a, b) => cmBy[b.id].length - cmBy[a.id].length);
+    const empty = !cm.length && !guests.length && !orders.length && !req.length && !arr.length && !bags && !usedL.length;
     const label = monthLabel(ym);
 
     // ---- HTML ----
@@ -81,6 +86,15 @@
         } else html += `<p style="margin:8px 0 0;font-size:13px;color:${C.mute}">Best and worst need at least 3 customer votes on a guest.</p>`;
         html += `<p style="margin:12px 0 0;font-size:14px">${newR.length ? `New roaster${newR.length === 1 ? '' : 's'} this month: <b>${newR.map(id => esc(rn(id))).join(', ')}</b>. ` : 'No brand-new roasters this month. '}${repeat ? `${repeat} of ${roastersNow.length} roaster${roastersNow.length === 1 ? '' : 's'} were also used in the 3 months before.` : ''}</p>`;
       }
+      if (cm.length) {
+        html += h3(`What customers said (${cm.length})`);
+        for (const r of cmGuests) {
+          const L = cmBy[r.id].slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
+          html += `<p style="margin:10px 0 4px;font-size:14px"><b>${esc(name(r))}</b> <span style="color:${C.mute}">· ${esc(rn(r.roasterId))}</span></p>`;
+          html += L.slice(0, 6).map(c => `<p style="margin:0 0 6px;padding:8px 12px;background:${C.card};border-left:3px solid ${c.vote === 'down' ? '#c8382a' : c.vote === 'up' ? '#2f7a47' : C.line};border-radius:6px;font-size:14px">“${esc(c.body)}”<br><span style="color:${C.mute};font-size:12px">${c.vote === 'up' ? 'Loved it · ' : c.vote === 'down' ? 'Not for them · ' : ''}${nice(String(c.at).slice(0, 10))}</span></p>`).join('');
+          if (L.length > 6) html += `<p style="margin:0;font-size:12px;color:${C.mute}">+${L.length - 6} more in the app</p>`;
+        }
+      }
       if (spendL.length) {
         html += h3('Spend by roaster');
         html += table([...spendL.map(([id, v]) => row([esc(rn(id)) + ` <span style="color:${C.mute};font-size:13px">· ${v.n} order${v.n === 1 ? '' : 's'}, ${+v.kg.toFixed(2)} kg</span>`, money(v.cost)])), row(['<b>Total</b>', `<b>${money(totCost)}</b>`])]);
@@ -100,6 +114,7 @@
       if (guests.length) { T.push('', 'Guests on:'); guests.forEach(r => T.push(`- ${name(r)} (${rn(r.roasterId)}, ${nice(r.start)}–${nice(r.end)})${votes(r) ? ` up ${num(r.up)} / down ${num(r.down)}` : ''}`)); }
       if (best) T.push('', `Best: ${name(best)}, ${pct(best)}% of ${votes(best)} loved it`);
       if (worst && worst !== best) T.push(`Least liked: ${name(worst)}, ${pct(worst)}% of ${votes(worst)} loved it`);
+      if (cm.length) { T.push('', `What customers said (${cm.length}):`); cmGuests.forEach(r => cmBy[r.id].slice(0, 6).forEach(c => T.push(`- ${name(r)}: "${c.body}"`))); }
       if (spendL.length) { T.push('', 'Spend by roaster:'); spendL.forEach(([id, v]) => T.push(`- ${rn(id)}: ${money(v.cost)} (${+v.kg.toFixed(2)} kg)`)); }
       if (bags) T.push('', `Retail bags sold: ${bags}`);
       if (req.length || arr.length) T.push('', `Samples: ${req.length} requested, ${arr.length} arrived`);

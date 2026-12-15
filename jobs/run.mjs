@@ -219,7 +219,9 @@ async function monthly() {
   const st = (await getState('report')) || {};
   if (st.sent === ym) return;
   if (!env.RESEND_API_KEY) { console.log('Report: waiting for RESEND_API_KEY'); return; }
-  const R = globalThis.slothReport({ ...D, settings }, ym);
+  let comments = [];
+  try { comments = await rest(`guest_comments?select=guest_id,body,vote,at&at=gte.${ym}-01&order=at.desc&limit=2000`) || []; } catch (e) { console.log('Report: comments not available yet'); }
+  const R = globalThis.slothReport({ ...D, comments, settings }, ym);
   const cafe = settings.cafe || 'Sloth Coffee Co';
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },

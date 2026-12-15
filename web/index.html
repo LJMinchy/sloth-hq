@@ -1085,7 +1085,7 @@ async function saveHouse(e){const el=e.target.elements,v=k=>el['h-'+k].value.tri
 /* Customer comments from the QR page (staff-only table) */
 let CMT={},cmtAt=0;
 function loadCmts(){if(Date.now()-cmtAt<60000||!sbc)return;cmtAt=Date.now();
-  sbc.from('guest_comments').select('id,guest_id,body,vote,at').order('at',{ascending:false}).limit(400).then(({data,error})=>{if(error||!data)return;const m={};data.forEach(c=>(m[c.guest_id]=m[c.guest_id]||[]).push(c));const ch=JSON.stringify(m)!==JSON.stringify(CMT);CMT=m;if(ch&&route==='today'&&!$('#dlg').open)body()})}
+  sbc.from('guest_comments').select('id,guest_id,body,vote,at').order('at',{ascending:false}).limit(1000).then(({data,error})=>{if(error||!data)return;const m={};data.forEach(c=>(m[c.guest_id]=m[c.guest_id]||[]).push(c));const ch=JSON.stringify(m)!==JSON.stringify(CMT);CMT=m;if(ch&&route==='today'&&!$('#dlg').open)body()})}
 const cmtWhen=t=>{const d=new Date(t);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
 const cmtRow=c=>`<div class="cmtr"><p>${esc(c.body)}</p><small>${c.vote==='up'?'👍 ':c.vote==='down'?'👎 ':''}${cmtWhen(c.at)}</small></div>`;
 function cmtList(id){const L=CMT[id]||[];if(!L.length)return '';
@@ -1100,8 +1100,8 @@ function tasteDlg(id){const r=find('rotation',id);if(!r)return;const i=shelfInfo
    <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">Save</button></div>`;
   if(!$('#dlg').open)$('#dlg').showModal();$('#frm [name=t-taste]').focus()}
 async function saveTaste(e){const r=find('rotation',formCtx.id);if(!r)return;const v=e.target.elements['t-taste'].value.trim().slice(0,160);if(await put('rotation',r.id,{...r,taste:v})){$('#dlg').close();toast(v?'Tasting notes saved':'Tasting notes cleared')}}
-function reportDlg(ym){const t=today(),cm=t.slice(0,7);ym=ym||(Number(t.slice(8))<8?slothPrevMonth(cm):cm);formCtx=null;
-  const opts=[...Array(13)].map((_,i)=>slothPrevMonth(cm,i)),R=slothReport({roasters:S.roasters,rotation:S.rotation,orders:S.orders,samples:S.samples,stock:S.stock,retail:S.retail,settings:{...S.settings,currency:cur()}},ym);
+function reportDlg(ym){if(!reportDlg.c){reportDlg.c=1;cmtAt=0;loadCmts();setTimeout(()=>{if($('#repm'))reportDlg($('#repm').value)},1500)}const t=today(),cm=t.slice(0,7);ym=ym||(Number(t.slice(8))<8?slothPrevMonth(cm):cm);formCtx=null;
+  const opts=[...Array(13)].map((_,i)=>slothPrevMonth(cm,i)),R=slothReport({roasters:S.roasters,rotation:S.rotation,orders:S.orders,samples:S.samples,stock:S.stock,retail:S.retail,comments:Object.values(CMT).flat(),settings:{...S.settings,currency:cur()}},ym);
   $('#frm').innerHTML=`<div class="bar" style="margin:0 0 8px"><h2 style="margin:0">Monthly report</h2><select id="repm" aria-label="Month" style="max-width:200px">${opts.map(m=>`<option value="${m}" ${m===ym?'selected':''}>${m===cm?'This month so far':slothReport({settings:{}},m).label}</option>`).join('')}</select></div>
    <div class="repbox">${R.html}</div><p class="meta" style="margin-top:12px">${S.settings.alertEmails&&S.settings.alertEmails.length?'This is also emailed to your alert addresses on the 1st of each month.':'Add an email under Alerts &amp; Square and this gets emailed on the 1st of each month.'}</p>
    <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Close</button><button type="button" class="btn" id="fcopy">Copy as text</button></div>`;
