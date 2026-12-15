@@ -77,11 +77,11 @@ label span{display:block;margin-bottom:4px}
 .att .dot.r{background:var(--cherry)}.att .dot.g{background:var(--leaf)}
 .att div{flex:1}
 .list{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0;margin-bottom:22px}
-.sec{font-size:22px;margin:6px 0 10px}
+.sec{font-size:22px;margin:6px 0 10px}.sec.tsec{margin-top:30px;padding-top:4px}.sec.tsec:first-child,.greet+.sec.tsec{margin-top:8px}.guests{margin-bottom:4px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
-.try{background:var(--brew);color:var(--brewink);border-radius:16px;padding:18px 20px;margin-bottom:22px}
-.try .meta{color:#c9c2bc}
-.try .btn:not(.ghost){background:#f0e3d5;color:#1d2740}
+.try{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:4px 0 18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}.try .trytxt{flex:1 1 200px}.try .trytxt b{display:block;font:700 18px/1.2 Outfit,sans-serif;margin:2px 0}.try .acts{display:flex;align-items:center;gap:12px;margin:0}.try .trysm{flex-basis:100%;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}
+
+
 :root{--focus:light-dark(#1d2740,#f0e3d5)}
 .try h3{font-size:24px;margin:4px 0}
 .kan{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
@@ -94,7 +94,7 @@ label span{display:block;margin-bottom:4px}
 .fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px}.fold>summary::-webkit-details-marker{display:none}.fold>summary .ic{width:18px;height:18px;opacity:.6;margin-left:auto;transition:transform .2s}.fold[open]>summary .ic{transform:rotate(180deg)}
 .list.fold>summary .dot{display:block;flex:none;width:12px;height:12px;border-radius:50%;background:var(--amber)}.list.fold>summary .dot.r{background:var(--cherry)}.list.fold>summary .dot.g{background:var(--leaf)}
 .list.fold{margin-bottom:10px}.list.fold>summary{padding:13px 16px;font-size:16px}.list.fold[open]>summary{border-bottom:1px solid var(--line)}.list.fold .cnt{font-size:13px;font-weight:600;background:var(--line);border-radius:99px;padding:1px 9px}.list.fold .att:last-child{border-bottom:0}
-.vfold{margin:18px 0 22px}.vfold>summary{padding:4px 0}.vfold>summary .sec{margin:0}.vfold .vsum{font-size:13px;color:var(--mute)}.vfold[open]>summary{margin-bottom:10px}
+.vfold{margin:30px 0 22px}.vfold>summary{padding:4px 0}.vfold>summary .sec{margin:0}.vfold .vsum{font-size:13px;color:var(--mute)}.vfold[open]>summary{margin-bottom:10px}
 .wk{display:block;padding:0;border-bottom:1px solid var(--line)}
 .wk summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:110px 1fr 20px;gap:12px;align-items:center;padding:12px 16px;min-height:28px}.wk summary::-webkit-details-marker{display:none}
 .wk .ws{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.6;padding:1px 0}.wk[open] .ws{visibility:hidden}
@@ -208,7 +208,7 @@ input[type=range]{accent-color:var(--navy);border:0;background:none}
  .stat b{font-size:28px;margin-bottom:2px}
  .stat.shelf{grid-column:1/-1;order:-1}
  .stat.shelf b{font-size:20px}
- .try{padding:14px 16px}
+ 
  .try h3{font-size:20px}
  .btn{min-height:42px;padding:8px 14px;font-size:15px}
  .card{padding:12px 14px}
@@ -732,7 +732,7 @@ function lastYear(){const t=today(),y=addDays(t,-365),a=addDays(y,-21),b=addDays
   const A=S.samples.filter(s=>{const d=s.decidedOn||s.arrivedOn||'';return s.status==='approved'&&d>=a&&d<=b});
   if(!R.length&&!A.length)return '';
   const row=(h,m,rid)=>`<div class="att"><div><b>${esc(h)}</b><div class="meta">${m}</div></div>${find('roasters',rid)?`<button class="btn ghost sm" data-act="reqsample" data-id="${esc(rid)}">Ask what’s new</button>`:''}</div>`;
-  return `<h2 class="sec">This time last year</h2><div class="list">${R.map(r=>row(r.coffee||'Guest coffee',`${esc(rname(r.roasterId))} · on the shelf from ${full(r.start)}${(Number(r.up)||0)+(Number(r.down)||0)?` · ${Number(r.up)||0} liked, ${Number(r.down)||0} not keen`:''}`,r.roasterId)).join('')}${A.map(s=>row(s.coffee,`${esc(rname(s.roasterId))} · approved sample, ${full(s.decidedOn||s.arrivedOn)}`,s.roasterId)).join('')}</div>`}
+  return `<h2 class="sec tsec">This time last year</h2><div class="list">${R.map(r=>row(r.coffee||'Guest coffee',`${esc(rname(r.roasterId))} · on the shelf from ${full(r.start)}${(Number(r.up)||0)+(Number(r.down)||0)?` · ${Number(r.up)||0} liked, ${Number(r.down)||0} not keen`:''}`,r.roasterId)).join('')}${A.map(s=>row(s.coffee,`${esc(rname(s.roasterId))} · approved sample, ${full(s.decidedOn||s.arrivedOn)}`,s.roasterId)).join('')}</div>`}
 
 /* ---------- retail bags ---------- */
 function vRetail(){const t=today(),from=addDays(t,-30);
@@ -820,18 +820,12 @@ function vToday(){loadCmts();
      ${recipeBox(recipeFor(n.roasterId,n.coffee))}
      <div class="gacts"><button class="btn ghost sm" data-act="fb" data-v="up" data-id="${n.id}" aria-label="Liked it">${ic('up')}<b>${Number(n.up)||0}</b></button><button class="btn ghost sm" data-act="fb" data-v="down" data-id="${n.id}" aria-label="Not keen">${ic('down')}<b>${Number(n.down)||0}</b></button><button class="btn ghost sm" data-act="recipe" data-rid="${esc(n.roasterId)}" data-c="${esc(n.coffee||'')}">${ic('coffee')}<span>Recipe</span></button><button class="btn ghost sm" data-act="shelf" data-col="rotation" data-id="${n.id}">${ic('tag')}<span>Shelf</span></button></div></div></details>`};
   const hs=S.settings.house,stale=hs&&hs.season&&!hs.season.startsWith(seasonNow());
-  return `<button type="button" class="house" data-act="house">${ic('coffee')}<span><small>House espresso</small>${hs&&hs.name?`<b>${esc([hs.roaster,hs.name].filter(Boolean).join(' '))}</b><i>${esc([hs.season,hs.origins].filter(Boolean).join(' · '))}</i>`:'<b>Set your house coffee</b>'}</span>${stale?'<em>New season? Update it</em>':''}</button><div class="guests">${usedBrews().map(gcard).join('')}</div><div class="hero">
-    <div class="stat ${A.length?'hot':''}"><b>${A.length}</b>things to look at</div>
-    <div class="stat"><b>${newR.length}</b>roasters to try</div>
-    <div class="stat"><b>${S.samples.filter(s=>['requested','arrived','cupped'].includes(s.status)).length}</b>samples on the go</div>
-  </div>
-  ${pick?`<div class="try"><div class="meta">Fancy something different? Try someone new:</div><h3>${esc(pick.name)}</h3>
-    <div class="meta">${esc([pick.location,pick.origins].filter(Boolean).join(' · '))}</div>
-    <div class="acts"><button class="btn" data-act="reqsample" data-id="${esc(pick.id)}">Request a sample</button><button class="btn ghost" style="color:inherit" data-go="roasters">See all roasters</button></div></div>`:''}
-  ${share>=50?`<div class="warn">${share}% of recent guest coffees and orders came from ${esc(rname(top[0]))}. Mixing it up keeps regulars curious.</div>`:''}
-  <h2 class="sec">What needs attention</h2>
+  return `<h2 class="sec tsec">On the bar</h2><button type="button" class="house" data-act="house">${ic('coffee')}<span><small>House espresso</small>${hs&&hs.name?`<b>${esc([hs.roaster,hs.name].filter(Boolean).join(' '))}</b><i>${esc([hs.season,hs.origins].filter(Boolean).join(' · '))}</i>`:'<b>Set your house coffee</b>'}</span>${stale?'<em>New season? Update it</em>':''}</button><div class="guests">${usedBrews().map(gcard).join('')}</div><h2 class="sec tsec">What needs attention</h2>
   ${A.length?[['r','Urgent'],['a','To do'],['g','Good to know']].map(([c,l])=>{const L=A.filter(x=>x[0]===c);if(!L.length)return '';const op=c in AOPEN?AOPEN[c]:c==='r';
-    return `<details class="fold list" data-fold="a${c}" ${op?'open':''}><summary><span class="dot ${c==='r'?'r':c==='g'?'g':''}"></span><b>${l}</b><span class="cnt">${L.length}</span>${ic('chev')}</summary>${L.map(([c,h,d,g])=>`<div class="att"><span class="dot ${c==='r'?'r':c==='g'?'g':''}"></span><div><b>${esc(h)}</b><div class="meta">${esc(d)}</div></div><button class="btn ghost sm" data-go="${g}">Open</button></div>`).join('')}</details>`}).join(''):'<div class="list"><div class="att"><span class="dot g"></span><div><b>All good.</b><div class="meta">Nothing needs doing right now.</div></div></div></div>'}${lastYear()}${variety()}`;
+    return `<details class="fold list" data-fold="a${c}" ${op?'open':''}><summary><span class="dot ${c==='r'?'r':c==='g'?'g':''}"></span><b>${l}</b><span class="cnt">${L.length}</span>${ic('chev')}</summary>${L.map(([c,h,d,g])=>`<div class="att"><span class="dot ${c==='r'?'r':c==='g'?'g':''}"></span><div><b>${esc(h)}</b><div class="meta">${esc(d)}</div></div><button class="btn ghost sm" data-go="${g}">Open</button></div>`).join('')}</details>`}).join(''):'<div class="list"><div class="att"><span class="dot g"></span><div><b>All good.</b><div class="meta">Nothing needs doing right now.</div></div></div></div>'}
+  ${pick||share>=50?'<h2 class="sec tsec">Discover</h2>':''}${pick?`<div class="try"><div class="trytxt"><div class="meta">Try someone new</div><b>${esc(pick.name)}</b><div class="meta">${esc([pick.location,pick.origins].filter(Boolean).join(' · '))}</div></div>
+    <div class="acts"><button class="btn sm" data-act="reqsample" data-id="${esc(pick.id)}">Request a sample</button><button class="linkbtn" data-go="roasters">All roasters</button></div>${(n=>n?`<div class="trysm">${n} sample${n===1?'':'s'} on the go · <button class="linkbtn" data-go="samples">See samples</button></div>`:'')(S.samples.filter(s=>['requested','arrived','cupped'].includes(s.status)).length)}</div>`:''}
+  ${share>=50?`<div class="warn">${share}% of recent guest coffees and orders came from ${esc(rname(top[0]))}. Mixing it up keeps regulars curious.</div>`:''}${lastYear()}${variety()}`;
 }
 
 const GOPEN={},WOPEN={},AOPEN={};document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList)return;if(d.classList.contains('gcard')&&d.dataset.bw)GOPEN[d.dataset.bw]=d.open;if(d.classList.contains('wk')&&d.dataset.w)WOPEN[d.dataset.w]=d.open;if(d.classList.contains('fold')&&d.dataset.fold)AOPEN[d.dataset.fold.slice(1)]=d.open},true);
@@ -853,7 +847,7 @@ function variety(){
      ${stale.map(v=>`<div class="meta">No ${esc(v.name)} since ${monthName(v.last)}.</div>`).join('')}
      ${never.length?`<div class="meta">${neverL}: ${never.map(esc).join(', ')}.</div>`:''}</div>`});
   const cnt=dims.map(([one,many,get])=>{const k=new Set();past.filter(r=>r.start>=y).forEach(r=>String(get(r)||'').split(/[,\/&]| and /).map(x=>tidy(x).toLowerCase()).filter(Boolean).forEach(x=>k.add(x)));return k.size+' '+(k.size===1?one:many)}).join(' · ');
-  return `<details class="fold vfold" data-fold="v" ${AOPEN.v?'open':''}><summary><h2 class="sec">Variety</h2><span class="vsum">${cnt} this year</span>${ic('chev')}</summary><div class="card">${parts.join('')}
+  return `<details class="fold vfold tsecf" data-fold="v" ${AOPEN.v?'open':''}><summary><h2 class="sec">Variety</h2><span class="vsum">${cnt} this year</span>${ic('chev')}</summary><div class="card">${parts.join('')}
    <div class="meta">Taken from the guest calendar. Fill in origin, varietal and process when you plan a guest, or they’re copied from the matching sample.</div></div></details>`;
 }
 function vMenu(){const t=today(),now=usedBrews().map(bw=>S.rotation.filter(r=>brewOf(r)===bw&&r.start<=t&&r.end>=t).sort((a,b)=>b.start.localeCompare(a.start))[0]).filter(Boolean);
