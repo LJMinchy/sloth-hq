@@ -29,6 +29,30 @@
 .menu .mnext div+div{margin-top:4px}.menu .mnext .mk{margin-bottom:6px}.menu .mnext{font-size:15px}.menu .mnext span{opacity:.65}
 .menu .sfact{margin:0;font-size:13px;line-height:1.5;opacity:.6;color:inherit;text-align:left;max-width:none}.menu .sfact b{text-transform:uppercase;letter-spacing:.12em;font-size:11px;margin-right:6px}
 @media (max-width:600px){.menu .mbot,.menu .sfact{text-align:center}}
+/* Guest passport (QR page only) */
+.menu .ppbtn{align-self:center;display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--cr);border:1px solid var(--hair);background:#f0e3d50a;border-radius:18px;padding:12px 20px 12px 14px;max-width:420px;width:100%}
+.menu .ppbtn span b,.menu .ppbtn span small{display:block}.menu .ppbtn span b{font:700 17px Outfit,sans-serif}.menu .ppbtn span small{font-size:13px;opacity:.7}
+.menu .pplogo{width:40px;height:40px;flex:none;color:var(--cr)}
+.menu .ppjust{border-style:dashed!important;opacity:.85}.menu .pplink{color:var(--cr);font-size:13px;opacity:.8;text-underline-offset:3px}
+.menu .pphead{display:flex}.menu .ppback{color:var(--cr);text-decoration:none;opacity:.8;font-weight:600;font-size:15px;padding:6px 0}
+.menu .ppbrand .pplogo{width:64px;height:64px}
+.menu .pptiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.menu .pptile{border:1px solid var(--hair);border-radius:16px;padding:14px 10px;text-align:center;background:#f0e3d50a}.menu .pptile b{display:block;font:700 30px/1 Outfit,sans-serif}.menu .pptile span{display:block;font-size:12px;opacity:.7;margin-top:6px}
+.menu .ppsec{display:flex;flex-direction:column;gap:10px}
+.menu .ppchips{display:flex;flex-wrap:wrap;gap:6px}.menu .ppchips span{border:1px solid var(--hair);border-radius:99px;padding:4px 12px;font-size:14px}
+.menu .ppstamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.menu .ppstamp{border:2px dashed #f0e3d559;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:2px;transform:rotate(-1deg)}.menu .ppstamp:nth-child(even){transform:rotate(1.2deg)}
+.menu .ppstamp b{font:700 18px/1.15 Outfit,sans-serif;margin-top:4px}.menu .ppstamp span{font-size:13px;opacity:.85}.menu .ppstamp small{font-size:12px;opacity:.6}.menu .ppstamp i{font-style:normal;font-size:12px;font-weight:600;margin-top:6px;color:#f3b7a4}
+.menu .ppstamp.love{border-color:#f3b7a499}
+.menu .ppdate{text-transform:uppercase;letter-spacing:.14em;font-size:10px;font-weight:700;opacity:.6}
+.menu .ppempty{text-align:center;opacity:.8;max-width:440px;align-self:center;margin:10px 0}
+.menu .ppkeep{border-top:1px solid var(--hair);padding-top:20px}.menu .ppkeep p{margin:0;font-size:14px;opacity:.8}
+.menu .ppcode{display:flex;gap:8px}.menu .ppcode input{flex:1;background:#f0e3d50f;border:1px solid var(--hair);border-radius:12px;color:var(--cr);padding:10px 12px;font:13px Inter,sans-serif}
+.menu .ppcode button,.menu .ppkeepbtn{font:600 15px Inter,sans-serif;color:var(--nv);background:var(--cr);border:0;border-radius:99px;padding:10px 18px;min-height:44px;cursor:pointer;align-self:flex-start}
+.menu .pplinkbtn{background:none;border:0;color:var(--cr);opacity:.6;text-decoration:underline;font-size:13px;padding:0;align-self:flex-start;cursor:pointer}
+.menu .ppfoot{text-align:center;font-size:12px;opacity:.5;margin:0}
+@media (max-width:420px){.menu .pptiles{grid-template-columns:repeat(2,1fr)}}
+@media (orientation:landscape) and (min-width:900px){.menu .ppbtn,.menu .ppjust,.menu .pplink{display:none}}
 /* Landscape tablet: one screen, no scrolling */
 @media (orientation:landscape) and (min-width:900px){
  .menu{padding:clamp(20px,3.4vh,40px) clamp(32px,4.5vw,64px);gap:clamp(10px,2.2vh,24px)}

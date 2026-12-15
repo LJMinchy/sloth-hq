@@ -25,17 +25,54 @@ const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return d.ge
 const nice=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
 const sb=window.supabase.createClient(window.SLOTH_CONFIG.url,window.SLOTH_CONFIG.key,{auth:{persistSession:false}});
 let snap=null;
-function render(){if(!snap)return;const t=today(),G=snap.guests||[],brews=snap.filter?['espresso','filter']:['espresso'],lab=b=>b==='filter'?'Filter':'Espresso';
+function render(){if(location.hash==='#passport'){passportView();return}if(!snap)return;const t=today(),G=snap.guests||[],brews=snap.filter?['espresso','filter']:['espresso'],lab=b=>b==='filter'?'Filter':'Espresso';
   const now=brews.map(b=>G.filter(g=>g.brew===b&&g.start<=t&&g.end>=t).sort((a,c)=>c.start.localeCompare(a.start))[0]).filter(Boolean);
   const next=G.filter(g=>g.start>t).sort((a,c)=>a.start.localeCompare(c.start)).slice(0,3);
   document.getElementById('m').innerHTML=menuHTML({cafe:snap.cafe,house:snap.house,
     guests:now.map(g=>({label:snap.filter?lab(g.brew)+' guest':'On guest now',coffee:g.coffee,roaster:g.roaster,place:g.place,origin:g.origin,varietal:g.varietal,process:g.process,notes:g.notes,bags:(g.bags||[]).map(x=>[x.size||'bag',x.price].filter(Boolean).join(' ')),rate:rateBox(g)})),
-    next:next.map(g=>({label:snap.filter?lab(g.brew):'',coffee:g.coffee,roaster:g.roaster,from:nice(g.start)}))})}
+    next:next.map(g=>({label:snap.filter?lab(g.brew):'',coffee:g.coffee,roaster:g.roaster,from:nice(g.start)}))});
+  const n=Object.keys(PP.stamps).length,grid=document.querySelector('#m .mgrid');
+  if(grid)grid.insertAdjacentHTML('afterend',`<a class="ppbtn" href="#passport">${PPLOGO}<span><b>Your guest passport</b><small>${n?n+(n===1?' coffee':' coffees')+' stamped so far':'Collect a stamp for every guest you try'}</small></span></a>`)}
 const voted=id=>{try{return localStorage.getItem('sloth-vote-'+id)}catch(_){return null}};
-function rateBox(g){if(!g.id)return '';const v=voted(g.id);return `<div class="rate" data-id="${esc(g.id)}">${v?`<p>Thanks for telling us${v==='up'?'. Glad you loved it!':'. Noted for next time.'}</p>`:`<span>Tried it? Tell us what you think</span><button data-v="up">Loved it</button><button data-v="down">Not for me</button>`}</div>`}
+function rateBox(g){if(!g.id)return '';const v=voted(g.id),st=PP.stamps[g.id];return `<div class="rate" data-id="${esc(g.id)}">${v?`<p>Thanks for telling us${v==='up'?'. Glad you loved it!':'. Noted for next time.'} ${st?'<a href="#passport" class="pplink">Stamped in your passport</a>':''}</p>`:`<span>Tried it? Tell us what you think</span><button data-v="up">Loved it</button><button data-v="down">Not for me</button>${st?'<a href="#passport" class="pplink">Stamped ✓</a>':'<button class="ppjust" data-v="stamp">Just stamp my passport</button>'}`}</div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('.rate button');if(!b)return;const box=b.closest('.rate'),id=box.dataset.id,v=b.dataset.v;
+  if(v==='stamp'){stamp(id,'');render();return}
   box.querySelectorAll('button').forEach(x=>x.disabled=true);const {data,error}=await sb.rpc('rate_guest',{gid:id,vote:v});
-  if(error||!data){box.innerHTML='<p>Sorry, that didn’t go through. Try again in a bit.</p>';return}try{localStorage.setItem('sloth-vote-'+id,v)}catch(_){}render()});
+  if(error||!data){box.innerHTML='<p>Sorry, that didn’t go through. Try again in a bit.</p>';return}try{localStorage.setItem('sloth-vote-'+id,v)}catch(_){}stamp(id,v);render()});
+/* ---------- Guest passport: stamps live on this phone; an optional private link keeps them on other phones too ---------- */
+const PPLOGO='<svg class="pplogo" viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="4" width="30" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M14 4v40" stroke="currentColor" stroke-width="1.4" opacity=".5"/><ellipse cx="26.5" cy="20" rx="6" ry="8.5" transform="rotate(28 26.5 20)" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M23.2 13.6c3.4 3.2 3.4 9.6.1 12.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 34h15M21 38.5h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const PPKEY='sloth-passport';
+let PP=(()=>{try{const o=JSON.parse(localStorage.getItem(PPKEY)||'{}');return {code:o.code||'',stamps:o.stamps||{}}}catch(_){return {code:'',stamps:{}}}})();
+const ppSave=()=>{try{localStorage.setItem(PPKEY,JSON.stringify(PP))}catch(_){}};
+function ppMerge(o){for(const [k,v] of Object.entries((o&&o.stamps)||{})){const m=PP.stamps[k];PP.stamps[k]=m?{...v,...m,d:m.d<v.d?m.d:v.d,vote:m.vote||v.vote}:v}}
+async function ppPush(){if(!PP.code)return;try{await sb.rpc('save_passport',{c:PP.code,d:{stamps:PP.stamps}})}catch(_){}}
+async function ppPull(){if(!PP.code)return;try{const {data}=await sb.rpc('get_passport',{c:PP.code});if(data){ppMerge(data);ppSave();render()}}catch(_){}}
+function stamp(id,vote){const g=((snap&&snap.guests)||[]).find(x=>x.id===id);if(!g)return;const old=PP.stamps[id]||{};
+  PP.stamps[id]={c:g.coffee||'',r:g.roaster||'',pl:g.place||'',o:g.origin||'',v:g.varietal||'',p:g.process||'',b:g.brew||'espresso',n:g.notes||'',d:old.d||today(),vote:vote||old.vote||''};ppSave();ppPush()}
+function newCode(){const a=new Uint8Array(24);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%55]).join('')}
+const ppLink=()=>location.href.split('#')[0].replace(/menu\/?(index\.html)?$/,'menu.html')+'#p='+PP.code;
+function passportView(){const L=Object.entries(PP.stamps).map(([id,x])=>({id,...x})).sort((a,b)=>b.d.localeCompare(a.d)),cl=window.menuClean||(x=>x);
+  const split=a=>[...new Map(a.flatMap(x=>String(x||'').split(/,| & | and /)).map(x=>cl(x)).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()];
+  const O=split(L.map(x=>x.o)),P=split(L.map(x=>x.p)),V=split(L.map(x=>x.v)),R=split(L.map(x=>x.r)),loved=L.filter(x=>x.vote==='up');
+  const tile=(n,l)=>`<div class="pptile"><b>${n}</b><span>${l}</span></div>`;
+  document.getElementById('m').innerHTML=`<div class="pphead"><a href="#" class="ppback">‹ What’s on</a></div>
+   <div class="mbrand ppbrand">${PPLOGO}<div><b>Guest passport</b><span>${esc((snap&&snap.cafe)||'Sloth Coffee Co')}</span></div></div><hr class="mrule">
+   ${L.length?`<div class="pptiles">${tile(L.length,L.length===1?'coffee tried':'coffees tried')}${tile(O.length,O.length===1?'origin':'origins')}${tile(R.length,R.length===1?'roaster':'roasters')}${tile(loved.length,'loved')}</div>
+   ${O.length?`<div class="ppsec"><div class="mk">Origins</div><div class="ppchips">${O.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:''}
+   ${P.length?`<div class="ppsec"><div class="mk">Processes</div><div class="ppchips">${P.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:''}
+   ${V.length?`<div class="ppsec"><div class="mk">Varietals</div><div class="ppchips">${V.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:''}
+   <div class="ppsec"><div class="mk">Stamps</div><div class="ppstamps">${L.map(x=>`<div class="ppstamp ${x.vote==='up'?'love':''}"><div class="ppdate">${nice(x.d)}</div><b>${esc(cl(x.c)||'Guest coffee')}</b><span>${esc(x.r)}</span><small>${esc([cl(x.o),cl(x.p)].filter(Boolean).join(' · '))}</small>${x.vote==='up'?'<i>♥ Loved it</i>':''}</div>`).join('')}</div></div>`
+   :`<p class="ppempty">No stamps yet. Every time you try one of our guest coffees, tap <b>Loved it</b>, <b>Not for me</b> or <b>Just stamp my passport</b> on the menu and it lands here.</p>`}
+   <div class="ppsec ppkeep"><div class="mk">Keep it safe</div>${PP.code?`<p>Your passport is backed up. Open this private link on another phone to see it there too. Keep it to yourself, as anyone with it can see your stamps.</p><div class="ppcode"><input readonly value="${esc(ppLink())}" aria-label="Your private passport link"><button id="ppcopy">Copy link</button></div><button class="pplinkbtn" id="ppforget">Stop backing up on this phone</button>`
+     :`<p>Your stamps are saved on this phone only. If you’d like them on another phone too, we can make you a private link. No sign-up and no email needed.</p><button class="ppkeepbtn" id="ppmake">Make my private link</button>`}</div>
+   <p class="ppfoot">Just for fun. It’s not a loyalty card, it simply remembers what you’ve tried.</p>`;scrollTo(0,0)}
+document.addEventListener('click',async e=>{const t=e.target;
+  if(t.id==='ppmake'){PP.code=newCode();ppSave();t.disabled=true;const {data,error}=await sb.rpc('save_passport',{c:PP.code,d:{stamps:PP.stamps}});if(error||!data){PP.code='';ppSave();t.disabled=false;t.textContent='Couldn’t make it just now. Try again';return}render()}
+  if(t.id==='ppcopy'){const i=t.previousElementSibling;try{await navigator.clipboard.writeText(i.value);t.textContent='Copied'}catch(_){i.select()}}
+  if(t.id==='ppforget'){PP.code='';ppSave();render()}});
+addEventListener('hashchange',async()=>{const m=location.hash.match(/^#p=([A-Za-z0-9]{20,64})$/);if(m){PP.code=m[1];ppSave();await ppPull();history.replaceState(null,'','#passport')}render()});
+{const m=location.hash.match(/^#p=([A-Za-z0-9]{20,64})$/);if(m){PP.code=m[1];ppSave();history.replaceState(null,'','#passport')}}
+ppPull();
 async function load(){const {data}=await sb.from('public_menu').select('data').eq('id',1).maybeSingle();if(data){snap=data.data;render()}}
 load();sb.channel('menu').on('postgres_changes',{event:'*',schema:'public',table:'public_menu'},p=>{if(p.new&&p.new.data){snap=p.new.data;render()}}).subscribe();
 setInterval(()=>{load()},10*60*1000);

@@ -3,8 +3,10 @@
 //     (Alerts & Square). Skipped until a SQUARE_TOKEN secret exists.
 //  2. Alerts: sends a push notification when something newly goes low, and one morning email listing
 //     everything that's low.
+//  3. Monthly report: on the 1st, emails last month's guest report (same as Settings > Monthly report).
 // The repo is public, so this only ever logs counts, never names, emails or keys.
 import webpush from 'web-push';
+import '../web/report.js'; // defines globalThis.slothReport (shared with the app)
 
 const env = process.env;
 const URL_ = (env.SUPABASE_URL || 'https://asngrqknqinbgwwewltw.supabase.co').replace(/\/$/, '');
@@ -50,8 +52,8 @@ const num = v => Number(v) || 0;
 let D = {}; // collection -> [{id, ...data}]
 let settings = {};
 async function loadAll() {
-  const rows = await getDocs(['stock', 'cups', 'retail', 'merch', 'gear', 'supplies', 'rotation', 'roasters', 'settings']);
-  D = { stock: [], cups: [], retail: [], merch: [], gear: [], supplies: [], rotation: [], roasters: [] };
+  const rows = await getDocs(['stock', 'cups', 'retail', 'merch', 'gear', 'supplies', 'rotation', 'roasters', 'orders', 'samples', 'settings']);
+  D = { stock: [], cups: [], retail: [], merch: [], gear: [], supplies: [], rotation: [], roasters: [], orders: [], samples: [] };
   for (const r of rows) {
     if (r.collection === 'settings') { if (r.id === 'main') settings = r.data || {}; continue; }
     D[r.collection].push({ id: r.id, ...(r.data || {}) });
@@ -210,8 +212,31 @@ async function alerts() {
   console.log(`Alerts: ${low.length} low items`);
 }
 
+async function monthly() {
+  const day = todayLondon(), ym = globalThis.slothPrevMonth(day.slice(0, 7));
+  const to = (settings.alertEmails || []).filter(Boolean);
+  if (day.slice(8) !== '01' || !to.length || hourLondon() < (num(settings.alertHour) || 7)) return;
+  const st = (await getState('report')) || {};
+  if (st.sent === ym) return;
+  if (!env.RESEND_API_KEY) { console.log('Report: waiting for RESEND_API_KEY'); return; }
+  const R = globalThis.slothReport({ ...D, settings }, ym);
+  const cafe = settings.cafe || 'Sloth Coffee Co';
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: env.ALERT_FROM || 'Sloth HQ <onboarding@resend.dev>', to,
+      subject: `${cafe}: guest report for ${R.label}`,
+      html: R.html + `<p style="font-family:system-ui,sans-serif"><a href="${SITE}index.html#today" style="color:#1d2740">Open Sloth HQ</a></p>`,
+      text: R.text + `\n\n${SITE}`
+    })
+  });
+  if (r.ok) { await setState('report', { sent: ym }); console.log('Report: emailed'); }
+  else console.log('Report: email failed', r.status);
+}
+
 let failed = false;
 await loadAll();
 try { await square(); } catch (e) { failed = true; console.log('Square failed:', e.message); await saveDoc('sync', 'square', { state: 'on', at: new Date().toISOString(), msg: 'Last check failed: ' + e.message, unmatched: [] }).catch(() => {}); }
 try { await alerts(); } catch (e) { failed = true; console.log('Alerts failed:', e.message); }
+try { await monthly(); } catch (e) { failed = true; console.log('Report failed:', e.message); }
 if (failed) process.exit(1);

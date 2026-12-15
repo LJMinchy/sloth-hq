@@ -172,3 +172,31 @@ begin
 end $$;
 revoke all on function public.reset_login(text) from public;
 grant execute on function public.reset_login(text) to authenticated;
+
+-- ===================== Guest passport (customer QR page) =====================
+-- Customers' stamps live on their own phone. If they choose "Make my private link", a copy is kept here
+-- under a long random code so the same link works on another phone. No names or emails, and nothing here
+-- can reach HQ data: the table has no policies, so it's only reachable through the two functions below.
+create table if not exists public.passports (
+  code text primary key check (code ~ '^[A-Za-z0-9]{20,64}$'),
+  data jsonb not null default '{}'::jsonb,
+  updated_at timestamptz default now()
+);
+alter table public.passports enable row level security;
+
+create or replace function public.get_passport(c text) returns jsonb
+language sql security definer set search_path = public as $$
+  select data from passports where code = c and c ~ '^[A-Za-z0-9]{20,64}$'
+$$;
+create or replace function public.save_passport(c text, d jsonb) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if c !~ '^[A-Za-z0-9]{20,64}$' or d is null or pg_column_size(d) > 60000 then return false; end if;
+  insert into passports (code, data, updated_at) values (c, d, now())
+  on conflict (code) do update set data = excluded.data, updated_at = now();
+  return true;
+end $$;
+revoke all on function public.get_passport(text) from public;
+revoke all on function public.save_passport(text, jsonb) from public;
+grant execute on function public.get_passport(text) to anon, authenticated;
+grant execute on function public.save_passport(text, jsonb) to anon, authenticated;

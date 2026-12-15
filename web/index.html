@@ -15,6 +15,7 @@
 <script src="config.js"></script>
 <script src="facts.js"></script>
 <script src="menu-ui.js"></script>
+<script src="report.js"></script>
 <script src="vendor/supabase-2.120.0.js"></script>
 <script src="vendor/qrcode-1.4.4.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -173,6 +174,7 @@ input[type=range]{accent-color:var(--navy);border:0;background:none}
 .kiosk main.wrap{max-width:none;padding:0}
 .sfact{max-width:640px;margin:28px auto 8px;text-align:center;font-size:13px;color:var(--mute);line-height:1.5}.sfact b{text-transform:uppercase;letter-spacing:.1em;font-size:11px;margin-right:6px}
 #klogo{-webkit-touch-callout:none;user-select:none}
+.repbox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;overflow-x:auto}
 .linkbtn{background:none;border:0;color:inherit;opacity:.75;text-decoration:underline;font:500 12px Inter,sans-serif;padding:0;margin-left:8px;min-height:0}
 .login{max-width:420px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
 .login h2{font-size:26px;margin-bottom:6px}
@@ -1083,6 +1085,12 @@ function tasteDlg(id){const r=find('rotation',id);if(!r)return;const i=shelfInfo
    <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">Save</button></div>`;
   if(!$('#dlg').open)$('#dlg').showModal();$('#frm [name=t-taste]').focus()}
 async function saveTaste(e){const r=find('rotation',formCtx.id);if(!r)return;const v=e.target.elements['t-taste'].value.trim().slice(0,160);if(await put('rotation',r.id,{...r,taste:v})){$('#dlg').close();toast(v?'Tasting notes saved':'Tasting notes cleared')}}
+function reportDlg(ym){const t=today(),cm=t.slice(0,7);ym=ym||(Number(t.slice(8))<8?slothPrevMonth(cm):cm);formCtx=null;
+  const opts=[...Array(13)].map((_,i)=>slothPrevMonth(cm,i)),R=slothReport({roasters:S.roasters,rotation:S.rotation,orders:S.orders,samples:S.samples,stock:S.stock,retail:S.retail,settings:{...S.settings,currency:cur()}},ym);
+  $('#frm').innerHTML=`<div class="bar" style="margin:0 0 8px"><h2 style="margin:0">Monthly report</h2><select id="repm" aria-label="Month" style="max-width:200px">${opts.map(m=>`<option value="${m}" ${m===ym?'selected':''}>${m===cm?'This month so far':slothReport({settings:{}},m).label}</option>`).join('')}</select></div>
+   <div class="repbox">${R.html}</div><p class="meta" style="margin-top:12px">${S.settings.alertEmails&&S.settings.alertEmails.length?'This is also emailed to your alert addresses on the 1st of each month.':'Add an email under Alerts &amp; Square and this gets emailed on the 1st of each month.'}</p>
+   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Close</button><button type="button" class="btn" id="fcopy">Copy as text</button></div>`;
+  $('#fcopy').dataset.t=R.text;$('#repm').onchange=e=>reportDlg(e.target.value);if(!$('#dlg').open)$('#dlg').showModal()}
 function pinDlg(mode){formCtx={col:'pin',mode};
   $('#frm').innerHTML=`<h2>${mode==='set'?'Set a staff PIN':mode==='change'?'Change the staff PIN':'Staff PIN'}</h2><p class="meta">${mode==='change'?'Type the new 4-digit PIN. Staff use it to unlock the customer screen.':mode==='set'?'The customer screen stays locked until someone enters this PIN. To leave it, press and hold the logo for 2 seconds.':'Enter the PIN to go back to Sloth HQ.'}</p>
    <label><span>4-digit PIN</span><input name="p-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required style="font-size:24px;letter-spacing:.4em;max-width:180px"></label><p class="meta" id="pinmsg"></p>
@@ -1139,6 +1147,7 @@ document.addEventListener('click',async e=>{
   else if(act==='recipe')recipeDlg(b.dataset.rid,b.dataset.c||'');
   else if(act==='recipeadd')recipeDlg('','',1);
   else if(act==='taste')tasteDlg(id);
+  else if(act==='report')reportDlg();
   else if(act==='recipedel'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}if(await del('recipes',id)){toast('Recipe deleted');if($('#dlg').open)$('#dlg').close()}}
   else if(act==='price')priceDlg(b.dataset.rid,b.dataset.c);
   else if(act==='wish')openForm('samples',null,{status:'wish'});
@@ -1272,6 +1281,7 @@ function menuDlg(){formCtx=null;const it=(act,icon,t,sub)=>`<button type="button
    ${it('team','team','Team','Staff, backups, customer screen PIN')}
    ${it('house','coffee','House coffee',esc(houseLine(S.settings.house)||'Set your seasonal house coffee'))}
    ${it('setup','bell','Alerts &amp; Square','Low-stock alerts, morning email, Square sales')}
+   ${it('report','table','Monthly report','Spend, customer votes, best and worst guests')}
    ${it('qr','qr','QR code for customers','Print or download it')}
    ${it('export','table','Copy as spreadsheet','Paste any list into Sheets or Excel')}
    <button type="button" id="curbtn" data-cur="1">${ic('coin')}<span><b>Currency: <span id="curlab">${esc(cur())}</span></b><small>Tap to switch</small></span></button>
