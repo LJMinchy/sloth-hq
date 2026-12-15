@@ -54,8 +54,19 @@ document.addEventListener('click',async e=>{const b=e.target.closest('.rate butt
   if(error){tok='';({data,error}=await sb.rpc('rate_guest',{gid:id,vote:v}))}
   if(error||!data){box.innerHTML='<p>Sorry, that didn’t go through. Try again in a bit.</p>';return}try{localStorage.setItem('sloth-vote-'+id,v)}catch(_){}const fresh=!PP.stamps[id];try{localStorage.setItem('sloth-undo-'+id,JSON.stringify({at:Date.now(),tok,fresh}));if(tok)localStorage.setItem('sloth-tok-'+id,tok)}catch(_){}stamp(id,v);JUST=id;render();if(fresh)setTimeout(()=>showStamp(id),350)});
 /* ---------- little animations ---------- */
+/* Little sounds, made on the fly (no audio files). Loved it = bright two-note chime, Not for me = soft flat tone, stamp = low thunk. */
+let AC=null;const sfxOn=()=>{try{return localStorage.getItem('sloth-sound')!=='off'}catch(_){return true}};
+function acx(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}if(AC.state==='suspended')AC.resume();return AC}catch(_){return null}}
+function tone(a,f,t,dur,vol,type,f2){const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur*.6);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.02)}
+function sfx(kind,delay,ctx){if(!sfxOn())return;const a=ctx||acx();if(!a)return;const t=a.currentTime+.01+(delay||0);
+  if(kind==='up'){[[987.77,0],[1479.98,.085]].forEach(([f,d])=>{tone(a,f,t+d,.42,.22,'sine');tone(a,f*2,t+d,.18,.05,'sine');tone(a,f*3.01,t+d,.08,.012,'sine')})}
+  else if(kind==='down'){tone(a,329.63,t,.22,.2,'triangle',311.13);tone(a,164.8,t,.16,.07,'sine')}
+  else if(kind==='stamp'){tone(a,150,t,.26,.5,'sine',48);tone(a,310,t,.06,.1,'triangle',120);tone(a,240,t,.14,.28,'sine',130);
+    const n=Math.floor(a.sampleRate*.07),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+    const src=a.createBufferSource(),lp=a.createBiquadFilter(),g=a.createGain();src.buffer=b;lp.type='lowpass';lp.frequency.value=700;g.gain.value=.5;src.connect(lp).connect(g).connect(a.destination);src.start(t)}}
+document.addEventListener('pointerdown',()=>{acx()},{capture:true,once:true});window.slothSfx=sfx;
 let JUST='';const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function burst(btn,v){btn.classList.add('pop');if(calm())return;const r=btn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+function burst(btn,v){btn.classList.add('pop');sfx(v==='down'?'down':'up');if(calm())return;const r=btn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   const n=v==='up'?14:6,ch=v==='up'?['♥','♥','✦','♥']:['·','·'];
   for(let i=0;i<n;i++){const e=document.createElement('span');e.className='fx '+(v==='up'?'fxup':'fxdn');e.textContent=ch[i%ch.length];
     const a=v==='up'?(-Math.PI/2+(Math.random()-.5)*2.4):(Math.PI/2+(Math.random()-.5)*1.4),d=(v==='up'?60:28)+Math.random()*(v==='up'?60:20);
@@ -63,7 +74,7 @@ function burst(btn,v){btn.classList.add('pop');if(calm())return;const r=btn.getB
     document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}}
 function showStamp(id){const x=PP.stamps[id];if(!x)return;const o=document.createElement('div');o.className='stampfx'+(calm()?' calm':'');o.setAttribute('role','status');
   o.innerHTML=`<div class="stampink"><div class="stamprim">${PPLOGO}<b>Stamped</b><span>${esc((window.menuClean||(t=>t))(x.c)||'Guest coffee')}</span><small>${nice(x.d)}</small></div></div>`;
-  document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}
+  document.body.appendChild(o);sfx('stamp',calm()?0:.2);try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}
   const done=()=>{o.classList.add('out');setTimeout(()=>o.remove(),400)};o.onclick=done;setTimeout(done,1700)}
 /* ---------- Guest passport: stamps live on this phone; an optional private link keeps them on other phones too ---------- */
 const PPLOGO='<svg class="pplogo" viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="4" width="30" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M14 4v40" stroke="currentColor" stroke-width="1.4" opacity=".5"/><ellipse cx="26.5" cy="20" rx="6" ry="8.5" transform="rotate(28 26.5 20)" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M23.2 13.6c3.4 3.2 3.4 9.6.1 12.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 34h15M21 38.5h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
