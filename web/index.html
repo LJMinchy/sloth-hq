@@ -63,6 +63,8 @@ main{padding:20px 0 60px}
 .chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;min-height:40px;font-weight:500}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 input,select,textarea{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;box-sizing:border-box;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 textarea{min-height:80px}
 label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}
 label span{display:block;margin-bottom:4px}
@@ -348,7 +350,8 @@ const F={
   {k:'status',l:'Status',t:'select',o:()=>[['ordered','On its way'],['delivered','Delivered'],['cancelled','Cancelled']],d:'ordered'},
   {k:'notes',l:'Notes',t:'textarea',w:1}]},
  stock:{title:'stock item',f:[
-  {k:'roasterId',l:'Roaster',t:'select',o:rOpts,req:1},{k:'coffee',l:'Coffee',req:1,dl:'coffees'},
+  {k:'roasterId',l:'Roaster',t:'select',o:rOpts,req:1,all:1},{k:'coffee',l:'Coffee',req:1,dl:'coffees'},
+  {k:'origin',l:'Origin',dl:'origins'},{k:'varietal',l:'Varietal',dl:'varietals',ph:'e.g. Gesha, SL28'},{k:'process',l:'Process',t:'select',o:()=>PROC},
   {k:'kg',l:'Kg left',t:'number',req:1},{k:'lowAt',l:'Warn me below (kg)',t:'number',d:'2'},
   {k:'roastDate',l:'Roast date',t:'date'},{k:'notes',l:'Notes',t:'textarea',w:1},{k:'photo',l:'Photo',t:'photo',w:1}]},
  cups:{title:'cups',f:[
@@ -405,7 +408,8 @@ const regOpts=()=>`<optgroup label="UK">${REGIONS.map(x=>`<option>${esc(x)}</opt
 const REGIONS=['London','South East','East of England','South West','Midlands','North of England','Wales','Scotland','Northern Ireland','Channel Islands'];
 const VARIETALS=["74110", "74112", "74148", "74158", "Abyssinia", "Acaia", "Agaro", "Anacafe 14", "Andungsari", "Arabigo", "Aramosa", "Arara", "Ateng", "Batian", "Bernardina", "Blue Mountain", "Bourbon", "Bourbon Aji", "Bourbon Pointu", "Bourbon Rosado", "Caripe", "Castillo", "Catigua", "Catimor", "Catisic", "Catuai", "Caturra", "Cenicafe 1", "Centroamericano", "Chiroso", "Cioccie", "Colombia", "Costa Rica 95", "Dega", "Ethiosar", "Eugenioides", "Excelsa", "Gayo 1", "Gesha", "Gesha 1931", "H1 (Centroamericano)", "Harar", "Heirloom", "IAPAR 59", "Icatu", "Jaadi", "Java", "Jember", "K7", "Kartika", "Kent", "Kudhume", "Kurume", "Laurina", "Lempira", "Liberica", "Maracaturra", "Maragogipe", "Marsellesa", "Mibirizi", "Mocha", "Mokka", "Mokkita", "Mundo Novo", "Nyasaland", "Obata", "Obatã", "Ombligon", "Orange Bourbon", "Pacamara", "Pacas", "Papayo", "Parainema", "Paraneima", "Pink Bourbon", "Purple Caturra", "Red Bourbon", "Red Catuai", "Robusta", "Ruiru 11", "Rume Sudan", "S795", "Sarchimor", "Sidra", "Sigararutang", "SL14", "SL28", "SL34", "SL9", "Starmaya", "Striped Bourbon", "Sudan Rume", "Tabi", "Tekisic", "Typica", "Typica Mejorado", "Villa Sarchi", "Wolisho", "Wush Wush", "Yellow Bourbon", "Yellow Catuai", "Yellow Caturra", "Yemenia"];
 const BREWS=[['espresso','Espresso'],['filter','Filter']];const brewOf=r=>r.brew==='filter'?'filter':'espresso';const brewL=r=>brewOf(r)==='filter'?'Filter':'Espresso';const usedBrews=()=>S.rotation.some(r=>r.brew==='filter')?['espresso','filter']:['espresso'];
-const PROC=[['',''],['washed','Washed'],['natural','Natural'],['honey','Honey'],['anaerobic','Anaerobic'],['other','Other']];
+const PROC=[['',''],['washed','Washed'],['natural','Natural'],['honey','Honey'],['whitehoney','White honey'],['yellowhoney','Yellow honey'],['redhoney','Red honey'],['blackhoney','Black honey'],['pulped','Pulped natural'],['wethulled','Wet-hulled (Giling Basah)'],['semiwashed','Semi-washed'],
+ ['anaerobic','Anaerobic'],['anaerobicnat','Anaerobic natural'],['anaerobicwashed','Anaerobic washed'],['carbonic','Carbonic maceration'],['doubleferm','Double fermentation'],['extended','Extended fermentation'],['yeast','Yeast fermentation'],['lactic','Lactic fermentation'],['thermal','Thermal shock'],['coferment','Co-fermented'],['infused','Infused'],['decaf','Decaf'],['other','Other']];
 const COMMON_ORIGINS=["Angola", "Australia", "Bali", "Belize", "Bolivia", "Brazil", "Burundi", "Cameroon", "China", "Colombia", "Congo", "Costa Rica", "Cuba", "Dominican Republic", "DR Congo", "East Timor", "Ecuador", "El Salvador", "Ethiopia", "Flores", "Galápagos", "Guatemala", "Guinea", "Haiti", "Hawaii", "Honduras", "India", "Indonesia", "Ivory Coast", "Jamaica", "Japan", "Java", "Kenya", "Kona", "Laos", "Liberia", "Madagascar", "Malawi", "Malaysia", "Mexico", "Mozambique", "Myanmar", "Nepal", "Nicaragua", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Puerto Rico", "Rwanda", "Saint Helena", "Sierra Leone", "South Sudan", "Sri Lanka", "Sulawesi", "Sumatra", "Taiwan", "Tanzania", "Thailand", "Togo", "Uganda", "Venezuela", "Vietnam", "Yemen", "Yunnan", "Zambia", "Zimbabwe"];
 const FE=()=>new Proxy({},{get:(_,k)=>$('#frm').elements['f-'+String(k)]});
 const SUP_COMMON=['Oat milk','Whole milk','Semi-skimmed milk','Takeaway cups 8oz','Takeaway cups 12oz','Lids 8oz','Lids 12oz','Sugar sachets','Napkins','Wooden stirrers','Espresso machine cleaning tablets','Grinder cleaner','Paper bags','Chai','Hot chocolate'];
@@ -450,7 +454,7 @@ function openForm(col,id,preset){
     if(f.pick&&col==='roasters')inp=`<div class="sw">${inp}<div class="sugg" id="nsugg" role="listbox"></div></div>`;
     if(f.dl)inp=inp.replace('<input ','<input list="dl-'+f.k+'" autocomplete="off" ')+`<datalist id="dl-${f.k}"></datalist>`;
     return `<label ${f.w?'style="grid-column:1/-1"':''}><span>${esc(f.l)}</span>${inp}</label>`};
-  $('#frm').innerHTML=`<h2>${wish?'Add to wishlist':quick&&!item?'Request a sample':(item?'Edit':'Add')+' '+def.title}</h2>${wish?'<p class="meta" style="margin:-6px 0 12px">Coffees you fancy trying one day. Tap “Request it” on the card when you ask the roaster.</p>':quick&&!item?'<p class="meta" style="margin:-6px 0 12px">It goes into Requested. Tap “It’s arrived” on the card when it turns up, then rate it.</p>':''}${col==='roasters'&&!item&&sampler?`<details class="ai"><summary>Paste their details and fill the form for me</summary><textarea id="aitxt" placeholder="Paste anything: an email signature, their website's About or Wholesale page, an Instagram bio…"></textarea><div class="row" style="margin:8px 0 4px"><button type="button" class="btn sm" id="aifill">Fill in the form</button><span class="meta" id="aimsg"></span></div><p class="meta" style="margin:0">Claude reads the text and fills in what it can. Check the fields before saving.</p></details>`:''}${col==='roasters'&&!item?'<p class="meta" id="lkmsg" style="margin:-4px 0 12px"></p>':''}<div class="f2">${def.f.map(fld0).join('')}</div>${col==='samples'||col==='orders'?rinfoHtml(col):''}${quick&&!item?'<div id="more"></div><button type="button" class="btn ghost sm" id="addmore" style="margin-bottom:8px">+ Add another sample from this roaster</button>':''}${col==='orders'&&!item?'<div id="more"></div><button type="button" class="btn ghost sm" id="addmore" style="margin-bottom:8px">+ Add another coffee to this order</button>':''}
+  $('#frm').innerHTML=`<h2>${wish?'Add to wishlist':quick&&!item?'Request a sample':(item?'Edit':'Add')+' '+def.title}</h2>${wish?'<p class="meta" style="margin:-6px 0 12px">Coffees you fancy trying one day. Tap “Request it” on the card when you ask the roaster.</p>':quick&&!item?'<p class="meta" style="margin:-6px 0 12px">It goes into Requested. Tap “It’s arrived” on the card when it turns up, then rate it.</p>':''}${col==='roasters'&&!item&&sampler?`<details class="ai"><summary>Paste their details and fill the form for me</summary><textarea id="aitxt" placeholder="Paste anything: an email signature, their website's About or Wholesale page, an Instagram bio…"></textarea><div class="row" style="margin:8px 0 4px"><button type="button" class="btn sm" id="aifill">Fill in the form</button><span class="meta" id="aimsg"></span></div><p class="meta" style="margin:0">Claude reads the text and fills in what it can. Check the fields before saving.</p></details>`:''}${col==='roasters'&&!item?'<p class="meta" id="lkmsg" style="margin:-4px 0 12px"></p>':''}<div class="f2">${def.f.map(fld0).join('')}</div>${col==='samples'||col==='orders'||col==='stock'?rinfoHtml(col):''}${quick&&!item?'<div id="more"></div><button type="button" class="btn ghost sm" id="addmore" style="margin-bottom:8px">+ Add another sample from this roaster</button>':''}${col==='orders'&&!item?'<div id="more"></div><button type="button" class="btn ghost sm" id="addmore" style="margin-bottom:8px">+ Add another coffee to this order</button>':''}
    <div class="acts" style="justify-content:space-between"><div class="row">${item?'<button type="button" class="btn no" id="fdel">Delete</button>':''}</div>
    <div class="row"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">Save</button></div></div>`;
   $('#dlg').showModal();
@@ -517,7 +521,7 @@ function autoFill(col,changed,quiet){
   const done=[];const set=(k,v,l)=>{if(setAuto(el[k],v))done.push(l)};
   const byRid=a=>a.filter(x=>x.roasterId===rid).sort((a,b)=>String(b.changedOn||b.createdOn||'').localeCompare(String(a.changedOn||a.createdOn||'')));
   const coffee=el.coffee&&el.coffee.value.trim().toLowerCase();
-  const match=coffee&&[...S.samples,...S.orders,...S.stock].filter(x=>String(x.coffee||'').trim().toLowerCase()===coffee);
+  const cnorm=c=>String(c||'').trim().replace(/[\s.,;:]+$/,'').toLowerCase(),match=coffee&&[...S.samples,...S.orders,...S.stock,...S.rotation].filter(x=>cnorm(x.coffee)===cnorm(coffee));
   if(col==='roasters'&&changed==='location'){const g=regionFor(el.location.value);if(g)set('region',g,'region')}
   if(changed==='roasterId'){fillRinfo();if(!r)document.querySelectorAll('#frm .f2 [data-auto]').forEach(i=>{i.value='';delete i.dataset.auto})}
   if(col==='roasters'&&changed==='name'&&!formCtx.id){const ex=S.roasters.find(x=>x.name.toLowerCase()===el.name.value.trim().toLowerCase());const m=$('#lkmsg');
@@ -533,13 +537,14 @@ function autoFill(col,changed,quiet){
   }
   if(changed==='coffee'&&match&&match.length){const m=match.find(x=>x.roasterId)||match[0];
     if(el.roasterId&&!el.roasterId.value)el.roasterId.value=m.roasterId;
-    const s=match.find(x=>x.origin)||{};set('origin',s.origin,'origin');{const sv=match.find(x=>x.varietal);if(sv)set('varietal',sv.varietal,'varietal')}if(el.process&&!el.process.value&&s.process){el.process.value=s.process;done.push('process')}
+    const s=match.find(x=>x.origin)||{};set('origin',s.origin&&menuClean(s.origin),'origin');{const sv=match.find(x=>x.varietal);if(sv)set('varietal',sv.varietal,'varietal')}if(el.process&&!el.process.value&&s.process){const pv=String(s.process).trim().toLowerCase(),po=PROC.find(p=>p[0]===pv||p[1].toLowerCase()===pv);if(po){el.process.value=po[0];el.process.dataset.auto=1;el.process.classList.add('filled');setTimeout(()=>el.process.classList.remove('filled'),1200);done.push('process')}}
     if(col==='stock'){const o=match.find(x=>x.kg);if(o)set('kg',o.kg,'kg')}}
   if(col==='rotation'&&el.taste&&(changed==='coffee'||changed==='roasterId')){const cf=el.coffee.value.trim().toLowerCase();if(cf){const tp=S.rotation.find(x=>x.taste&&String(x.coffee||'').trim().toLowerCase()===cf),sp=S.samples.find(x=>x.notes&&String(x.coffee||'').trim().toLowerCase()===cf);set('taste',(tp&&tp.taste)||(sp&&sp.notes),'tasting notes')}}
   if(col==='orders'&&(changed==='kg'||changed==='roasterId'||changed==='coffee')){const kg=Number(el.kg.value);const pr=(match&&match.find(x=>x.price)||{}).price||(r&&r.price);if(kg&&pr)set('cost',+(kg*pr).toFixed(2),'cost')}
   if(col==='orders'&&changed==='orderedOn'&&r&&r.lead)set('expectedOn',addDays(el.orderedOn.value,Number(r.lead)),'expected date');
   if(col==='rotation'&&changed==='start'&&el.start.value)set('end',addDays(el.start.value,13),'end date');
   if(done.length&&!quiet)toast('Filled in '+done.join(', ')+' for you');
+  if(changed==='roasterId'&&el.coffee&&el.coffee.value.trim()&&col!=='samples')autoFill(col,'coffee',true);
 }
 document.addEventListener('pointerdown',e=>{if(e.target.closest('.sugg'))e.preventDefault()});
 /* Typeahead for any input with a datalist: shows a tappable list (iPhone Safari hides datalists). Comma-aware for multi values. */
@@ -596,7 +601,7 @@ $('#frm').addEventListener('submit',async e=>{
     if(ex)o.roasterId=ex.id;else if(kn)o.roasterId='kn:'+kn[0];else{const rid=uid(),d={name:nm,status:'new',location:'',website:'',contact:'',email:'',phone:'',origins:'',price:'',moq:'',lead:'',notes:'',createdOn:today()};if(!await put('roasters',rid,d))return;S.roasters.push({id:rid,...d});o.roasterId=rid;toast('Added '+nm+' to your roasters')}}
   if(String(o.roasterId||'').startsWith('kn:')){const kn=KNOWN.find(k=>k[0]===o.roasterId.slice(3));if(!kn){toast('Pick a roaster');return}
     const ex=S.roasters.find(r=>r.name.toLowerCase()===kn[0].toLowerCase());if(ex)o.roasterId=ex.id;else{const rid=uid(),d={name:kn[0],status:'new',location:kn[1],region:kn[2]||'',website:kn[3]||'',contact:'',email:'',phone:'',origins:'',price:'',moq:'',lead:'',notes:'',createdOn:today()};if(!await put('roasters',rid,d))return;S.roasters.push({id:rid,...d});o.roasterId=rid;toast('Added '+kn[0]+' to your roasters')}}
-  if((col==='samples'||col==='orders')&&o.roasterId)await rinfoSave(o.roasterId,RI,col,o);
+  if((col==='samples'||col==='orders'||col==='stock')&&o.roasterId)await rinfoSave(o.roasterId,RI,col,o);
   if(col==='samples'&&!o.coffee)o.coffee='Roaster’s choice';
   if(col==='samples'&&o.status!=='requested'&&o.status!=='wish'&&!o.arrivedOn)o.arrivedOn=today();
   if(col==='stock'&&id){const old=Number((find('stock',id)||{}).kg)||0;if(o.kg!==''&&Number(o.kg)!==old)o.log=addLog(o,Number(o.kg)-old)}
@@ -937,7 +942,7 @@ const PLAB=k=>(PROC.find(p=>p[0]===k)||['',k])[1];
 function variety(){
   const t=today(),y=t.slice(0,4)+'-01-01',past=S.rotation.filter(r=>r.start&&r.start<=t);
   const monthName=s=>pd(s).toLocaleDateString('en-GB',{month:'long',year:pd(s).getFullYear()===new Date().getFullYear()?undefined:'numeric'});
-  const dims=[['origin','origins',coffeeOrigin,CLASSIC,'Never had a guest from'],['varietal','varietals',r=>cfield(r,'varietal'),['Gesha','SL28','Pink Bourbon','Pacamara','Sidra','Wush Wush','Typica','Caturra','Heirloom'],'Varietals to try'],['process','processes',r=>PLAB(cfield(r,'process')),['Washed','Natural','Honey','Anaerobic'],'Not had yet']];
+  const dims=[['origin','origins',coffeeOrigin,CLASSIC,'Never had a guest from'],['varietal','varietals',r=>cfield(r,'varietal'),['Gesha','SL28','Pink Bourbon','Pacamara','Sidra','Wush Wush','Typica','Caturra','Heirloom'],'Varietals to try'],['process','processes',r=>PLAB(cfield(r,'process')),['Washed','Natural','Honey','Anaerobic','Carbonic maceration','Wet-hulled (Giling Basah)','Pulped natural','Thermal shock'],'Not had yet']];
   const parts=dims.map(([one,many,get,classic,neverL])=>{const served={};
     past.forEach(r=>{String(get(r)||'').split(/[,\/&]| and /).map(x=>tidy(x)).filter(Boolean).forEach(k=>{const K=k.toLowerCase(),e=served[K]=served[K]||{name:k,last:'',n:0,y:0};if(e.last<r.start)e.last=r.start;e.n++;if(r.start>=y)e.y++})});
     const E=Object.values(served),thisYear=E.filter(v=>v.y).sort((a,b)=>b.y-a.y);
@@ -989,7 +994,7 @@ function dialogText(title,sub,text,extra){formCtx=null;
    <div class="acts" style="justify-content:flex-end">${extra||''}<button type="button" class="btn ghost" id="fcancel">Close</button><button type="button" class="btn" id="fcopy">Copy</button></div>`;
   $('#mailtxt').textContent=text;$('#fcopy').dataset.t=text;if(!$('#dlg').open)$('#dlg').showModal()}
 function shelfInfo(col,id){const x=find(col,id)||{},r=find('roasters',x.roasterId)||{},c=String(x.coffee||'').toLowerCase().trim();
-  const s=S.samples.find(q=>String(q.coffee).toLowerCase().trim()===c)||{};return {coffee:x.coffee||'Guest coffee',roaster:r.name?r.name.replace(/ \(example\)$/,''):'',place:r.location||'',origin:x.origin||s.origin||'',varietal:x.varietal||s.varietal||'',process:PLAB(x.process||s.process||''),notes:x.taste||s.notes||''}}
+  const s0=S.samples.find(q=>String(q.coffee).toLowerCase().trim()===c)||{},st=S.stock.find(q=>String(q.coffee).toLowerCase().trim()===c)||{},s={origin:s0.origin||st.origin,varietal:s0.varietal||st.varietal,process:s0.process||st.process,notes:s0.notes};return {coffee:x.coffee||'Guest coffee',roaster:r.name?r.name.replace(/ \(example\)$/,''):'',place:r.location||'',origin:x.origin||s.origin||'',varietal:x.varietal||s.varietal||'',process:PLAB(x.process||s.process||''),notes:x.taste||s.notes||''}}
 function shelfText(i){return ['GUEST COFFEE',i.coffee,[i.roaster,i.place].filter(Boolean).join(' · '),[i.origin&&'Origin: '+i.origin,i.varietal&&'Varietal: '+i.varietal,i.process&&'Process: '+i.process].filter(Boolean).join(' · '),i.notes&&'Tasting notes: '+i.notes].filter(Boolean).join('\n')}
 function shelfCard(col,id){const i=shelfInfo(col,id);shelfCard.i=i;
   dialogText('Shelf card','For the menu board, a counter card or Instagram.',shelfText(i),sampler?'<button type="button" class="btn ghost" id="fnice">Write it nicer</button>':'')}
@@ -1056,7 +1061,7 @@ function vSamples(){
   const next={requested:['arrived','It’s arrived']};
   return `<div class="kan">${SST.map(([k,l])=>{const L=S.samples.filter(s=>(s.status||'requested')===k).sort((a,b)=>(b.requestedOn||'').localeCompare(a.requestedOn||''));
    return `<div class="col"><h3>${l}<span class="tag">${L.length}</span></h3>${L.map(s=>`<div class="card"><h3>${esc(s.coffee)}</h3>
-    <div class="meta">${esc(rname(s.roasterId))}${s.origin?' · '+esc(s.origin):''}${s.varietal?' · '+esc(s.varietal):''}${s.process?' · '+esc(s.process):''}</div>
+    <div class="meta">${esc(rname(s.roasterId))}${s.origin?' · '+esc(s.origin):''}${s.varietal?' · '+esc(s.varietal):''}${s.process?' · '+esc(PLAB(s.process)):''}</div>
     ${sc5(s.score)?`<div class="row" style="margin-top:6px">${starShow(sc5(s.score),'md')}<b>${sc5(s.score)}</b><span class="meta">our rating</span></div>`:''}
     ${(T=>T?`<div class="team"><div class="row">${starShow(T.overall,'md')}<b>${T.overall.toFixed(1)}</b><span class="meta">${T.n} taster${T.n===1?'':'s'}${T.yes?' · '+T.yes+' would serve':''}</span></div>${CA.map(([k,l])=>`<div class="sb"><span class="meta">${l}</span>${starShow(T.avg[k])}<span class="meta">${T.avg[k].toFixed(1)}</span></div>`).join('')}</div>`:'')(team(s))}
     ${pic(s)}${s.notes?`<p class="meta" style="margin:6px 0 0">${esc(s.notes)}</p>`:''}
@@ -1113,7 +1118,7 @@ function vStock1(){
   if(!L.length)return `<div class="empty">No guest coffee open right now. Stock fills in by itself when you mark an order as arrived.</div>${fin}`;
   return `<div class="grid">${L.map(s=>{const kg=Number(s.kg)||0,lo=Number(s.lowAt)||0,low=kg<=lo,pct=Math.min(100,kg/Math.max(lo*4,1)*100);
    return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(s.coffee)}</h3>${low?'<span class="tag bad">Low</span>':''}</div>
-   <div class="meta">${esc(rname(s.roasterId))}${s.roastDate?' · roasted '+nice(s.roastDate):''}</div>
+   <div class="meta">${esc(rname(s.roasterId))}${s.roastDate?' · roasted '+nice(s.roastDate):''}</div>${[s.origin,s.varietal,s.process&&PLAB(s.process)].filter(Boolean).length?`<div class="meta">${esc([s.origin,s.varietal,s.process&&PLAB(s.process)].filter(Boolean).join(' · '))}</div>`:''}
    ${(f=>f?`<div style="margin-top:6px"><span class="tag ${f[1]}">${f[0]}</span></div>`:'')(fresh(s))}
    ${pic(s)}<div class="meter"><i class="${low?'low':''}" style="width:${pct}%"></i></div>
    <div class="row" style="justify-content:space-between"><b style="font:700 28px Outfit,sans-serif">${+kg.toFixed(2)} kg</b><span class="meta">warns below ${esc(lo)} kg</span></div>
@@ -1252,7 +1257,7 @@ document.addEventListener('click',async e=>{
   else if(act==='deliver'){const o=find('orders',id);if(!await put('orders',id,{...strip(o),status:'delivered',deliveredOn:today()}))return;if(o.roasterId)rinfoSave(o.roasterId,null,'orders',{...o,status:'delivered',deliveredOn:today()});
     const ex=S.stock.find(s=>s.roasterId===o.roasterId&&String(s.coffee).toLowerCase().trim()===String(o.coffee).toLowerCase().trim());
     if(ex)await put('stock',ex.id,{...strip(ex),kg:+(Number(ex.kg||0)+Number(o.kg||0)).toFixed(2)});
-    const sid=ex?ex.id:uid();if(!ex)await put('stock',sid,{roasterId:o.roasterId,coffee:o.coffee,kg:Number(o.kg)||0,lowAt:2,roastDate:'',notes:'',createdOn:today(),log:[{d:today(),kg:Number(o.kg)||0}]});
+    const sid=ex?ex.id:uid();const sm=[...S.samples,...S.stock].find(q=>q.origin&&String(q.coffee||'').trim().toLowerCase()===String(o.coffee||'').trim().toLowerCase())||{};if(!ex)await put('stock',sid,{roasterId:o.roasterId,coffee:o.coffee,origin:sm.origin||'',varietal:sm.varietal||'',process:sm.process||'',kg:Number(o.kg)||0,lowAt:2,roastDate:'',notes:'',createdOn:today(),log:[{d:today(),kg:Number(o.kg)||0}]});
     const r=find('roasters',o.roasterId);if(r&&r.status==='new')await put('roasters',r.id,{...strip(r),status:'tried'});
     toast(`Delivered. ${o.kg} kg added to stock. Add the roast date from the bag`);
     for(let i=0;i<20&&!find('stock',sid);i++)await new Promise(r=>setTimeout(r,150));if(find('stock',sid))openForm('stock',sid,{roastDate:''})}

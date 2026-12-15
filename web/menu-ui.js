@@ -1,7 +1,7 @@
 /* Builds the customer page markup. Shared by menu.html and the in-app customer screen. */
 (function(){
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const clean=v=>{let s=String(v??'').trim().replace(/[\s.,;:]+$/,'');if(/[A-Z]/.test(s)&&s===s.toUpperCase())s=s.toLowerCase().replace(/^\w/,c=>c.toUpperCase());return s};
+const clean=v=>{let s=String(v??'').trim().replace(/[\s.,;:]+$/,'');if(/[A-Z]/.test(s)&&s===s.toUpperCase())s=s.replace(/[A-Za-z0-9-]+/g,w=>/\d/.test(w)||w.length<=2?w:w.toLowerCase()).replace(/^[a-z]/,c=>c.toUpperCase());return s};
 window.menuClean=clean;
 const BREWSVG={espresso:'<path d="M2.5 7.5h12v2.5a4.5 4.5 0 0 1-4.5 4.5H7a4.5 4.5 0 0 1-4.5-4.5z"/><path d="M14.5 8.5h6.2a1.2 1.2 0 0 1 0 2.4h-6.2"/><path d="M7 14.5v2M10 14.5v2"/><path d="M7 19.5v.5M10 19.5v1"/>',filter:'<path d="M4 6h16l-6 8h-4z"/><path d="M10 14v2h4v-2"/><path d="M6 19h12"/><path d="M8 21h8"/><path d="M12 2.5v1.5"/>'};
 window.brewIcon=(b,cls)=>{b=b==='filter'?'filter':'espresso';const n=b==='filter'?'Filter':'Espresso';return `<span class="${cls||'mbrew'}" title="${n}" role="img" aria-label="${n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${BREWSVG[b]}</svg></span>`};
