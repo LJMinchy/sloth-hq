@@ -45,12 +45,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest('.rate butt
   if(v==='cmt'){const ta=box.querySelector('textarea'),body=ta.value.trim();if(body.length<2){ta.focus();return}b.disabled=true;b.textContent='Sending…';
     let tok='';try{tok=localStorage.getItem('sloth-tok-'+id)||''}catch(_){}
     const {data,error}=await sb.rpc('comment_guest',{gid:id,body,tok:tok||null});
-    if(error||!data){b.disabled=false;b.textContent='Couldn’t send. Try again';return}try{localStorage.setItem('sloth-cmt-'+id,'1')}catch(_){}ta.value='';render();return}
+    if(error||!data){b.disabled=false;b.textContent='Couldn’t send. Try again';return}try{localStorage.setItem('sloth-cmt-'+id,'1')}catch(_){}PP.flags=PP.flags||{};PP.flags.c=(PP.flags.c||0)+1;ppSave();ppPush();ta.value='';render();badgeCheck(300);return}
   if(v==='undo'){const u=undoInfo(id);b.disabled=true;
     if(u&&u.tok){const {data,error}=await sb.rpc('unrate_guest',{gid:id,tok:u.tok});if(error||!data){b.textContent='Too late to undo';return}try{localStorage.removeItem('sloth-vote-'+id)}catch(_){}}
     if(u&&(u.fresh||u.stampOnly)){delete PP.stamps[id];ppSave();ppPush()}else if(PP.stamps[id])PP.stamps[id].vote='',ppSave(),ppPush();
-    {const have=new Set(badgeState().filter(x=>x.got).map(x=>x.id));PP.seen=(PP.seen||[]).filter(k=>have.has(k));ppSave();ppPush()}
-    try{localStorage.removeItem('sloth-undo-'+id)}catch(_){}JUST='';render();return}
+    PP.flags=PP.flags||{};PP.flags.u=1;{const have=new Set(badgeState().filter(x=>x.got).map(x=>x.id));PP.seen=(PP.seen||[]).filter(k=>have.has(k)&&k!=='regret'||k==='regret'&&(PP.seen||[]).includes('regret'));ppSave();ppPush()}
+    try{localStorage.removeItem('sloth-undo-'+id)}catch(_){}JUST='';render();badgeCheck(400);return}
   burst(b,v);box.querySelectorAll('button').forEach(x=>x.disabled=true);let tok=newCode().slice(0,24),{data,error}=await sb.rpc('rate_guest',{gid:id,vote:v,tok});
   if(error){tok='';({data,error}=await sb.rpc('rate_guest',{gid:id,vote:v}))}
   if(error||!data){box.innerHTML='<p>Sorry, that didn’t go through. Try again in a bit.</p>';return}try{localStorage.setItem('sloth-vote-'+id,v)}catch(_){}const fresh=!PP.stamps[id];try{localStorage.setItem('sloth-undo-'+id,JSON.stringify({at:Date.now(),tok,fresh}));if(tok)localStorage.setItem('sloth-tok-'+id,tok)}catch(_){}stamp(id,v);JUST=id;render();if(fresh)setTimeout(()=>showStamp(id),350);else badgeCheck(700)});
@@ -119,10 +119,42 @@ const BADGES=[
  ['love5','😍','Heart Eyes','Love 5 guest coffees',L=>[L.filter(x=>x.vote==='up').length,5]],
  ['critic','🧐','Honest Critic','Tell us a coffee wasn’t for you',L=>[L.some(x=>x.vote==='down')?1:0,1]],
  ['months','📅','Creature of Habit','Collect stamps in 3 different months',L=>[new Set(L.map(x=>String(x.d).slice(0,7))).size,3]],
- ['seasons','🍂','All-Weather Sloth','Collect stamps in all four seasons',L=>[new Set(L.map(x=>[0,0,1,1,1,2,2,2,3,3,3,0][Number(String(x.d).slice(5,7))-1])).size,4]]];
+ ['seasons','🍂','All-Weather Sloth','Collect stamps in all four seasons',L=>[new Set(L.map(x=>[0,0,1,1,1,2,2,2,3,3,3,0][Number(String(x.d).slice(5,7))-1])).size,4]],
+ ['early','🌅','Early Bird','Stamp a coffee before 9am',L=>[L.some(x=>x.h!=null&&x.h<9)?1:0,1]],
+ ['arvo','☀️','Afternoon Slump Survivor','Stamp a coffee after 2pm',L=>[L.some(x=>x.h!=null&&x.h>=14)?1:0,1]],
+ ['weekend','🛋️','Weekend Warrior','Stamp a coffee on a Saturday or Sunday',L=>[L.some(x=>[0,6].includes(dow(x.d)))?1:0,1]],
+ ['monday','😴','Case of the Mondays','Stamp a coffee on a Monday',L=>[L.some(x=>dow(x.d)===1)?1:0,1]],
+ ['friday','🎉','Fri-yay','Stamp a coffee on a Friday',L=>[L.some(x=>dow(x.d)===5)?1:0,1]],
+ ['days2','📆','Two Days Running','Stamp coffees on two days in a row',L=>{const D=new Set(L.map(x=>x.d));return [[...D].some(d=>D.has(dayAfter(d)))?1:0,1]}],
+ ['week3','🏃','Speedy Sloth','Stamp 3 coffees in one week',L=>{const W={};L.forEach(x=>{const k=wk(x.d);W[k]=(W[k]||0)+1});return [Math.max(0,...Object.values(W)),3]}],
+ ['streak3','🔁','Three-Peat','Collect stamps 3 weeks in a row',L=>[streak(L),3]],
+ ['streak6','🔥','On a Roll','Collect stamps 6 weeks in a row',L=>[streak(L),6]],
+ ['crush','💘','Roaster Crush','Try 3 coffees from the same roaster',L=>[topCount(L,'r'),3]],
+ ['homeaway','🏡','Home From Home','Try 3 coffees from the same country',L=>[topCount(L,'o'),3]],
+ ['rare','🦄','Unicorn Hunter','Try a rare varietal like Sidra, Pink Bourbon, Wush Wush or Pacamara',L=>[L.some(x=>/sidra|pink bourbon|wush|pacamara|laurina|eugenioides|sudan rume|maragogyp|mokka/i.test(x.v))?1:0,1]],
+ ['decaf','🌜','Decaf Detective','Try a decaf guest',L=>[L.some(x=>/decaf|swiss water|sugar ?cane|mountain water/i.test([x.c,x.p,x.n].join(' ')))?1:0,1]],
+ ['fruit','🍒','Fruit Salad','Try 3 coffees with fruity tasting notes',L=>[L.filter(x=>/berr|cherr|apple|peach|plum|citrus|lemon|lime|orange|grape|mango|papaya|pineapple|tropical|apricot|currant|fruit|melon|lychee|passion/i.test(x.n)).length,3]],
+ ['choc','🍫','Chocoholic','Try 3 coffees with chocolatey tasting notes',L=>[L.filter(x=>/choc|cocoa|cacao|brownie|fudge/i.test(x.n)).length,3]],
+ ['flavours','🎨','Flavour Wheel','Taste 15 different tasting notes',L=>[uniq(L,'n').length,15]],
+ ['love10','🥰','Easy to Please','Love 10 guest coffees',L=>[L.filter(x=>x.vote==='up').length,10]],
+ ['tough','🙅','Tough Crowd','Say “Not for me” 3 times',L=>[L.filter(x=>x.vote==='down').length,3]],
+ ['comment','💬','Word on the Street','Leave a comment for the team',()=>[Math.min(1,(PP.flags||{}).c||0),1]],
+ ['comment3','📝','Coffee Columnist','Leave 3 comments for the team',()=>[(PP.flags||{}).c||0,3]],
+ ['named','👋','Nice to Meet You','Add your first name to your passport',()=>[PP.name?1:0,1]],
+ ['backup','🔐','Safe Keeper','Make a private link to back up your passport',()=>[PP.code?1:0,1]],
+ ['slothday','🦥','Happy Sloth Day','Secret: stamp a coffee on International Sloth Day (20 October)',L=>[L.some(x=>String(x.d).slice(5)==='10-20')?1:0,1],1],
+ ['festive','🎄','Festive Sloth','Secret: stamp a coffee in December',L=>[L.some(x=>String(x.d).slice(5,7)==='12')?1:0,1],1],
+ ['lucky7','🍀','Lucky Number Seven','Secret: collect your 7th stamp',L=>[L.length,7],1],
+ ['regret','↩️','Second Thoughts','Secret: use Undo',()=>[(PP.flags||{}).u?1:0,1],1],
+ ['allnine','🌈','Taste the Rainbow','Secret: try 9 different origins',L=>[uniq(L,'o').length,9],1]];
+
+const pdt=d=>new Date(String(d)+'T12:00:00'),dow=d=>pdt(d).getDay(),dayAfter=d=>{const x=pdt(d);x.setDate(x.getDate()+1);return x.toISOString().slice(0,10)};
+const wk=d=>{const x=pdt(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x.toISOString().slice(0,10)};
+function streak(L){const W=[...new Set(L.map(x=>wk(x.d)))].sort();let best=W.length?1:0,run=1;for(let i=1;i<W.length;i++){const p=pdt(W[i-1]);p.setDate(p.getDate()+7);run=p.toISOString().slice(0,10)===W[i]?run+1:1;best=Math.max(best,run)}return best}
+function topCount(L,k){const m={};L.forEach(x=>{const v=String(x[k]||'').trim().toLowerCase();if(v)m[v]=(m[v]||0)+1});return Math.max(0,...Object.values(m))}
 function uniq(L,k){const m=new Set();L.forEach(x=>String(x[k]||'').split(/[,\/&]| and /).map(v=>v.trim().toLowerCase()).filter(Boolean).forEach(v=>m.add(v)));return [...m]}
-function badgeState(){const L=Object.values(PP.stamps);return BADGES.map(([id,ic,name,how,f])=>{const [n,of]=f(L);return {id,ic,name,how,n:Math.min(n,of),of,got:n>=of}})}
-const RANKS=[[0,'Sloth in training'],[3,'Curious Sloth'],[6,'Bean Sloth'],[10,'Seasoned Sloth'],[15,'Master Sloth'],[22,'Legendary Sloth'],[28,'Sloth of All Coffees']];
+function badgeState(){const L=Object.values(PP.stamps);return BADGES.map(([id,ic,name,how,f,secret])=>{let n=0,of=1;try{[n,of]=f(L)}catch(_){}return {id,ic,name,how:secret?how.replace(/^Secret: /,''):how,secret:!!secret,n:Math.min(n,of),of,got:n>=of}})}
+const RANKS=[[0,'Sloth in training'],[3,'Curious Sloth'],[6,'Bean Sloth'],[10,'Seasoned Sloth'],[16,'Caffeinated Sloth'],[23,'Master Sloth'],[31,'Grand Master Sloth'],[40,'Legendary Sloth'],[50,'Sloth of All Coffees']];
 function rankOf(n){let r=RANKS[0],nx=null;for(let i=0;i<RANKS.length;i++){if(n>=RANKS[i][0]){r=RANKS[i];nx=RANKS[i+1]||null}}return {name:r[1],at:r[0],next:nx}}
 function newBadges(){const B=badgeState().filter(b=>b.got),seen=new Set(PP.seen||[]),fresh=B.filter(b=>!seen.has(b.id));if(fresh.length){PP.seen=B.map(b=>b.id);ppSave();ppPush()}return fresh}
 function showBadges(list){if(!list.length)return;if(list.length>3){list=[{ic:list.slice(0,5).map(b=>b.ic).join(''),name:list.length+' badges unlocked',how:'Open your passport to see them all.',many:1}]}const b=list[0],o=document.createElement('div');o.className='stampfx badgefx'+(calm()?' calm':'');o.setAttribute('role','status');
@@ -133,22 +165,22 @@ const CHEV='<svg class="ppchev" viewBox="0 0 24 24" fill="none" stroke="currentC
 const ppOpen=(k,d)=>{try{const v=localStorage.getItem('sloth-pp-'+k);return v==null?!!d:v==='1'}catch(_){return !!d}};
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('ppfold'))try{localStorage.setItem('sloth-pp-'+d.dataset.f,d.open?'1':'0')}catch(_){}},true);
 function badgeSec(){const B=badgeState(),got=B.filter(b=>b.got),R=rankOf(got.length),pc=R.next?Math.round((got.length-R.at)/(R.next[0]-R.at)*100):100;
-  const S=[...got,...B.filter(b=>!b.got).sort((a,b)=>b.n/b.of-a.n/a.of)];
+  const S=[...got,...B.filter(b=>!b.got&&!b.secret).sort((a,b)=>b.n/b.of-a.n/a.of),...B.filter(b=>!b.got&&b.secret)];
   return `<details class="ppsec ppfold" data-f="badges" ${ppOpen('badges',0)?'open':''}><summary><span class="mk">Badges · ${got.length} of ${B.length}</span><span class="ppsum">${esc(R.name)}</span>${CHEV}</summary><div class="pprank"><b>${esc(R.name)}</b><div class="ppbar"><i style="width:${pc}%"></i></div><small>${R.next?`${R.next[0]-got.length} more badge${R.next[0]-got.length===1?'':'s'} to ${esc(R.next[1])}`:'Top rank. Legend.'}</small></div>
-   <div class="ppbadges">${S.map(b=>`<div class="ppbadge ${b.got?'got':''}"><i>${b.got?b.ic:'🔒'}</i><b>${esc(b.name)}</b><span>${esc(b.how)}</span>${!b.got&&b.of>1?`<div class="ppbar sm"><i style="width:${Math.round(b.n/b.of*100)}%"></i></div><small>${b.n}/${b.of}</small>`:''}</div>`).join('')}</div></details>`}
+   <div class="ppbadges">${S.map(b=>!b.got&&b.secret?`<div class="ppbadge secret"><i>❓</i><b>Secret badge</b><span>Keep exploring to find it.</span></div>`:`<div class="ppbadge ${b.got?'got':''}${b.secret?' sec':''}"><i>${b.got?b.ic:'🔒'}</i><b>${esc(b.name)}</b><span>${esc(b.how)}</span>${!b.got&&b.of>1?`<div class="ppbar sm"><i style="width:${Math.round(b.n/b.of*100)}%"></i></div><small>${b.n}/${b.of}</small>`:''}</div>`).join('')}</div></details>`}
 function badgeCheck(delay){setTimeout(()=>showBadges(newBadges()),delay||0)}
 /* ---------- Guest passport: stamps live on this phone; an optional private link keeps them on other phones too ---------- */
 const PPLOGO='<svg class="pplogo" viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="4" width="30" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M14 4v40" stroke="currentColor" stroke-width="1.4" opacity=".5"/><ellipse cx="26.5" cy="20" rx="6" ry="8.5" transform="rotate(28 26.5 20)" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M23.2 13.6c3.4 3.2 3.4 9.6.1 12.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 34h15M21 38.5h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const PPKEY='sloth-passport';
-let PP=(()=>{try{const o=JSON.parse(localStorage.getItem(PPKEY)||'{}');return {code:o.code||'',stamps:o.stamps||{},name:o.name||'',seen:o.seen||null}}catch(_){return {code:'',stamps:{},name:'',seen:null}}})();
+let PP=(()=>{try{const o=JSON.parse(localStorage.getItem(PPKEY)||'{}');return {code:o.code||'',stamps:o.stamps||{},name:o.name||'',seen:o.seen||null,flags:o.flags||{}}}catch(_){return {code:'',stamps:{},name:'',seen:null,flags:{}}}})();
 const ppSave=()=>{try{localStorage.setItem(PPKEY,JSON.stringify(PP))}catch(_){}};
 const cleanName=v=>String(v||'').replace(/[<>\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim().slice(0,30);
 const nameBox=(id,btn)=>`<label class="ppname"><span>Your first name, so we can say hello <small>(optional)</small></span><span class="ppnamerow"><input id="ppnamein" maxlength="30" autocomplete="given-name" autocapitalize="words" value="${esc(PP.name||'')}" placeholder="e.g. Sid the Sloth">${id?`<button id="${id}">${btn}</button>`:''}</span></label>`;
-function ppMerge(o){if(o&&Array.isArray(o.seen))PP.seen=[...new Set([...(PP.seen||[]),...o.seen])];if(o&&o.name&&!PP.name)PP.name=cleanName(o.name);for(const [k,v] of Object.entries((o&&o.stamps)||{})){const m=PP.stamps[k];PP.stamps[k]=m?{...v,...m,d:m.d<v.d?m.d:v.d,vote:m.vote||v.vote}:v}}
-async function ppPush(){if(!PP.code)return;try{await sb.rpc('save_passport',{c:PP.code,d:{stamps:PP.stamps,name:PP.name||'',seen:PP.seen||[]}})}catch(_){}}
+function ppMerge(o){if(o&&o.flags){PP.flags=PP.flags||{};for(const k in o.flags)PP.flags[k]=Math.max(Number(PP.flags[k])||0,Number(o.flags[k])||0)}if(o&&Array.isArray(o.seen))PP.seen=[...new Set([...(PP.seen||[]),...o.seen])];if(o&&o.name&&!PP.name)PP.name=cleanName(o.name);for(const [k,v] of Object.entries((o&&o.stamps)||{})){const m=PP.stamps[k];PP.stamps[k]=m?{...v,...m,d:m.d<v.d?m.d:v.d,vote:m.vote||v.vote}:v}}
+async function ppPush(){if(!PP.code)return;try{await sb.rpc('save_passport',{c:PP.code,d:{stamps:PP.stamps,name:PP.name||'',seen:PP.seen||[],flags:PP.flags||{}}})}catch(_){}}
 async function ppPull(){if(!PP.code)return;try{const {data}=await sb.rpc('get_passport',{c:PP.code});if(data){ppMerge(data);ppSave();render()}}catch(_){}}
 function stamp(id,vote){const g=((snap&&snap.guests)||[]).find(x=>x.id===id);if(!g)return;const old=PP.stamps[id]||{};
-  PP.stamps[id]={c:g.coffee||'',r:g.roaster||'',pl:g.place||'',o:g.origin||'',v:g.varietal||'',p:g.process||'',b:g.brew||'espresso',n:g.notes||'',d:old.d||today(),vote:vote||old.vote||''};ppSave();ppPush()}
+  PP.stamps[id]={c:g.coffee||'',r:g.roaster||'',pl:g.place||'',o:g.origin||'',v:g.varietal||'',p:g.process||'',b:g.brew||'espresso',n:g.notes||'',d:old.d||today(),h:old.h!=null?old.h:new Date().getHours(),vote:vote||old.vote||''};ppSave();ppPush()}
 const brewIcon=b=>window.brewIcon(b,'ppbrew');
 function newCode(){const a=new Uint8Array(24);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%55]).join('')}
 const ppLink=()=>location.href.split('#')[0].replace(/menu\/?(index\.html)?$/,'menu.html')+'#p='+PP.code;
@@ -168,14 +200,14 @@ function passportView(){const L=Object.entries(PP.stamps).map(([id,x])=>({id,...
      :`<p>Your stamps are saved on this phone only. If you’d like them on another phone too, we can make you a private link. No sign-up and no email needed.</p>${nameBox()}<button class="ppkeepbtn" id="ppmake">Make my private link</button>`}</div>
    <p class="ppfoot">Just for fun. It’s not a loyalty card, it simply remembers what you’ve tried.</p>`;scrollTo(0,0)}
 document.addEventListener('click',async e=>{const t=e.target;
-  if(t.id==='ppnamesave'){PP.name=cleanName((document.getElementById('ppnamein')||{}).value);ppSave();await ppPush();render();return}
-  if(t.id==='ppmake'){{const ni=document.getElementById('ppnamein');if(ni)PP.name=cleanName(ni.value)}PP.code=newCode();ppSave();t.disabled=true;const {data,error}=await sb.rpc('save_passport',{c:PP.code,d:{stamps:PP.stamps,name:PP.name||''}});if(error||!data){PP.code='';ppSave();t.disabled=false;t.textContent='Couldn’t make it just now. Try again';return}render()}
+  if(t.id==='ppnamesave'){PP.name=cleanName((document.getElementById('ppnamein')||{}).value);ppSave();await ppPush();render();badgeCheck(200);return}
+  if(t.id==='ppmake'){{const ni=document.getElementById('ppnamein');if(ni)PP.name=cleanName(ni.value)}PP.code=newCode();ppSave();t.disabled=true;const {data,error}=await sb.rpc('save_passport',{c:PP.code,d:{stamps:PP.stamps,name:PP.name||''}});if(error||!data){PP.code='';ppSave();t.disabled=false;t.textContent='Couldn’t make it just now. Try again';return}render();badgeCheck(200)}
   if(t.id==='ppcopy'){const i=t.previousElementSibling;try{await navigator.clipboard.writeText(i.value);t.textContent='Copied'}catch(_){i.select()}}
   if(t.id==='ppforget'){PP.code='';ppSave();render()}});
 document.addEventListener('input',e=>{if(e.target.matches('.cmt textarea')){const c=e.target.closest('.cmt').querySelector('.cnt');if(c)c.textContent=e.target.value.length+'/400'}});
 addEventListener('hashchange',async()=>{const m=location.hash.match(/^#p=([A-Za-z0-9]{20,64})$/);if(m){PP.code=m[1];ppSave();await ppPull();history.replaceState(null,'','#passport')}render()});
 {const m=location.hash.match(/^#p=([A-Za-z0-9]{20,64})$/);if(m){PP.code=m[1];ppSave();history.replaceState(null,'','#passport')}}
-if(location.hash==='#reset'){try{Object.keys(localStorage).filter(k=>/^sloth-(vote|undo|tok|cmt)-/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(_){}PP.stamps={};PP.seen=[];ppSave();ppPush();history.replaceState(null,'',location.pathname)}
+if(location.hash==='#reset'){try{Object.keys(localStorage).filter(k=>/^sloth-(vote|undo|tok|cmt)-/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(_){}PP.stamps={};PP.seen=[];PP.flags={};ppSave();ppPush();history.replaceState(null,'',location.pathname)}
 ppPull();
 async function load(){const {data}=await sb.from('public_menu').select('data').eq('id',1).maybeSingle();if(data){snap=data.data;render()}}
 load();sb.channel('menu').on('postgres_changes',{event:'*',schema:'public',table:'public_menu'},p=>{if(p.new&&p.new.data){snap=p.new.data;render()}}).subscribe();
