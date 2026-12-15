@@ -164,9 +164,11 @@ function showBadges(list){if(!list.length)return;if(list.length>3){list=[{ic:lis
 const CHEV='<svg class="ppchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const ppOpen=(k,d)=>{try{const v=localStorage.getItem('sloth-pp-'+k);return v==null?!!d:v==='1'}catch(_){return !!d}};
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('ppfold'))try{localStorage.setItem('sloth-pp-'+d.dataset.f,d.open?'1':'0')}catch(_){}},true);
+function rankCard(){const B=badgeState(),got=B.filter(b=>b.got),R=rankOf(got.length),pc=R.next?Math.round((got.length-R.at)/(R.next[0]-R.at)*100):100;
+  return `<div class="pprank top"><small class="pprl">Your rank</small><b>${esc(R.name)}</b><div class="ppbar"><i style="width:${pc}%"></i></div><small>${R.next?`${R.next[0]-got.length} more badge${R.next[0]-got.length===1?'':'s'} to ${esc(R.next[1])}`:'Top rank. Legend.'}</small><a href="#" class="pprankbtn" data-v="badges">🏅 View your badges · ${got.length}/${B.length}</a></div>`}
 function badgeSec(){const B=badgeState(),got=B.filter(b=>b.got),R=rankOf(got.length),pc=R.next?Math.round((got.length-R.at)/(R.next[0]-R.at)*100):100;
   const S=[...got,...B.filter(b=>!b.got&&!b.secret).sort((a,b)=>b.n/b.of-a.n/a.of),...B.filter(b=>!b.got&&b.secret)];
-  return `<details class="ppsec ppfold" data-f="badges" ${ppOpen('badges',0)?'open':''}><summary><span class="mk">Badges · ${got.length} of ${B.length}</span><span class="ppsum">${esc(R.name)}</span>${CHEV}</summary><div class="pprank"><b>${esc(R.name)}</b><div class="ppbar"><i style="width:${pc}%"></i></div><small>${R.next?`${R.next[0]-got.length} more badge${R.next[0]-got.length===1?'':'s'} to ${esc(R.next[1])}`:'Top rank. Legend.'}</small></div>
+  return `<details class="ppsec ppfold" data-f="badges" ${ppOpen('badges',0)?'open':''}><summary class="ppbadgebtn"><span class="ppbic">🏅</span><span class="ppbt"><b>Your badges</b><small>${got.length} of ${B.length} unlocked · tap to <span class="vw">view</span><span class="hd">hide</span></small></span>${CHEV}</summary>
    <div class="ppbadges">${S.map(b=>!b.got&&b.secret?`<div class="ppbadge secret"><i>❓</i><b>Secret badge</b><span>Keep exploring to find it.</span></div>`:`<div class="ppbadge ${b.got?'got':''}${b.secret?' sec':''}"><i>${b.got?b.ic:'🔒'}</i><b>${esc(b.name)}</b><span>${esc(b.how)}</span>${!b.got&&b.of>1?`<div class="ppbar sm"><i style="width:${Math.round(b.n/b.of*100)}%"></i></div><small>${b.n}/${b.of}</small>`:''}</div>`).join('')}</div></details>`}
 function badgeCheck(delay){setTimeout(()=>showBadges(newBadges()),delay||0)}
 /* ---------- Guest passport: stamps live on this phone; an optional private link keeps them on other phones too ---------- */
@@ -189,7 +191,7 @@ function passportView(){const L=Object.entries(PP.stamps).map(([id,x])=>({id,...
   const O=split(L.map(x=>x.o)),P=split(L.map(x=>x.p)),V=split(L.map(x=>x.v)),R=split(L.map(x=>x.r)),loved=L.filter(x=>x.vote==='up');
   const tile=(n,l)=>`<div class="pptile"><b>${n}</b><span>${l}</span></div>`;
   document.getElementById('m').innerHTML=`<div class="pphead"><a href="#" class="ppback">‹ What’s on</a></div>
-   <div class="mbrand ppbrand">${PPLOGO}<div>${PP.name?`<small class="ppwelcome">Welcome back, ${esc(PP.name)}</small>`:''}<b>Guest passport</b><span>${esc((snap&&snap.cafe)||'Sloth Coffee Co')}</span></div></div><hr class="mrule">
+   <div class="mbrand ppbrand">${PPLOGO}<div>${PP.name?`<small class="ppwelcome">Welcome back, ${esc(PP.name)}</small>`:''}<b>Guest passport</b><span>${esc((snap&&snap.cafe)||'Sloth Coffee Co')}</span></div></div><hr class="mrule">${rankCard()}
    ${L.length?`<div class="pptiles">${tile(L.length,L.length===1?'coffee tried':'coffees tried')}${tile(O.length,O.length===1?'origin':'origins')}${tile(R.length,R.length===1?'roaster':'roasters')}${tile(loved.length,'loved')}</div>
    ${O.length?`<div class="ppsec"><div class="mk">Origins</div><div class="ppchips">${O.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:''}
    ${P.length?`<div class="ppsec"><div class="mk">Processes</div><div class="ppchips">${P.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:''}
@@ -200,6 +202,7 @@ function passportView(){const L=Object.entries(PP.stamps).map(([id,x])=>({id,...
      :`<p>Your stamps are saved on this phone only. If you’d like them on another phone too, we can make you a private link. No sign-up and no email needed.</p>${nameBox()}<button class="ppkeepbtn" id="ppmake">Make my private link</button>`}</div>
    <p class="ppfoot">Just for fun. It’s not a loyalty card, it simply remembers what you’ve tried.</p>`;scrollTo(0,0)}
 document.addEventListener('click',async e=>{const t=e.target;
+  if(t.closest&&t.closest('.pprankbtn')){e.preventDefault();const d=document.querySelector('details[data-f=badges]');if(d){d.open=true;d.scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'})}return}
   if(t.id==='ppnamesave'){PP.name=cleanName((document.getElementById('ppnamein')||{}).value);ppSave();await ppPush();render();badgeCheck(200);return}
   if(t.id==='ppmake'){{const ni=document.getElementById('ppnamein');if(ni)PP.name=cleanName(ni.value)}PP.code=newCode();ppSave();t.disabled=true;const {data,error}=await sb.rpc('save_passport',{c:PP.code,d:{stamps:PP.stamps,name:PP.name||''}});if(error||!data){PP.code='';ppSave();t.disabled=false;t.textContent='Couldn’t make it just now. Try again';return}render();badgeCheck(200)}
   if(t.id==='ppcopy'){const i=t.previousElementSibling;try{await navigator.clipboard.writeText(i.value);t.textContent='Copied'}catch(_){i.select()}}

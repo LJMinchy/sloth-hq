@@ -132,3 +132,10 @@
 .menu .ppfold>summary .mk{margin:0}.menu .ppfold .ppsum{font:600 13px Inter,sans-serif;opacity:.75}
 .menu .ppchev{width:18px;height:18px;margin-left:auto;opacity:.6;transition:transform .2s}.menu .ppfold[open] .ppchev{transform:rotate(180deg)}
 .menu .ppfold[open]>summary{margin-bottom:10px}
+.menu .pprank.top{margin:0 0 14px;text-align:center;display:flex;flex-direction:column;align-items:center;border-color:#e9c98f66;background:linear-gradient(160deg,#e9c98f1a,#f0e3d505)}
+.menu .pprank.top .pprl{text-transform:uppercase;letter-spacing:.2em;font-size:11px;color:#e9c98f;opacity:1}
+.menu .pprank.top b{font-size:26px;margin:4px 0 2px}.menu .pprank.top .ppbar{width:100%;max-width:340px}
+.menu .pprankbtn{margin-top:12px;display:inline-block;font:600 15px Inter,sans-serif;color:var(--nv);background:var(--cr);border-radius:99px;padding:10px 18px;text-decoration:none;min-height:44px;line-height:24px}
+.menu .ppfold>summary.ppbadgebtn{border:1px solid #e9c98f80;background:linear-gradient(160deg,#e9c98f1f,#f0e3d505);border-radius:18px;padding:14px 16px;gap:12px}
+.menu .ppbadgebtn .ppbic{font-size:28px;line-height:1}.menu .ppbadgebtn .ppbt{display:flex;flex-direction:column}.menu .ppbadgebtn .ppbt b{font:700 18px/1.2 Outfit,sans-serif}.menu .ppbadgebtn .ppbt small{font-size:13px;opacity:.75}
+.menu .ppfold .hd{display:none}.menu .ppfold[open] .hd{display:inline}.menu .ppfold[open] .vw{display:none}
