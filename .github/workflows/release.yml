@@ -21,8 +21,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macos-14 rather than macos-latest: the latest Mac runners kept timing out waiting for capacity.
-        include: ${{ fromJSON(inputs.only == 'mac' && '[{"platform":"macos-14","args":"--target universal-apple-darwin"}]' || inputs.only == 'windows' && '[{"platform":"windows-latest","args":""}]' || '[{"platform":"macos-14","args":"--target universal-apple-darwin"},{"platform":"windows-latest","args":""}]') }}
+        # macos-15 rather than macos-latest: the latest Mac runners kept timing out waiting for capacity.
+        include: ${{ fromJSON(inputs.only == 'mac' && '[{"platform":"macos-15","args":"--target universal-apple-darwin"}]' || inputs.only == 'windows' && '[{"platform":"windows-latest","args":""}]' || '[{"platform":"macos-15","args":"--target universal-apple-darwin"},{"platform":"windows-latest","args":""}]') }}
     runs-on: ${{ matrix.platform }}
     steps:
       - uses: actions/checkout@v4
