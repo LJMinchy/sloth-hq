@@ -77,7 +77,7 @@ label span{display:block;margin-bottom:4px}
 .att .dot.r{background:var(--cherry)}.att .dot.g{background:var(--leaf)}
 .att div{flex:1}
 .list{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0;margin-bottom:22px}
-.sec{font-size:22px;margin:6px 0 10px}.sec.tsec{margin-top:30px;padding-top:4px}.sec.tsec:first-child,.greet+.sec.tsec{margin-top:8px}.guests{margin-bottom:4px}
+.sec{font-size:22px;margin:6px 0 10px}.sec.tsec{margin-top:30px;padding-top:4px}.secrow{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.secrow .sec.tsec{margin-top:18px}.secrow .linkbtn{font-size:14px}.gllist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;margin:10px 0 14px;max-height:55vh;overflow:auto}.glrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-bottom:1px solid var(--line)}.glrow:last-child{border-bottom:0}.glrow label{display:flex;align-items:center;gap:10px;margin:0;font-weight:500;flex:1;cursor:pointer}.glrow label input{width:18px;height:18px;flex:none;min-height:0;margin:0}.glrow:not(.on){opacity:.6}.glrow span{display:flex;gap:4px}.glrow .btn{min-width:36px;padding:4px 8px}.glance{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 6px}.glance .gl{font:inherit;color:inherit;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;cursor:pointer;min-width:0}.glance .gl:not([data-go]){cursor:default}.glance b{font:700 22px/1.1 Outfit,sans-serif}.glance span{font-size:12px;color:var(--mute);line-height:1.3}@media (max-width:600px){.glance{grid-template-columns:repeat(2,1fr)}}.sec.tsec:first-child,.greet+.sec.tsec{margin-top:8px}.guests{margin-bottom:4px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
 .try{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:4px 0 18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}.try .trytxt{flex:1 1 200px}.try .trytxt b{display:block;font:700 18px/1.2 Outfit,sans-serif;margin:2px 0}.try .acts{display:flex;align-items:center;gap:12px;margin:0}.try .trysm{flex-basis:100%;font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:8px}
 
@@ -798,6 +798,36 @@ function attention(){
   return A;
 }
 
+/* ---------- At a glance: pick and order your own stats (saved on this device) ---------- */
+const GL_DEF=['change','beans','loved','samples'];
+const glPick=()=>{try{const v=JSON.parse(localStorage.getItem('sloth-glance')||'null');return Array.isArray(v)?v.filter(k=>GLANCE[k]):GL_DEF}catch(_){return GL_DEF}};
+const glKg=(L)=>L.reduce((a,n)=>a+S.stock.filter(x=>x.roasterId===n.roasterId&&ckey(x.coffee)===ckey(n.coffee)).reduce((b,x)=>b+(Number(x.kg)||0),0),0);
+const GLANCE={
+ change:{l:'Days until a guest changes',go:'rotation',f:(N,t)=>{const e=N.map(r=>r.end).filter(Boolean).sort()[0];if(!e)return ['–','no guest on'];const d=daysBetween(t,e);return [d<=0?'Today':d+(d===1?' day':' days'),'until a guest changes']}},
+ next:{l:'Next guest coming up',go:'rotation',f:(N,t)=>{const r=S.rotation.filter(r=>r.start>t).sort((a,b)=>a.start.localeCompare(b.start))[0];if(!r)return ['–','nothing planned yet'];const d=daysBetween(t,r.start);return [esc(tidy(r.coffee)||'Guest'),'next up, in '+d+(d===1?' day':' days')]}},
+ beans:{l:'Guest beans left',go:'stock',f:N=>[+glKg(N).toFixed(1)+' kg','guest beans left']},
+ allbeans:{l:'All coffee in stock',go:'stock',f:()=>[+S.stock.reduce((a,x)=>a+(Number(x.kg)||0),0).toFixed(1)+' kg','coffee in stock']},
+ loved:{l:'Customer love for today’s guests',go:'',f:N=>{const u=N.reduce((a,r)=>a+(Number(r.up)||0),0),d=N.reduce((a,r)=>a+(Number(r.down)||0),0);return u+d?[Math.round(u/(u+d)*100)+'%',`loved (${u+d} rating${u+d===1?'':'s'})`]:['–','no ratings yet']}},
+ comments:{l:'Customer comments on today’s guests',go:'',f:N=>{const n=N.reduce((a,r)=>a+((CMT[r.id]||[]).length),0);return [n,n===1?'customer comment':'customer comments']}},
+ samples:{l:'Samples on the go',go:'samples',f:()=>{const n=S.samples.filter(s=>['requested','arrived','cupped'].includes(s.status)).length;return [n,n===1?'sample on the go':'samples on the go']}},
+ tocup:{l:'Samples waiting to be cupped',go:'samples',f:()=>{const n=S.samples.filter(s=>s.status==='arrived').length;return [n,'waiting to be cupped']}},
+ deliveries:{l:'Deliveries on the way',go:'orders',f:()=>{const n=S.orders.filter(o=>o.status==='ordered').length;return [n,n===1?'delivery on the way':'deliveries on the way']}},
+ spend:{l:'Coffee spend this month',go:'orders',f:t=>{const m=today().slice(0,7);return [money(S.orders.filter(o=>o.status!=='cancelled'&&String(o.orderedOn||'').startsWith(m)).reduce((a,o)=>a+(Number(o.cost)||0),0))||cur()+'0','spent on coffee this month']}},
+ roasters:{l:'Guest roasters this year',go:'roasters',f:()=>{const y=today().slice(0,4),n=new Set(S.rotation.filter(r=>String(r.start).startsWith(y)).map(r=>r.roasterId)).size;return [n,n===1?'guest roaster this year':'guest roasters this year']}},
+ origins:{l:'Origins this year',go:'rotation',f:()=>{const y=today().slice(0,4),o=new Set();S.rotation.filter(r=>String(r.start).startsWith(y)).forEach(r=>String(coffeeOrigin(r)||'').split(/[,\/&]| and /).map(x=>tidy(x).toLowerCase()).filter(Boolean).forEach(x=>o.add(x)));return [o.size,o.size===1?'origin this year':'origins this year']}},
+ retail:{l:'Retail bags on the shelf',go:'retail',f:()=>{const n=S.retail.reduce((a,x)=>a+(Number(x.qty)||0),0);return [n,n===1?'retail bag on the shelf':'retail bags on the shelf']}},
+ urgent:{l:'Urgent things to sort',go:'',f:()=>{const n=attention().filter(a=>a[0]==='r').length;return [n,n===1?'urgent thing':'urgent things']}},
+ rest:{l:'Bags still resting',go:'stock',f:()=>{const r=Number(S.settings.rest)||14,n=S.stock.filter(x=>{const f=fresh(x);return f&&f[2]<r&&Number(x.kg)>0}).length;return [n,n===1?'bag still resting':'bags still resting']}}};
+function glanceHTML(N,t){const P=glPick();return `<div class="secrow"><h2 class="sec tsec">At a glance</h2><button class="linkbtn" data-act="glanceedit">Customise</button></div>${P.length?`<div class="glance">${P.map(k=>{let v;try{v=GLANCE[k].f(N,t)}catch(_){v=['–','']}const g=GLANCE[k].go;return `<button type="button" class="gl" ${g?`data-go="${g}"`:''}><b>${v[0]}</b><span>${esc(v[1])}</span></button>`}).join('')}</div>`:'<p class="meta">Nothing picked. Tap Customise to choose some stats.</p>'}`}
+function glanceDlg(){formCtx=null;const P=glPick(),rest=Object.keys(GLANCE).filter(k=>!P.includes(k));
+  const row=(k,on)=>`<div class="glrow ${on?'on':''}" data-k="${k}"><label><input type="checkbox" ${on?'checked':''}> ${esc(GLANCE[k].l)}</label><span><button type="button" class="btn ghost sm" data-gm="-1" aria-label="Move up">↑</button><button type="button" class="btn ghost sm" data-gm="1" aria-label="Move down">↓</button></span></div>`;
+  $('#frm').innerHTML=`<h2>At a glance</h2><p class="meta">Tick the stats you want and use the arrows to order them. Saved on this device.</p><div class="gllist">${P.map(k=>row(k,1)).join('')}${rest.map(k=>row(k,0)).join('')}</div>
+   <div class="acts" style="justify-content:space-between"><button type="button" class="linkbtn" id="glreset">Reset to default</button><span><button type="button" class="btn ghost" id="fcancel">Cancel</button> <button type="button" class="btn" id="glsave">Save</button></span></div>`;
+  if(!$('#dlg').open)$('#dlg').showModal()}
+document.addEventListener('click',e=>{const m=e.target.closest('[data-gm]');if(m){const r=m.closest('.glrow'),d=Number(m.dataset.gm);if(d<0&&r.previousElementSibling)r.parentNode.insertBefore(r,r.previousElementSibling);if(d>0&&r.nextElementSibling)r.parentNode.insertBefore(r.nextElementSibling,r);return}
+  if(e.target.id==='glreset'){try{localStorage.removeItem('sloth-glance')}catch(_){}glanceDlg();return}
+  if(e.target.id==='glsave'){const k=[...document.querySelectorAll('.gllist .glrow')].filter(r=>r.querySelector('input').checked).map(r=>r.dataset.k);try{localStorage.setItem('sloth-glance',JSON.stringify(k))}catch(_){}$('#dlg').close();body();toast('Saved')}});
+document.addEventListener('change',e=>{const r=e.target.closest&&e.target.closest('.glrow');if(r)r.classList.toggle('on',e.target.checked)});
 function vToday(){loadCmts();
   const A=attention(),t=today();
   const usedR=new Set([...S.rotation,...S.orders,...S.stock,...S.samples].map(x=>x.roasterId).filter(Boolean)),newR=S.roasters.filter(r=>r.status==='new'&&!usedR.has(r.id));
@@ -820,11 +850,12 @@ function vToday(){loadCmts();
      ${recipeBox(recipeFor(n.roasterId,n.coffee))}
      <div class="gacts"><button class="btn ghost sm" data-act="fb" data-v="up" data-id="${n.id}" aria-label="Liked it">${ic('up')}<b>${Number(n.up)||0}</b></button><button class="btn ghost sm" data-act="fb" data-v="down" data-id="${n.id}" aria-label="Not keen">${ic('down')}<b>${Number(n.down)||0}</b></button><button class="btn ghost sm" data-act="recipe" data-rid="${esc(n.roasterId)}" data-c="${esc(n.coffee||'')}">${ic('coffee')}<span>Recipe</span></button><button class="btn ghost sm" data-act="shelf" data-col="rotation" data-id="${n.id}">${ic('tag')}<span>Shelf</span></button></div></div></details>`};
   const hs=S.settings.house,stale=hs&&hs.season&&!hs.season.startsWith(seasonNow());
-  return `<h2 class="sec tsec">On the bar</h2><button type="button" class="house" data-act="house">${ic('coffee')}<span><small>House espresso</small>${hs&&hs.name?`<b>${esc([hs.roaster,hs.name].filter(Boolean).join(' '))}</b><i>${esc([hs.season,hs.origins].filter(Boolean).join(' · '))}</i>`:'<b>Set your house coffee</b>'}</span>${stale?'<em>New season? Update it</em>':''}</button><div class="guests">${usedBrews().map(gcard).join('')}</div><h2 class="sec tsec">What needs attention</h2>
+  const gl=glanceHTML(nowSlot,t);
+  return `${gl}<h2 class="sec tsec">On the bar</h2><button type="button" class="house" data-act="house">${ic('coffee')}<span><small>House espresso</small>${hs&&hs.name?`<b>${esc([hs.roaster,hs.name].filter(Boolean).join(' '))}</b><i>${esc([hs.season,hs.origins].filter(Boolean).join(' · '))}</i>`:'<b>Set your house coffee</b>'}</span>${stale?'<em>New season? Update it</em>':''}</button><div class="guests">${usedBrews().map(gcard).join('')}</div><h2 class="sec tsec">What needs attention</h2>
   ${A.length?[['r','Urgent'],['a','To do'],['g','Good to know']].map(([c,l])=>{const L=A.filter(x=>x[0]===c);if(!L.length)return '';const op=c in AOPEN?AOPEN[c]:c==='r';
     return `<details class="fold list" data-fold="a${c}" ${op?'open':''}><summary><span class="dot ${c==='r'?'r':c==='g'?'g':''}"></span><b>${l}</b><span class="cnt">${L.length}</span>${ic('chev')}</summary>${L.map(([c,h,d,g])=>`<div class="att"><span class="dot ${c==='r'?'r':c==='g'?'g':''}"></span><div><b>${esc(h)}</b><div class="meta">${esc(d)}</div></div><button class="btn ghost sm" data-go="${g}">Open</button></div>`).join('')}</details>`}).join(''):'<div class="list"><div class="att"><span class="dot g"></span><div><b>All good.</b><div class="meta">Nothing needs doing right now.</div></div></div></div>'}
   ${pick||share>=50?'<h2 class="sec tsec">Discover</h2>':''}${pick?`<div class="try"><div class="trytxt"><div class="meta">Try someone new</div><b>${esc(pick.name)}</b><div class="meta">${esc([pick.location,pick.origins].filter(Boolean).join(' · '))}</div></div>
-    <div class="acts"><button class="btn sm" data-act="reqsample" data-id="${esc(pick.id)}">Request a sample</button><button class="linkbtn" data-go="roasters">All roasters</button></div>${(n=>n?`<div class="trysm">${n} sample${n===1?'':'s'} on the go · <button class="linkbtn" data-go="samples">See samples</button></div>`:'')(S.samples.filter(s=>['requested','arrived','cupped'].includes(s.status)).length)}</div>`:''}
+    <div class="acts"><button class="btn sm" data-act="reqsample" data-id="${esc(pick.id)}">Request a sample</button><button class="linkbtn" data-go="roasters">All roasters</button></div></div>`:''}
   ${share>=50?`<div class="warn">${share}% of recent guest coffees and orders came from ${esc(rname(top[0]))}. Mixing it up keeps regulars curious.</div>`:''}${lastYear()}${variety()}`;
 }
 
@@ -1137,6 +1168,7 @@ document.addEventListener('click',async e=>{
   else if(act==='edit')openForm(col,id);
   else if(act==='stockrm'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return}if(await del('stock',id))toast('Removed');return}
   else if(act==='email')emailFor(id,b.dataset.c||'');
+  else if(act==='glanceedit')glanceDlg();
   else if(act==='reqsample')openForm('samples',null,{roasterId:id,status:'requested'});
   else if(act==='arrive'){const s=find('samples',id);if(await put('samples',id,{...strip(s),status:'arrived',arrivedOn:today()}))toast('Marked as arrived')}
   else if(act==='cup')openForm('samples',id,{status:'cupped'});
