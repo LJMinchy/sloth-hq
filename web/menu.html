@@ -87,7 +87,7 @@ function passportView(){const L=Object.entries(PP.stamps).map(([id,x])=>({id,...
    ${O.length?`<div class="ppsec"><div class="mk">Origins</div><div class="ppchips">${O.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:''}
    ${P.length?`<div class="ppsec"><div class="mk">Processes</div><div class="ppchips">${P.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:''}
    ${V.length?`<div class="ppsec"><div class="mk">Varietals</div><div class="ppchips">${V.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:''}
-   <div class="ppsec"><div class="mk">Stamps</div><div class="ppstamps">${L.map(x=>`<div class="ppstamp ${x.vote==='up'?'love':''}"><div class="ppdate">${nice(x.d)}</div><b>${esc(cl(x.c)||'Guest coffee')}</b><span>${esc(x.r)}</span><small>${esc([cl(x.o),cl(x.p)].filter(Boolean).join(' · '))}</small>${x.vote==='up'?'<i>♥ Loved it</i>':''}</div>`).join('')}</div></div>`
+   <div class="ppsec"><div class="mk">Stamps</div><div class="ppstamps">${L.map(x=>`<div class="ppstamp ${x.vote==='up'?'love':''}"><div class="ppdate">${nice(x.d)}</div><b>${esc(cl(x.c)||'Guest coffee')}</b><span>${esc(x.r)}</span><small>${esc([cl(x.o),cl(x.p)].filter(Boolean).join(' · '))}</small>${x.n?`<em class="ppnotes">${esc(cl(x.n))}</em>`:''}${x.vote==='up'?'<i>♥ Loved it</i>':''}</div>`).join('')}</div></div>`
    :`<p class="ppempty">No stamps yet. Every time you try one of our guest coffees, tap <b>Loved it</b>, <b>Not for me</b> or <b>Stamp my passport</b> on the menu and it lands here.</p>`}
    <div class="ppsec ppkeep"><div class="mk">Keep it safe</div>${PP.code?`<p>Your passport is backed up. Open this private link on another phone to see it there too. Keep it to yourself, as anyone with it can see your stamps.</p><div class="ppcode"><input readonly value="${esc(ppLink())}" aria-label="Your private passport link"><button id="ppcopy">Copy link</button></div><button class="pplinkbtn" id="ppforget">Stop backing up on this phone</button>`
      :`<p>Your stamps are saved on this phone only. If you’d like them on another phone too, we can make you a private link. No sign-up and no email needed.</p><button class="ppkeepbtn" id="ppmake">Make my private link</button>`}</div>
@@ -99,6 +99,7 @@ document.addEventListener('click',async e=>{const t=e.target;
 document.addEventListener('input',e=>{if(e.target.matches('.cmt textarea')){const c=e.target.closest('.cmt').querySelector('.cnt');if(c)c.textContent=e.target.value.length+'/400'}});
 addEventListener('hashchange',async()=>{const m=location.hash.match(/^#p=([A-Za-z0-9]{20,64})$/);if(m){PP.code=m[1];ppSave();await ppPull();history.replaceState(null,'','#passport')}render()});
 {const m=location.hash.match(/^#p=([A-Za-z0-9]{20,64})$/);if(m){PP.code=m[1];ppSave();history.replaceState(null,'','#passport')}}
+if(location.hash==='#reset'){try{Object.keys(localStorage).filter(k=>/^sloth-(vote|undo|tok|cmt)-/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(_){}PP.stamps={};ppSave();ppPush();history.replaceState(null,'',location.pathname)}
 ppPull();
 async function load(){const {data}=await sb.from('public_menu').select('data').eq('id',1).maybeSingle();if(data){snap=data.data;render()}}
 load();sb.channel('menu').on('postgres_changes',{event:'*',schema:'public',table:'public_menu'},p=>{if(p.new&&p.new.data){snap=p.new.data;render()}}).subscribe();

@@ -43,7 +43,7 @@
 .menu .ppstamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .menu .ppstamp{border:2px dashed #f0e3d559;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:2px;transform:rotate(-1deg)}.menu .ppstamp:nth-child(even){transform:rotate(1.2deg)}
 .menu .ppstamp b{font:700 18px/1.15 Outfit,sans-serif;margin-top:4px}.menu .ppstamp span{font-size:13px;opacity:.85}.menu .ppstamp small{font-size:12px;opacity:.6}.menu .ppstamp i{font-style:normal;font-size:12px;font-weight:600;margin-top:6px;color:#f3b7a4}
-.menu .ppstamp.love{border-color:#f3b7a499}
+.menu .ppstamp .ppnotes{font-style:italic;font-size:12.5px;line-height:1.35;opacity:.8;margin-top:4px}.menu .ppstamp.love{border-color:#f3b7a499}
 .menu .ppdate{text-transform:uppercase;letter-spacing:.14em;font-size:10px;font-weight:700;opacity:.6}
 .menu .ppempty{text-align:center;opacity:.8;max-width:440px;align-self:center;margin:10px 0}
 .menu .ppkeep{border-top:1px solid var(--hair);padding-top:20px}.menu .ppkeep p{margin:0;font-size:14px;opacity:.8}
