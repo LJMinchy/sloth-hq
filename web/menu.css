@@ -128,3 +128,7 @@
 @keyframes badgespin{0%{transform:scale(.2) rotate(-200deg);opacity:0}100%{transform:none;opacity:1}}
 .badgefx.calm .badgecard i{animation:none}
 .badgefx .badgecard i.many{font-size:34px;letter-spacing:4px}
+.menu .ppfold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:6px 0;margin-bottom:4px}.menu .ppfold>summary::-webkit-details-marker{display:none}
+.menu .ppfold>summary .mk{margin:0}.menu .ppfold .ppsum{font:600 13px Inter,sans-serif;opacity:.75}
+.menu .ppchev{width:18px;height:18px;margin-left:auto;opacity:.6;transition:transform .2s}.menu .ppfold[open] .ppchev{transform:rotate(180deg)}
+.menu .ppfold[open]>summary{margin-bottom:10px}
