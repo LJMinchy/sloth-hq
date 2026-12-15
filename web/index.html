@@ -854,7 +854,7 @@ function vMenu(){const t=today(),now=usedBrews().map(bw=>S.rotation.filter(r=>br
   const next=S.rotation.filter(r=>r.start>t).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,3),two=usedBrews().length>1;
   const nm=x=>x.replace(/ \(example\)$/,'');
   return '<div class="menu">'+menuHTML({cafe:S.settings.cafe,house:S.settings.house,logoId:'klogo',
-    guests:now.map(r=>{const i=shelfInfo('rotation',r.id);return {label:two?brewL(r)+' guest':'On guest now',coffee:i.coffee,roaster:nm(i.roaster),place:i.place,origin:i.origin,varietal:i.varietal,process:i.process,notes:i.notes,
+    guests:now.map(r=>{const i=shelfInfo('rotation',r.id);return {brew:r.brew||'espresso',label:two?brewL(r)+' guest':'On guest now',coffee:i.coffee,roaster:nm(i.roaster),place:i.place,origin:i.origin,varietal:i.varietal,process:i.process,notes:i.notes,
       bags:S.retail.filter(x=>Number(x.qty)>0&&x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee)).map(x=>(x.size||'bag')+(Number(x.price)?' '+money(x.price):''))}}),
     next:next.map(r=>({label:two?brewL(r):'',coffee:r.coffee||'Guest coffee',roaster:nm(rname(r.roasterId)),from:nice(r.start)}))})+'</div>'}
 const pl=x=>/s$/.test(x)?x:x==='Chemex'?x+'es':x+'s';
