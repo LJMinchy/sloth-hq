@@ -114,7 +114,10 @@ drop policy if exists "staff read votes" on public.guest_votes;
 create policy "staff read votes" on public.guest_votes for select using (public.is_staff());
 
 -- Only accepts a vote for a guest that is on the public menu today, and caps votes per guest per day.
-create or replace function public.rate_guest(gid text, vote text) returns boolean
+-- tok is a random code the customer's phone makes, so that phone (and only it) can undo its own vote for 15 minutes.
+alter table public.guest_votes add column if not exists tok text;
+drop function if exists public.rate_guest(text, text);
+create or replace function public.rate_guest(gid text, vote text, tok text default null) returns boolean
 language plpgsql security definer set search_path = public as $$
 declare d text := to_char(now() at time zone 'Europe/London', 'YYYY-MM-DD'); n int;
 begin
@@ -125,13 +128,29 @@ begin
   ) then return false; end if;
   select count(*) into n from guest_votes where guest_id = gid and at > now() - interval '1 day';
   if n >= 400 then return false; end if;
-  insert into guest_votes (guest_id, vote) values (gid, vote);
+  insert into guest_votes (guest_id, vote, tok) values (gid, vote, nullif(left(coalesce(tok, ''), 64), ''));
   update docs set data = jsonb_set(data, array[vote], to_jsonb(coalesce((data ->> vote)::numeric, 0) + 1)), updated_at = now()
     where collection = 'rotation' and id = gid;
   return true;
 end $$;
-revoke all on function public.rate_guest(text, text) from public;
-grant execute on function public.rate_guest(text, text) to anon, authenticated;
+revoke all on function public.rate_guest(text, text, text) from public;
+grant execute on function public.rate_guest(text, text, text) to anon, authenticated;
+
+create or replace function public.unrate_guest(gid text, tok text) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare v text;
+begin
+  if coalesce(tok, '') !~ '^[A-Za-z0-9]{16,64}$' then return false; end if;
+  delete from guest_votes where id = (
+    select id from guest_votes where guest_id = gid and guest_votes.tok = unrate_guest.tok and at > now() - interval '15 minutes' order by at desc limit 1
+  ) returning vote into v;
+  if v is null then return false; end if;
+  update docs set data = jsonb_set(data, array[v], to_jsonb(greatest(coalesce((data ->> v)::numeric, 0) - 1, 0))), updated_at = now()
+    where collection = 'rotation' and id = gid;
+  return true;
+end $$;
+revoke all on function public.unrate_guest(text, text) from public;
+grant execute on function public.unrate_guest(text, text) to anon, authenticated;
 
 -- ===================== Sloth Sprint leaderboard (hidden game) =====================
 create table if not exists public.game_scores (

@@ -34,11 +34,19 @@ function render(){if(location.hash==='#passport'){passportView();return}if(!snap
   const n=Object.keys(PP.stamps).length,grid=document.querySelector('#m .mgrid');
   if(grid)grid.insertAdjacentHTML('afterend',`<a class="ppbtn" href="#passport">${PPLOGO}<span><b>Your guest passport</b><small>${n?n+(n===1?' coffee':' coffees')+' stamped so far':'Collect a stamp for every guest you try'}</small></span></a>`)}
 const voted=id=>{try{return localStorage.getItem('sloth-vote-'+id)}catch(_){return null}};
-function rateBox(g){if(!g.id)return '';const v=voted(g.id),st=PP.stamps[g.id];return `<div class="rate" data-id="${esc(g.id)}">${v?`<p class="${JUST===g.id?'just':''}">Thanks for telling us${v==='up'?'. Glad you loved it!':'. Noted for next time.'} ${st?'<a href="#passport" class="pplink">Stamped in your passport</a>':''}</p>`:`<span>Tried it? Tell us what you think</span><button data-v="up">Loved it</button><button data-v="down">Not for me</button>${st?'<a href="#passport" class="pplink">Stamped ✓</a>':'<button class="ppjust" data-v="stamp">Stamp my passport</button>'}`}</div>`}
+const UNDO_MS=15*60*1000,undoInfo=id=>{try{const o=JSON.parse(localStorage.getItem('sloth-undo-'+id)||'null');return o&&Date.now()-o.at<UNDO_MS?o:null}catch(_){return null}};
+function rateBox(g){if(!g.id)return '';const v=voted(g.id),st=PP.stamps[g.id],u=undoInfo(g.id),undo=`<button class="undo" data-v="undo">Undo</button>`;
+  return `<div class="rate" data-id="${esc(g.id)}">${v?`<p class="${JUST===g.id?'just':''}">Thanks for telling us${v==='up'?'. Glad you loved it!':'. Noted for next time.'} ${st?'<a href="#passport" class="pplink">Stamped in your passport</a>':''}${u&&u.tok?undo:''}</p>`
+   :`<span>Tried it? Tell us what you think</span><button data-v="up">Loved it</button><button data-v="down">Not for me</button>${st?`<a href="#passport" class="pplink">Stamped ✓</a>${u&&u.stampOnly?undo:''}`:'<button class="ppjust" data-v="stamp">Stamp my passport</button>'}`}</div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('.rate button');if(!b)return;const box=b.closest('.rate'),id=box.dataset.id,v=b.dataset.v;
-  if(v==='stamp'){stamp(id,'');render();showStamp(id);return}
-  burst(b,v);box.querySelectorAll('button').forEach(x=>x.disabled=true);const {data,error}=await sb.rpc('rate_guest',{gid:id,vote:v});
-  if(error||!data){box.innerHTML='<p>Sorry, that didn’t go through. Try again in a bit.</p>';return}try{localStorage.setItem('sloth-vote-'+id,v)}catch(_){}const fresh=!PP.stamps[id];stamp(id,v);JUST=id;render();if(fresh)setTimeout(()=>showStamp(id),350)});
+  if(v==='stamp'){stamp(id,'');try{localStorage.setItem('sloth-undo-'+id,JSON.stringify({at:Date.now(),stampOnly:1}))}catch(_){}render();showStamp(id);return}
+  if(v==='undo'){const u=undoInfo(id);b.disabled=true;
+    if(u&&u.tok){const {data,error}=await sb.rpc('unrate_guest',{gid:id,tok:u.tok});if(error||!data){b.textContent='Too late to undo';return}try{localStorage.removeItem('sloth-vote-'+id)}catch(_){}}
+    if(u&&(u.fresh||u.stampOnly)){delete PP.stamps[id];ppSave();ppPush()}else if(PP.stamps[id])PP.stamps[id].vote='',ppSave(),ppPush();
+    try{localStorage.removeItem('sloth-undo-'+id)}catch(_){}JUST='';render();return}
+  burst(b,v);box.querySelectorAll('button').forEach(x=>x.disabled=true);let tok=newCode().slice(0,24),{data,error}=await sb.rpc('rate_guest',{gid:id,vote:v,tok});
+  if(error){tok='';({data,error}=await sb.rpc('rate_guest',{gid:id,vote:v}))}
+  if(error||!data){box.innerHTML='<p>Sorry, that didn’t go through. Try again in a bit.</p>';return}try{localStorage.setItem('sloth-vote-'+id,v)}catch(_){}const fresh=!PP.stamps[id];try{localStorage.setItem('sloth-undo-'+id,JSON.stringify({at:Date.now(),tok,fresh}))}catch(_){}stamp(id,v);JUST=id;render();if(fresh)setTimeout(()=>showStamp(id),350)});
 /* ---------- little animations ---------- */
 let JUST='';const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function burst(btn,v){btn.classList.add('pop');if(calm())return;const r=btn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
