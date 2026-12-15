@@ -34,11 +34,23 @@ function render(){if(location.hash==='#passport'){passportView();return}if(!snap
   const n=Object.keys(PP.stamps).length,grid=document.querySelector('#m .mgrid');
   if(grid)grid.insertAdjacentHTML('afterend',`<a class="ppbtn" href="#passport">${PPLOGO}<span><b>Your guest passport</b><small>${n?n+(n===1?' coffee':' coffees')+' stamped so far':'Collect a stamp for every guest you try'}</small></span></a>`)}
 const voted=id=>{try{return localStorage.getItem('sloth-vote-'+id)}catch(_){return null}};
-function rateBox(g){if(!g.id)return '';const v=voted(g.id),st=PP.stamps[g.id];return `<div class="rate" data-id="${esc(g.id)}">${v?`<p>Thanks for telling us${v==='up'?'. Glad you loved it!':'. Noted for next time.'} ${st?'<a href="#passport" class="pplink">Stamped in your passport</a>':''}</p>`:`<span>Tried it? Tell us what you think</span><button data-v="up">Loved it</button><button data-v="down">Not for me</button>${st?'<a href="#passport" class="pplink">Stamped ✓</a>':'<button class="ppjust" data-v="stamp">Stamp my passport</button>'}`}</div>`}
+function rateBox(g){if(!g.id)return '';const v=voted(g.id),st=PP.stamps[g.id];return `<div class="rate" data-id="${esc(g.id)}">${v?`<p class="${JUST===g.id?'just':''}">Thanks for telling us${v==='up'?'. Glad you loved it!':'. Noted for next time.'} ${st?'<a href="#passport" class="pplink">Stamped in your passport</a>':''}</p>`:`<span>Tried it? Tell us what you think</span><button data-v="up">Loved it</button><button data-v="down">Not for me</button>${st?'<a href="#passport" class="pplink">Stamped ✓</a>':'<button class="ppjust" data-v="stamp">Stamp my passport</button>'}`}</div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('.rate button');if(!b)return;const box=b.closest('.rate'),id=box.dataset.id,v=b.dataset.v;
-  if(v==='stamp'){stamp(id,'');render();return}
-  box.querySelectorAll('button').forEach(x=>x.disabled=true);const {data,error}=await sb.rpc('rate_guest',{gid:id,vote:v});
-  if(error||!data){box.innerHTML='<p>Sorry, that didn’t go through. Try again in a bit.</p>';return}try{localStorage.setItem('sloth-vote-'+id,v)}catch(_){}stamp(id,v);render()});
+  if(v==='stamp'){stamp(id,'');render();showStamp(id);return}
+  burst(b,v);box.querySelectorAll('button').forEach(x=>x.disabled=true);const {data,error}=await sb.rpc('rate_guest',{gid:id,vote:v});
+  if(error||!data){box.innerHTML='<p>Sorry, that didn’t go through. Try again in a bit.</p>';return}try{localStorage.setItem('sloth-vote-'+id,v)}catch(_){}const fresh=!PP.stamps[id];stamp(id,v);JUST=id;render();if(fresh)setTimeout(()=>showStamp(id),350)});
+/* ---------- little animations ---------- */
+let JUST='';const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function burst(btn,v){btn.classList.add('pop');if(calm())return;const r=btn.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const n=v==='up'?14:6,ch=v==='up'?['♥','♥','✦','♥']:['·','·'];
+  for(let i=0;i<n;i++){const e=document.createElement('span');e.className='fx '+(v==='up'?'fxup':'fxdn');e.textContent=ch[i%ch.length];
+    const a=v==='up'?(-Math.PI/2+(Math.random()-.5)*2.4):(Math.PI/2+(Math.random()-.5)*1.4),d=(v==='up'?60:28)+Math.random()*(v==='up'?60:20);
+    e.style.cssText=`left:${cx}px;top:${cy}px;--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px;--r:${(Math.random()-.5)*80}deg;font-size:${v==='up'?12+Math.random()*12:18}px;animation-delay:${Math.random()*80}ms`;
+    document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}}
+function showStamp(id){const x=PP.stamps[id];if(!x)return;const o=document.createElement('div');o.className='stampfx'+(calm()?' calm':'');o.setAttribute('role','status');
+  o.innerHTML=`<div class="stampink"><div class="stamprim">${PPLOGO}<b>Stamped</b><span>${esc((window.menuClean||(t=>t))(x.c)||'Guest coffee')}</span><small>${nice(x.d)}</small></div></div>`;
+  document.body.appendChild(o);try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}
+  const done=()=>{o.classList.add('out');setTimeout(()=>o.remove(),400)};o.onclick=done;setTimeout(done,1700)}
 /* ---------- Guest passport: stamps live on this phone; an optional private link keeps them on other phones too ---------- */
 const PPLOGO='<svg class="pplogo" viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="4" width="30" height="40" rx="5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M14 4v40" stroke="currentColor" stroke-width="1.4" opacity=".5"/><ellipse cx="26.5" cy="20" rx="6" ry="8.5" transform="rotate(28 26.5 20)" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M23.2 13.6c3.4 3.2 3.4 9.6.1 12.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 34h15M21 38.5h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const PPKEY='sloth-passport';

@@ -72,3 +72,24 @@
  .menu .mbot{grid-template-columns:1fr 1fr;align-items:end;gap:clamp(24px,4vw,64px);padding-top:clamp(12px,2vh,20px)}
  .menu .mbot>:only-child{grid-column:1/-1}
 }
+/* Rating + stamp animations */
+.menu .rate button.pop{animation:ratepop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes ratepop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+.menu .rate p.just{animation:fadeup .5s ease both}
+@keyframes fadeup{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fx{position:fixed;z-index:60;pointer-events:none;color:#f3b7a4;transform:translate(-50%,-50%);animation:fxfly 1s cubic-bezier(.2,.7,.3,1) forwards;opacity:0}
+.fxdn{color:#f0e3d5}
+@keyframes fxfly{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--r)) scale(1)}}
+.stampfx{font-family:Inter,system-ui,sans-serif;position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#1d274066;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);animation:fadein .2s ease both;cursor:pointer}
+.stampfx.out{animation:fadeout .35s ease forwards}
+.stampink{color:#f3b7a4;animation:thump .55s cubic-bezier(.2,1.4,.4,1) both;filter:drop-shadow(0 10px 30px #0006)}
+.stamprim{width:210px;height:210px;border:4px double currentColor;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:24px;background:#1d2740;transform:rotate(-12deg);
+  -webkit-mask:radial-gradient(circle at 30% 40%,#000 0 60%,#000c 61% 70%,#000 71%) ;mask:radial-gradient(circle at 30% 40%,#000 0 60%,#000c 61% 70%,#000 71%)}
+.stamprim .pplogo{width:44px;height:44px;color:currentColor}
+.stamprim b{font:700 26px/1 Outfit,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin-top:4px}
+.stamprim span{font:600 15px/1.2 Outfit,sans-serif;color:#f0e3d5;max-width:150px}
+.stamprim small{font-size:11px;letter-spacing:.16em;text-transform:uppercase;opacity:.8}
+@keyframes thump{0%{transform:scale(2.4) rotate(14deg);opacity:0}55%{transform:scale(.94) rotate(0);opacity:1}75%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}@keyframes fadeout{to{opacity:0}}
+.stampfx.calm,.stampfx.calm .stampink{animation:none}
+@media (prefers-reduced-motion:reduce){.menu .rate button.pop,.menu .rate p.just{animation:none}}
