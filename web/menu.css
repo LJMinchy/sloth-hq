@@ -112,3 +112,19 @@
 .menu .mbrand.haswm img.mwm{height:auto;width:clamp(150px,44vw,220px);display:block;margin:0 auto}
 .menu .mbrand.haswm span{margin-top:6px}
 @media (orientation:landscape) and (min-width:900px){.menu .mbrand.haswm img{height:clamp(52px,8.6vh,88px)}.menu .mbrand.haswm img.mwm{height:clamp(44px,7.3vh,78px);width:auto}.menu .mbrand.haswm span{margin-top:4px}}
+.menu .pprank{border:1px solid var(--hair);border-radius:18px;padding:14px 16px;margin-bottom:12px;background:#f0e3d50a}
+.menu .pprank b{font:700 20px/1.1 Outfit,sans-serif;display:block}.menu .pprank small{font-size:12.5px;opacity:.7}
+.menu .ppbar{height:8px;border-radius:99px;background:#f0e3d51f;overflow:hidden;margin:8px 0 6px}.menu .ppbar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#e9c98f,#f3b7a4)}
+.menu .ppbar.sm{height:4px;margin:8px 0 2px}
+.menu .ppbadges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.menu .ppbadge{border:1px solid var(--hair);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:2px;opacity:.55}
+.menu .ppbadge.got{opacity:1;border-color:#e9c98f80;background:linear-gradient(160deg,#e9c98f1f,#f0e3d505)}
+.menu .ppbadge i{font-style:normal;font-size:28px;line-height:1.1;margin-bottom:4px}.menu .ppbadge:not(.got) i{filter:grayscale(1);font-size:22px}
+.menu .ppbadge b{font:700 15px/1.2 Outfit,sans-serif}.menu .ppbadge span{font-size:12px;opacity:.75;line-height:1.35}.menu .ppbadge small{font-size:11px;opacity:.6}
+.badgefx .badgecard{font-family:Inter,system-ui,sans-serif;background:#1d2740;color:#f0e3d5;border:2px solid #e9c98f;border-radius:24px;padding:22px 26px;min-width:240px;max-width:300px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 20px 60px #0008,0 0 0 6px #e9c98f22}
+.badgefx .badgecard small{text-transform:uppercase;letter-spacing:.2em;font-size:11px;color:#e9c98f}
+.badgefx .badgecard i{font-style:normal;font-size:56px;line-height:1.2;margin:4px 0;animation:badgespin .7s cubic-bezier(.2,1.4,.4,1) both}
+.badgefx .badgecard b{font:700 24px/1.15 Outfit,sans-serif}.badgefx .badgecard span{font-size:14px;opacity:.8}.badgefx .badgecard em{font-size:12px;opacity:.6;margin-top:6px}
+@keyframes badgespin{0%{transform:scale(.2) rotate(-200deg);opacity:0}100%{transform:none;opacity:1}}
+.badgefx.calm .badgecard i{animation:none}
+.badgefx .badgecard i.many{font-size:34px;letter-spacing:4px}
