@@ -219,3 +219,42 @@ revoke all on function public.get_passport(text) from public;
 revoke all on function public.save_passport(text, jsonb) from public;
 grant execute on function public.get_passport(text) to anon, authenticated;
 grant execute on function public.save_passport(text, jsonb) to anon, authenticated;
+
+-- ===================== Customer comments (QR page) =====================
+-- Optional short comments customers leave on a guest coffee. Only staff can read or delete them;
+-- customers can only add one through comment_guest(), which checks the guest is on today and limits spam.
+create table if not exists public.guest_comments (
+  id bigint generated always as identity primary key,
+  guest_id text not null,
+  body text not null check (char_length(body) between 1 and 400),
+  vote text,
+  tok text,
+  at timestamptz default now()
+);
+alter table public.guest_comments enable row level security;
+drop policy if exists "staff read comments" on public.guest_comments;
+create policy "staff read comments" on public.guest_comments for select using (public.is_staff());
+drop policy if exists "staff delete comments" on public.guest_comments;
+create policy "staff delete comments" on public.guest_comments for delete using (public.is_staff());
+
+create or replace function public.comment_guest(gid text, body text, tok text default null) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare d text := to_char(now() at time zone 'Europe/London', 'YYYY-MM-DD'); b text := btrim(coalesce(body, '')); n int; v text;
+begin
+  if char_length(b) < 2 or char_length(b) > 400 then return false; end if;
+  if not exists (
+    select 1 from public_menu m, jsonb_array_elements(coalesce(m.data -> 'guests', '[]'::jsonb)) g
+    where m.id = 1 and g ->> 'id' = gid and g ->> 'start' <= d and g ->> 'end' >= d
+  ) then return false; end if;
+  select count(*) into n from guest_comments where guest_id = gid and at > now() - interval '1 day';
+  if n >= 150 then return false; end if;
+  if coalesce(tok, '') <> '' then
+    select count(*) into n from guest_comments where guest_comments.tok = comment_guest.tok and at > now() - interval '1 day';
+    if n >= 3 then return false; end if;
+    select vote into v from guest_votes where guest_votes.tok = comment_guest.tok and guest_id = gid order by at desc limit 1;
+  end if;
+  insert into guest_comments (guest_id, body, vote, tok) values (gid, b, v, nullif(left(coalesce(tok, ''), 64), ''));
+  return true;
+end $$;
+revoke all on function public.comment_guest(text, text, text) from public;
+grant execute on function public.comment_guest(text, text, text) to anon, authenticated;

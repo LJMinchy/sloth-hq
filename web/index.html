@@ -238,7 +238,8 @@ nav a{display:inline-flex;align-items:center;gap:8px}
 .gcard .acts{margin-top:8px}.gcard .btn.ghost{color:#f0e3d5;border-color:#f0e3d555}
 .gcard .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .gcard .vr{font-size:13px;opacity:.75;line-height:1.35}
-.gcard .tn{background:#f0e3d50f;border:1px solid #f0e3d526;border-radius:12px;padding:10px 12px;margin-top:6px;position:relative}.gcard .tn p{margin:2px 0 0;font-size:16px;line-height:1.35}.gcard .tn .linkbtn{position:absolute;top:8px;right:10px;color:#f0e3d5;opacity:.8;font-size:13px;margin:0}.gcard .tadd{align-self:flex-start;margin-top:6px}
+.gcard .tn{background:#f0e3d50f;border:1px solid #f0e3d526;border-radius:12px;padding:10px 12px;margin-top:6px;position:relative}.gcard .tn p{margin:2px 0 0;font-size:16px;line-height:1.35}.gcard .tn .linkbtn{position:absolute;top:8px;right:10px;color:#f0e3d5;opacity:.8;font-size:13px;margin:0}.gcard .cmtr{padding:6px 0;border-top:1px solid #f0e3d51a}.gcard .cmtr:first-of-type{border-top:0}.gcard .cmtr p{margin:0;font-size:15px;line-height:1.35}.gcard .cmtr small{font-size:12px;opacity:.6}.gcard .cmts .linkbtn{position:static;margin-top:4px;align-self:flex-start}.gcard .cmts{display:flex;flex-direction:column}
+.gcard .tadd{align-self:flex-start;margin-top:6px}
 .gcard summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:4px}.gcard summary::-webkit-details-marker{display:none}
 .gcard .gtop{display:flex;justify-content:space-between;align-items:center}.gcard .gtop .ic{width:20px;height:20px;opacity:.7;transition:transform .2s}.gcard[open] .gtop .ic{transform:rotate(180deg)}
 .gcard .gline{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;font-size:13px}
@@ -792,7 +793,7 @@ function attention(){
   return A;
 }
 
-function vToday(){
+function vToday(){loadCmts();
   const A=attention(),t=today();
   const newR=S.roasters.filter(r=>r.status==='new');
   const pick=newR.length?newR[(new Date().getDate())%newR.length]:null;
@@ -810,6 +811,7 @@ function vToday(){
      <div class="gline"><span class="pill ${low}">${stockTxt}</span><span class="pill">${daysTxt}</span><span class="fbc">${ic('up')}${Number(n.up)||0} ${ic('down')}${Number(n.down)||0}</span></div></summary>
      <div class="gbody">${chips.length?`<div class="chips">${chips.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}${vr?`<div class="vr">${esc(vr)}</div>`:''}
      ${i.notes?`<div class="tn"><div class="k">Tasting notes</div><p>${esc(i.notes)}</p><button class="linkbtn" data-act="taste" data-id="${n.id}">Edit</button></div>`:`<button class="btn ghost sm tadd" data-act="taste" data-id="${n.id}">+ Add tasting notes</button>`}
+     ${cmtList(n.id)}
      ${recipeBox(recipeFor(n.roasterId,n.coffee))}
      <div class="gacts"><button class="btn ghost sm" data-act="fb" data-v="up" data-id="${n.id}" aria-label="Liked it">${ic('up')}<b>${Number(n.up)||0}</b></button><button class="btn ghost sm" data-act="fb" data-v="down" data-id="${n.id}" aria-label="Not keen">${ic('down')}<b>${Number(n.down)||0}</b></button><button class="btn ghost sm" data-act="recipe" data-rid="${esc(n.roasterId)}" data-c="${esc(n.coffee||'')}">${ic('coffee')}<span>Recipe</span></button><button class="btn ghost sm" data-act="shelf" data-col="rotation" data-id="${n.id}">${ic('tag')}<span>Shelf</span></button></div></div></details>`};
   const hs=S.settings.house,stale=hs&&hs.season&&!hs.season.startsWith(seasonNow());
@@ -1079,6 +1081,18 @@ function houseDlg(){const h=S.settings.house||{};formCtx={col:'house'};const yr=
 async function saveHouse(e){const el=e.target.elements,v=k=>el['h-'+k].value.trim().replace(/[\s.]+$/,'');const old=S.settings.house,n={roaster:v('roaster'),name:v('name'),season:el['h-season'].value,since:el['h-since'].value||today(),origins:v('origins'),varietal:v('varietal'),process:v('process'),notes:v('notes')};
   const log=[...(S.settings.houseLog||[])];if(old&&old.name&&(old.season!==n.season||old.name!==n.name))log.push(old);
   if(!await put('settings','main',{...S.settings,house:n,houseLog:log.slice(-12)}))return;S.settings.house=n;S.settings.houseLog=log.slice(-12);$('#dlg').close();toast('House coffee updated');body()}
+/* Customer comments from the QR page (staff-only table) */
+let CMT={},cmtAt=0;
+function loadCmts(){if(Date.now()-cmtAt<60000||!sbc)return;cmtAt=Date.now();
+  sbc.from('guest_comments').select('id,guest_id,body,vote,at').order('at',{ascending:false}).limit(400).then(({data,error})=>{if(error||!data)return;const m={};data.forEach(c=>(m[c.guest_id]=m[c.guest_id]||[]).push(c));const ch=JSON.stringify(m)!==JSON.stringify(CMT);CMT=m;if(ch&&route==='today'&&!$('#dlg').open)body()})}
+const cmtWhen=t=>{const d=new Date(t);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
+const cmtRow=c=>`<div class="cmtr"><p>${esc(c.body)}</p><small>${c.vote==='up'?'👍 ':c.vote==='down'?'👎 ':''}${cmtWhen(c.at)}</small></div>`;
+function cmtList(id){const L=CMT[id]||[];if(!L.length)return '';
+  return `<div class="tn cmts"><div class="k">Customer comments · ${L.length}</div>${L.slice(0,2).map(cmtRow).join('')}${L.length>2?`<button class="linkbtn" data-act="cmts" data-id="${id}">See all ${L.length}</button>`:`<button class="linkbtn" data-act="cmts" data-id="${id}">Manage</button>`}</div>`}
+function cmtDlg(id){const r=find('rotation',id)||{},L=CMT[id]||[];formCtx=null;
+  $('#frm').innerHTML=`<h2>Customer comments</h2><p class="meta">${esc(tidy(r.coffee)||'Guest coffee')} · ${esc(rname(r.roasterId))}. Only the team can see these.</p>
+   <div class="list">${L.map(c=>`<div class="att" style="display:block"><p style="margin:0 0 4px">${esc(c.body)}</p><div class="row" style="justify-content:space-between"><span class="meta">${c.vote==='up'?'Loved it · ':c.vote==='down'?'Not for them · ':''}${cmtWhen(c.at)}</span><button type="button" class="btn ghost sm" data-act="cmtdel" data-id="${c.id}" data-g="${esc(id)}">Delete</button></div></div>`).join('')||'<p class="meta">No comments.</p>'}</div>
+   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Close</button></div>`;if(!$('#dlg').open)$('#dlg').showModal()}
 function tasteDlg(id){const r=find('rotation',id);if(!r)return;const i=shelfInfo('rotation',id);formCtx={col:'taste',id};
   $('#frm').innerHTML=`<h2>Tasting notes</h2><p class="meta">${esc(tidy(r.coffee)||'Guest coffee')} · ${esc(rname(r.roasterId))}. These show on the customer screen and the QR page.</p>
    <label><span>Tasting notes</span><input name="t-taste" autocomplete="off" value="${esc(r.taste||i.notes||'')}" placeholder="e.g. strawberry jam, milk chocolate, jasmine" maxlength="160"></label>
@@ -1147,6 +1161,8 @@ document.addEventListener('click',async e=>{
   else if(act==='recipe')recipeDlg(b.dataset.rid,b.dataset.c||'');
   else if(act==='recipeadd')recipeDlg('','',1);
   else if(act==='taste')tasteDlg(id);
+  else if(act==='cmts')cmtDlg(id);
+  else if(act==='cmtdel'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}const {error}=await sbc.from('guest_comments').delete().eq('id',id);if(error){toast('Couldn’t delete: '+error.message);return}const g=b.dataset.g;CMT[g]=(CMT[g]||[]).filter(c=>String(c.id)!==String(id));cmtDlg(g);body();toast('Comment deleted')}
   else if(act==='report')reportDlg();
   else if(act==='recipedel'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';return}if(await del('recipes',id)){toast('Recipe deleted');if($('#dlg').open)$('#dlg').close()}}
   else if(act==='price')priceDlg(b.dataset.rid,b.dataset.c);
