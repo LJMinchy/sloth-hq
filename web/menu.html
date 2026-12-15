@@ -71,7 +71,7 @@ const PPKEY='sloth-passport';
 let PP=(()=>{try{const o=JSON.parse(localStorage.getItem(PPKEY)||'{}');return {code:o.code||'',stamps:o.stamps||{},name:o.name||''}}catch(_){return {code:'',stamps:{},name:''}}})();
 const ppSave=()=>{try{localStorage.setItem(PPKEY,JSON.stringify(PP))}catch(_){}};
 const cleanName=v=>String(v||'').replace(/[<>\u0000-\u001f]/g,'').replace(/\s+/g,' ').trim().slice(0,30);
-const nameBox=(id,btn)=>`<label class="ppname"><span>Your first name, so we can say hello <small>(optional)</small></span><span class="ppnamerow"><input id="ppnamein" maxlength="30" autocomplete="given-name" autocapitalize="words" value="${esc(PP.name||'')}" placeholder="e.g. Sam">${id?`<button id="${id}">${btn}</button>`:''}</span></label>`;
+const nameBox=(id,btn)=>`<label class="ppname"><span>Your first name, so we can say hello <small>(optional)</small></span><span class="ppnamerow"><input id="ppnamein" maxlength="30" autocomplete="given-name" autocapitalize="words" value="${esc(PP.name||'')}" placeholder="e.g. Sid the Sloth">${id?`<button id="${id}">${btn}</button>`:''}</span></label>`;
 function ppMerge(o){if(o&&o.name&&!PP.name)PP.name=cleanName(o.name);for(const [k,v] of Object.entries((o&&o.stamps)||{})){const m=PP.stamps[k];PP.stamps[k]=m?{...v,...m,d:m.d<v.d?m.d:v.d,vote:m.vote||v.vote}:v}}
 async function ppPush(){if(!PP.code)return;try{await sb.rpc('save_passport',{c:PP.code,d:{stamps:PP.stamps,name:PP.name||''}})}catch(_){}}
 async function ppPull(){if(!PP.code)return;try{const {data}=await sb.rpc('get_passport',{c:PP.code});if(data){ppMerge(data);ppSave();render()}}catch(_){}}
