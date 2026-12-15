@@ -106,3 +106,9 @@
 .menu .ppname{display:flex;flex-direction:column;gap:6px;margin:4px 0 12px;font-size:14px}.menu .ppname small{opacity:.6}.menu .ppnamerow{display:flex;gap:8px}.menu .ppname input{flex:1;max-width:260px;background:#f0e3d50f;border:1px solid var(--hair);border-radius:12px;color:var(--cr);padding:10px 12px;font:16px Inter,sans-serif}.menu .ppnamerow button{font:600 14px Inter,sans-serif;color:var(--cr);background:none;border:1px solid var(--hair);border-radius:99px;padding:8px 16px;cursor:pointer}.menu .ppwelcome{display:block;font:500 14px Inter,sans-serif;letter-spacing:.02em;opacity:.8;margin-bottom:2px}
 .menu .mnow{position:relative}.menu .mbrew{position:absolute;top:clamp(16px,3vw,26px);right:clamp(16px,3vw,26px);opacity:.7;line-height:0}.menu .mbrew svg{width:clamp(28px,6vw,38px);height:clamp(28px,6vw,38px)}.menu .mnow .mk{padding-right:48px}
 @media (orientation:landscape) and (min-width:900px){.menu .mbrew svg{width:clamp(30px,5vh,46px);height:clamp(30px,5vh,46px)}}
+
+.menu .mbrand.haswm{flex-direction:row;justify-content:center;gap:clamp(10px,3vw,18px);text-align:center}
+.menu .mbrand.haswm img{height:clamp(72px,20vw,104px);margin:0}
+.menu .mbrand.haswm img.mwm{height:auto;width:clamp(150px,44vw,220px);display:block;margin:0 auto}
+.menu .mbrand.haswm span{margin-top:6px}
+@media (orientation:landscape) and (min-width:900px){.menu .mbrand.haswm img{height:clamp(52px,8.6vh,88px)}.menu .mbrand.haswm img.mwm{height:clamp(44px,7.3vh,78px);width:auto}.menu .mbrand.haswm span{margin-top:4px}}
