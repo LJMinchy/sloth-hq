@@ -1163,7 +1163,7 @@ function vCups(){
    <div class="row" style="justify-content:space-between;margin-top:8px"><b class="big${low?' lowq':''}" style="font:700 28px Outfit,sans-serif">${Number(c.sets)||0} set${Number(c.sets)===1?'':'s'}${Number(c.loose)?' + '+Number(c.loose):''}</b><span class="meta tx">${n} pieces in total</span></div>
    ${c.notes?`<p class="meta tx" style="margin:6px 0 0">${esc(c.notes)}</p>`:''}
    <div class="acts"><button class="btn sm" data-act="broke" data-id="${c.id}">Sold<span class="tx"> one</span></button><button class="btn ghost sm" data-act="addset" data-id="${c.id}">+1 set<span class="tx"> of 4</span></button><button class="btn ghost sm" data-act="edit" data-col="cups" data-id="${c.id}">Edit</button></div>${who(c)}</div>`};
-  return `<div class="hero">${types.map(t=>{const n=tot(t),s=Math.floor(n/4),l=n%4;return `<div class="stat"><b>${s}</b>${s===1?'set':'sets'} of ${esc(t.toLowerCase())}s${l?' + '+l+' spare':''}</div>`}).join('')}</div>`+
+  return `<div class="hero">${types.map(t=>{const n=tot(t),s=Math.floor(n/4),l=n%4;return `<div class="stat"><b>${s}</b>${s===1?'set':'sets'} of ${esc(pl(t).toLowerCase())}${l?' + '+l+' spare':''}</div>`}).join('')}</div>`+
   (false?`<div class="${gcls()}">${types.flatMap(t=>S.cups.filter(c=>c.type===t).sort((a,b)=>String(a.colourway).localeCompare(String(b.colourway)))).map(CC).join('')}</div>`:types.map(t=>`<h2 class="sec">${esc(pl(t))}</h2><div class="${gcls()}" style="margin-bottom:22px">${S.cups.filter(c=>c.type===t).sort((a,b)=>String(a.colourway).localeCompare(String(b.colourway))).map(CC).join('')}</div>`).join(''));
 }
 function vStock(){return vStock1()+vRetail()}
