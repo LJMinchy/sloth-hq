@@ -56,6 +56,9 @@ main{padding:20px 0 60px}
 .sfold>summary{list-style:none;cursor:pointer}.sfold>summary::-webkit-details-marker{display:none}
 .sfold .chev{transition:transform .2s;opacity:.6}.sfold[open] .chev{transform:rotate(180deg)}
 .sfold[open]>summary{margin-bottom:6px}
+.colslots{display:flex;gap:10px;flex-wrap:wrap}.cslot{display:flex;align-items:center;gap:8px}.cslot[data-on="0"] input,.cslot[data-on="0"] [data-coldel],.cslot[data-on="1"] [data-coladd]{display:none}
+.cslot input[type=color]{width:56px;height:44px;padding:3px;border-radius:10px;cursor:pointer}
+.card.hasband{position:relative;overflow:hidden;padding-top:32px}.cband{position:absolute;left:0;right:0;top:0;height:18px}.tiles .card.hasband{padding-top:28px}.tiles .cband{height:16px}
 .szchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.szchips span{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mute)}.szchips span b{font-weight:700;color:var(--ink)}.szchips span.out{opacity:.5;text-decoration:line-through}
 .szpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:12px 0}.szpick .btn{flex-direction:column;display:flex;align-items:center;justify-content:center;min-height:62px;font-size:18px}.szpick .btn:disabled{opacity:.3;cursor:default}.szpick .btn small{font-size:12px;font-weight:500;opacity:.75}
 .grid.tiles{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -377,7 +380,7 @@ const F={
   {k:'notes',l:'Notes',t:'textarea',w:1},{k:'photo',l:'Photo',t:'photo',w:1}]},
  retail:{title:'retail bags',f:[
   {k:'roasterId',l:'Roaster',t:'select',o:rOpts,req:1},{k:'coffee',l:'Coffee',req:1,dl:'coffees'},
-  {k:'size',l:'Bag size',d:'250g',ph:'250g, 1kg…'},{k:'qty',l:'Bags on the shelf',t:'number',d:'0'},
+  {k:'size',l:'Bag size',d:'250g',ph:'250g, 1kg…'},{k:'colours',l:'Label / bag colour',t:'colours',w:1},{k:'qty',l:'Bags on the shelf',t:'number',d:'0'},
   {k:'price',l:'We sell each for',t:'number'},{k:'cost',l:'We pay per bag',t:'number'},
   {k:'lowAt',l:'Warn me below (bags)',t:'number',d:'3'},{k:'roastDate',l:'Roast date',t:'date'},
   {k:'notes',l:'Notes',t:'textarea',w:1},{k:'photo',l:'Photo (the bag)',t:'photo',w:1}]},
@@ -467,6 +470,7 @@ function openForm(col,id,preset){
   const fld0=f=>{const x=fld(f);return quick&&f.later?x.replace(/^<(label|div)/,'<$1 hidden'):x};
   const fld=f=>{const val=v(f.k);let inp;
     if(f.t==='stars'){const sv=sc5(val)||0;inp=`<div class="srow" style="grid-template-columns:auto 1fr;margin:0">${starPick(f.k,f.l,sv,'f-'+f.k)}<output id="o-${f.k}" class="meta">${sv?sv+' / 5':'tap a star'}</output></div>`;return `<div ${f.w?'style="grid-column:1/-1;margin-bottom:12px"':''}><span style="display:block;font-weight:600;font-size:14px;margin-bottom:4px">${esc(f.l)}</span>${inp}</div>`}
+    if(f.t==='colours'){const C=Array.isArray(val)?val:[];return `<div style="grid-column:1/-1;margin-bottom:12px"><span style="display:block;font-weight:600;font-size:14px;margin-bottom:4px">${esc(f.l)} <small class="meta" style="font-weight:400">up to 2, so the tile is easy to spot</small></span><div class="colslots">${[0,1].map(i=>`<div class="cslot" data-on="${C[i]?1:0}"><input type="color" name="col-${i}" value="${esc(C[i]||(i?'#f0e3d5':'#1d2740'))}" aria-label="Colour ${i+1}"><button type="button" class="linkbtn" data-coldel="${i}">Remove</button><button type="button" class="btn ghost sm" data-coladd="${i}">+ ${i?'Second colour':'Colour'}</button></div>`).join('')}</div></div>`}
     if(f.t==='sizes'){const SZ=Array.isArray(val)?val:[];return `<div style="grid-column:1/-1;margin-bottom:12px"><span style="display:block;font-weight:600;font-size:14px;margin-bottom:4px">Sizes <small class="meta" style="font-weight:400">for clothes. Leave empty for one-size items</small></span><div id="szrows">${SZ.map(([a,b])=>szrow(a,b)).join('')}</div><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="btn ghost sm" data-sz="clothes">+ XS–XXL</button><button type="button" class="btn ghost sm" data-sz="one">+ Add a size</button></div></div>`}
     if(f.t==='photo'){if(!assets)return '';inp=(val?`<img class="thumb" src="${photoUrl(val)}" alt=""><span style="font-weight:500;display:flex;gap:8px;align-items:center;margin-bottom:8px"><input type="checkbox" name="photo_rm" style="width:auto;min-height:0"> Remove photo</span>`:'')+`<input type="file" name="f-photo" accept="image/*">`}
     else if(f.all&&!item){const have=new Set(S.roasters.map(r=>r.name.toLowerCase().replace(/ \(example\)$/,'')));const K=KNOWN.filter(k=>!have.has(k[0].toLowerCase()));
@@ -492,6 +496,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-sz],[data-
   else{$('#szrows').insertAdjacentHTML('beforeend',szrow());const L=$('#szrows').lastElementChild;L&&L.querySelector('input').focus()}
   szSync()});
 document.addEventListener('input',e=>{if(e.target.name==='sz-q')szSync()});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-coladd],[data-coldel]');if(!t)return;const sl=t.closest('.cslot');
+  if(t.hasAttribute('data-coladd')){sl.dataset.on='1';const i=sl.querySelector('input');setTimeout(()=>{try{i.showPicker?i.showPicker():i.click()}catch(_){i.click()}},30)}else sl.dataset.on='0'});
 const RINFO=[['name','Roaster name','text'],['location','Town / city','text'],['region','Region','select'],['contact','Contact person','text'],['email','Email','email'],['phone','Phone','tel'],['website','Website','text'],['price','Typical price per kg','number'],['moq','Minimum order (kg)','number'],['lead','Lead time (days)','number']];
 function rinfoHtml(col){return `<details class="ai rinfo" id="rinfo"><summary>Roaster details <span class="meta" id="rimeta"></span></summary><p class="meta" style="margin:6px 0 10px">Anything you add here is saved to the roaster, so next time it’s already filled in.</p><div class="f2">${RINFO.filter(([k])=>!(col==='samples'&&k==='price')).map(([k,l,t])=>t==='select'?`<label data-rk="${k}"><span>${esc(l)}</span><select name="ri-${k}"><option value="">Pick a region</option>${regOpts()}</select></label>`:`<label data-rk="${k}"${k==='name'?' hidden style="grid-column:1/-1"':''}><span>${esc(l)}</span><input name="ri-${k}" autocomplete="off" type="${t}" ${t==='number'?'step="any" min="0" inputmode="decimal"':''} ${k==='website'?'inputmode="url" placeholder="https://"':''}></label>`).join('')}</div></details>`}
 function rinfoSrc(rid){rid=String(rid||'');if(rid==='new:')return {name:''};if(rid.startsWith('kn:')){const kn=KNOWN.find(k=>k[0]===rid.slice(3));return kn?{name:kn[0],location:kn[1],region:kn[2],website:kn[3]||''}:{}}const r=find('roasters',rid);return r?{...r,region:rRegion(r)}:{}}
@@ -620,7 +626,7 @@ $('#frm').addEventListener('change',e=>{if(formCtx&&formCtx.col==='price'){if(e.
 $('#frm').addEventListener('submit',async e=>{
   e.preventDefault();if(!formCtx)return;if(formCtx.col==='chk'){saveChk(e);return}if(formCtx.col==='cupsheet'){saveCup(e);return}if(formCtx.col==='recipe'){saveRecipe(e);return}if(formCtx.col==='price'){savePrice(e);return}if(formCtx.col==='house'){saveHouse(e);return}if(formCtx.col==='pin'){savePin(e);return}if(formCtx.col==='taste'){saveTaste(e);return}const {col,id}=formCtx,def=F[col];
   const o=id?{...strip(find(col,id)||{})}:{createdOn:today()};
-  for(const f of def.f){if(f.t==='photo')continue;if(f.t==='sizes'){const R=[...document.querySelectorAll('#szrows .szrow')].map(r=>[r.querySelector('[name=sz-s]').value.trim(),Math.max(0,Math.round(Number(r.querySelector('[name=sz-q]').value)||0))]).filter(r=>r[0]);o.sizes=R;continue}let x=FE()[f.k].value.trim();if(['coffee','origin','varietal','name','location'].includes(f.k))x=x.replace(/[\s.]+$/,'');if(f.t==='stars')x=Number(x)||'';else if(f.t==='number')x=x===''?'':Number(x);o[f.k]=x}
+  for(const f of def.f){if(f.t==='photo')continue;if(f.t==='colours'){o.colours=[0,1].map(i=>{const sl=document.querySelector(`#frm [name=col-${i}]`);return sl&&sl.closest('.cslot').dataset.on==='1'?sl.value:''}).filter(Boolean);continue}if(f.t==='sizes'){const R=[...document.querySelectorAll('#szrows .szrow')].map(r=>[r.querySelector('[name=sz-s]').value.trim(),Math.max(0,Math.round(Number(r.querySelector('[name=sz-q]').value)||0))]).filter(r=>r[0]);o.sizes=R;continue}let x=FE()[f.k].value.trim();if(['coffee','origin','varietal','name','location'].includes(f.k))x=x.replace(/[\s.]+$/,'');if(f.t==='stars')x=Number(x)||'';else if(f.t==='number')x=x===''?'':Number(x);o[f.k]=x}
   if(Array.isArray(o.sizes)&&o.sizes.length){o.qty=o.sizes.reduce((a,r)=>a+r[1],0);o.size=''}
   const fi=FE().photo,rm=e.target.elements.photo_rm;
   if(rm&&rm.checked)o.photo='';
@@ -781,7 +787,8 @@ function vRetail(){const t=today(),from=addDays(t,-30);
   return head+`<div class="${gcls()}">${L.map(x=>{const q=Number(x.qty)||0,lo=x.lowAt===''||x.lowAt==null?null:Number(x.lowAt),low=lo!=null&&q<lo;
    const sold=-(x.log||[]).filter(l=>l.n<0&&l.d>=from).reduce((a,l)=>a+l.n,0),first=(x.log||[]).find(l=>l.n<0),span=first?Math.min(30,Math.max(7,daysBetween(first.d,t)+1)):30,wk=sold/span*7;
    const pr=Number(x.price),co=Number(x.cost),m=pr&&co?pr-co:null;
-   return `<div class="card"><div class="row" style="justify-content:space-between"><h3 data-act="edit" data-col="retail" data-id="${x.id}">${esc(x.coffee)}${x.size?' <span class="meta">'+esc(x.size)+'</span>':''}</h3>${low?'<span class="tag bad">Low</span>':''}</div>
+   const cs=(x.colours||[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c)),band=cs.length?`<div class="cband" style="background:${cs.length>1?`linear-gradient(90deg,${cs[0]} 0 50%,${cs[1]} 50% 100%)`:cs[0]}"></div>`:'';
+   return `<div class="card${cs.length?' hasband':''}">${band}<div class="row" style="justify-content:space-between"><h3 data-act="edit" data-col="retail" data-id="${x.id}">${esc(x.coffee)}${x.size?' <span class="meta">'+esc(x.size)+'</span>':''}</h3>${low?'<span class="tag bad">Low</span>':''}</div>
    <div class="meta">${esc(rname(x.roasterId))}<span class="tx">${x.roastDate?' · roasted '+nice(x.roastDate):''}</span></div>${pic(x)}
    <div class="row" style="justify-content:space-between;margin-top:6px"><b class="big" style="font:700 28px Outfit,sans-serif">${q} bag${q===1?'':'s'}</b><span class="meta tx">${[pr?money(pr)+' each':'',m!=null?money(m)+' profit a bag':''].filter(Boolean).join(' · ')}</span></div>
    <div class="meta tx">${sold?`Sold ${sold} in the last 30 days${wk>0&&q?`, so about ${Math.max(1,Math.round(q/wk))} week${Math.round(q/wk)===1?'':'s'} left`:''}`:'No sales logged yet'}</div>
