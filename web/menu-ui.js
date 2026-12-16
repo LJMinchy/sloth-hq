@@ -17,6 +17,7 @@ const FAM=[
  ['#84b870',/herb|grass|green|cucumber|tomato|vegetal|savou?ry/],
  ['#b0577f',/wine|rum|whisk|brandy|liquor|boozy|ferment|cola|kombucha/]];
 const famColor=n=>{const l=n.toLowerCase();for(const [c,re] of FAM)if(re.test(l))return c;return '#e9c98f'};
+window.flavourColor=n=>famColor(String(n||''));
 const notesOf=s=>clean(s).split(/\s*(?:,|&|\+|\/|\band\b)\s*/i).map(x=>x.trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1));
 
 /* Origin → country on the coffee map */
@@ -36,6 +37,7 @@ function until(end){if(!end)return '';const t=new Date();t.setHours(0,0,0,0);con
   return 'Until <b>'+e.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'</b>'}
 const WORDS=['No','One','Two','Three','Four','Five'];
 
+window.flavourNotes=s=>notesOf(s||'');
 window.menuHTML=function(d){
   const h=d.house,G=d.guests||[],N=d.next||[],isSloth=/^sloth coffee/i.test(d.cafe||'Sloth Coffee Co');
   const today=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
