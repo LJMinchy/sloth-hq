@@ -502,6 +502,40 @@ dialog[open]::backdrop{animation:fadeIn .2s ease}
  .gstamp{width:76px;height:76px}
 }
 @media(min-width:601px) and (max-width:959px){.mast h2{font-size:40px}}
+
+/* masthead: time of day */
+.msky{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.msky .stars circle{fill:#f0e3d5;opacity:.35;animation:twinkle 3.6s ease-in-out infinite}
+.msky .hills{fill:#f0e3d5;opacity:.05}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.95}}
+.msloth{position:relative;z-index:1}
+.mcel{position:absolute;z-index:0;overflow:visible}
+.mcel.sun line{stroke:#f0e3d5;stroke-width:3;stroke-linecap:round;opacity:.45}
+.mcel.sun .disc{fill:#f0e3d5;opacity:.8}
+.mcel.sun .halo{fill:none;stroke:#f0e3d5;stroke-width:1;opacity:.25}
+.mcel.moon path{fill:#f0e3d5;opacity:.9}
+.mast.t-morning{background:linear-gradient(180deg,#3a4a72 0%,#26345a 55%,#1d2740 100%)}
+.mast.t-morning .mcel{width:34%;left:-26%;top:50%}
+.mast.t-morning.sway .mcel{animation:sunRise 2.6s var(--ease-out) both}
+@keyframes sunRise{from{transform:translateY(70%);opacity:.3}}
+.mast.t-afternoon{background:linear-gradient(160deg,#2f3e66 0%,#1d2740 70%)}
+.mast.t-afternoon .mcel{width:30%;left:-30%;top:14%}
+.mast.t-afternoon .rays{animation:raySpin 80s linear infinite}
+.mast.t-afternoon.sway .mcel{animation:sunIn 1.6s var(--ease-out) both}
+@keyframes sunIn{from{opacity:0;transform:scale(.8)}}
+@keyframes raySpin{to{transform:rotate(360deg)}}
+.mast.t-evening{background:linear-gradient(180deg,#0f1628 0%,#1a2440 100%)}
+.mast.t-evening::before{display:none}
+.mast.t-evening .mcel{width:20%;left:-22%;top:20%;transform:rotate(-18deg)}
+.mast.t-evening.sway .mcel{animation:moonIn 1.8s var(--ease-out) both}
+@keyframes moonIn{from{opacity:0;transform:translateY(24px) rotate(-34deg)}}
+.mast.t-evening .msloth{filter:brightness(.86)}
+.zz{position:absolute;left:8%;top:50%;z-index:2;font:700 22px var(--disp);color:#f0e3d5;pointer-events:none}
+.zz i{position:absolute;font-style:normal;opacity:0;animation:zzz 4.2s ease-out infinite}
+.zz i:nth-child(2){font-size:16px;animation-delay:1.4s}.zz i:nth-child(3){font-size:12px;animation-delay:2.8s}
+@keyframes zzz{0%{opacity:0;transform:translate(0,0)}20%{opacity:.85}100%{opacity:0;transform:translate(-22px,-48px)}}
+@media(max-width:600px){.mast.t-morning .mcel{left:-36%;top:36%;width:28%}.mast.t-afternoon .mcel{left:-38%;top:34%;width:26%}.mast.t-evening .mcel{left:-30%;top:38%;width:17%}.mast h2{font-size:29px}.zz{left:12%;top:54%}}
+@media(prefers-reduced-motion:reduce){.msky *,.mcel,.mcel *,.zz i{animation:none!important}.zz i:first-child{opacity:.7}}
 /* tablet portrait / small laptop: top bar with tabs */
 @media(min-width:601px) and (max-width:959px){
  header{padding-top:14px}
@@ -1441,7 +1475,8 @@ function vRotation(){
 const HEAD={
  recipes:()=>`<div class="bar"><h2>Recipes</h2><button class="btn" data-act="recipeadd">+ Add recipe</button></div>`,
  _recbar:()=>`${S.recipes.length>3?`<div class="bar recbar"><input id="recq" type="search" autocomplete="off" placeholder="Search coffee, roaster, notes…" value="${esc(recQ)}" style="flex:1 1 220px"><div class="row" style="gap:6px">${[['','All'],['e','Espresso'],['f','Filter'],['now','On now']].map(([v,l])=>`<button type="button" class="btn ${recF===v?'':'ghost'} sm" data-recf="${v}">${l}</button>`).join('')}</div></div>`:''}`,
- today:()=>{const h=new Date().getHours(),nm=(NAMES[myId]||'').split(' ')[0];let sway='';try{if(!sessionStorage.getItem('sloth-sway')){sessionStorage.setItem('sloth-sway','1');sway=' sway'}}catch(_){}return `<section class="mast${sway}"><div class="mtxt"><h2>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}${nm?',<br>'+esc(nm):''}</h2><p class="mdate">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</p><p class="msum" id="msum"></p></div><div class="mart" aria-hidden="true"><img src="sloth-engraving.png" alt="" class="msloth" width="348" height="283"></div></section><div class="row qrow" style="gap:8px"><button class="btn ghost" data-act="qr">${ic('qr')}QR code</button><button class="btn ghost" data-act="kiosk">${ic('screen')}Customer screen</button><span id="chkslot" style="display:contents">${chkBtn('open')}${chkBtn('close')}</span></div>`},
+ today:()=>{const h=new Date().getHours(),nm=(NAMES[myId]||'').split(' ')[0];let sway='';try{if(!sessionStorage.getItem('sloth-sway')){sessionStorage.setItem('sloth-sway','1');sway=' sway'}}catch(_){}const tod=h<12?'morning':h<18?'afternoon':'evening',sky=`<svg class="msky" viewBox="0 0 600 240" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${tod==='evening'?`<g class="stars">${[[330,34,1.6,0],[372,96,1.1,.8],[430,22,1.3,1.6],[300,128,1,2.2],[505,64,1.5,.4],[566,20,1.1,1.2],[290,60,1.2,2.8],[470,150,.9,1.9],[585,120,1,1]].map(([x,y,r,d])=>`<circle cx="${x}" cy="${y}" r="${r}" style="animation-delay:${d}s"/>`).join('')}</g>`:''}<path class="hills" d="M0,240 C120,196 220,214 330,200 C440,186 520,206 600,196 L600,240Z"/></svg>`,cel=tod==='evening'?`<svg class="mcel moon" viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0,-34 A34,34 0 1,0 30,16 A27,27 0 1,1 0,-34Z"/></svg>`:`<svg class="mcel sun" viewBox="-70 -70 140 140" aria-hidden="true"><g class="rays">${Array.from({length:12},(_,i)=>`<line x1="0" y1="-46" x2="0" y2="-60" transform="rotate(${i*30})"/>`).join('')}</g><circle r="34" class="disc"/><circle r="40" class="halo"/></svg>`;
+  return `<section class="mast t-${tod}${sway}">${sky}<div class="mtxt"><h2>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}${nm?',<br>'+esc(nm):''}</h2><p class="mdate">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</p><p class="msum" id="msum"></p></div><div class="mart" aria-hidden="true">${cel}<img src="sloth-engraving.png" alt="" class="msloth" width="348" height="283">${tod==='evening'?'<span class="zz"><i>z</i><i>z</i><i>z</i></span>':''}</div></section><div class="row qrow" style="gap:8px"><button class="btn ghost" data-act="qr">${ic('qr')}QR code</button><button class="btn ghost" data-act="kiosk">${ic('screen')}Customer screen</button><span id="chkslot" style="display:contents">${chkBtn('open')}${chkBtn('close')}</span></div>`},
  roasters:()=>`<div class="bar"><h2>Roasters</h2><button class="btn" data-act="add" data-col="roasters">Add roaster</button></div>
   <div class="bar"><div class="sw"><input id="rq" type="search" autocomplete="off" placeholder="Search name, origin, place, notes…" value="${esc(rSearch)}" aria-controls="sugg"><div id="sugg" class="sugg" role="listbox"></div></div>
   <div class="chips">${[['all','All'],['new','Not tried yet'],['tried','Tried'],['regular','Regulars']].map(([k,l])=>`<button class="chip ${rFilter===k?'on':''}" data-rf="${k}">${l}</button>`).join('')}</div></div>`,
