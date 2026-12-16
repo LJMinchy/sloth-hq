@@ -65,8 +65,9 @@ main{padding:20px 0 60px}
 .tiles .card{padding:12px 12px 10px;display:flex;flex-direction:column;gap:2px}
 .tiles .card h3{font-size:15px;line-height:1.25;cursor:pointer;overflow-wrap:anywhere}
 .tiles .card h3 .meta{display:block;font-size:12px;font-weight:500}
-.tiles .tx,.tiles .card .thumb,.tiles .card .who,.tiles .card [data-act=edit]:not(h3):not(.tedit){display:none}
+.tiles:not(.pics) .card .thumb,.tiles .tx,.tiles .card .who,.tiles .card [data-act=edit]:not(h3):not(.tedit){display:none}
 .tiles .card .tag.bad{display:none}.tiles .lowq{color:var(--cherry)}.tiles .lowq::after{content:' · low';font:600 12px Inter,system-ui,sans-serif;vertical-align:middle}.kick{display:none;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;font-weight:600;margin-bottom:2px}
+.tiles.pics .card .thumb{display:block;aspect-ratio:1/1;max-height:none;height:auto;margin:6px 0}
 .tedit{display:none}.tiles .card{position:relative}.tiles .tedit{display:flex;position:absolute;top:6px;right:6px;width:30px;height:30px;align-items:center;justify-content:center;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;z-index:1;padding:0}
 .tiles .card>.row:first-of-type{padding-right:30px}.tiles .card.hasband .tedit{top:22px}
 .tiles .card .big{font-size:22px!important}
@@ -456,9 +457,10 @@ const SOPEN=new Set();document.addEventListener('toggle',e=>{const d=e.target;if
 /* iPhone: a dialog auto-focuses its first field; a focused <select> then ignores the first tap. Don't start focus on a select. */
 {const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){sm.call(this);const ae=document.activeElement;if(ae&&ae.tagName==='SELECT'&&this.contains(ae))ae.blur()}}
 const ted=(c,i)=>`<button type="button" class="tedit" data-act="edit" data-col="${c}" data-id="${i}" aria-label="Edit"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+let TPICS=localStorage.getItem('sloth-tilepics')==='1';
 let TILES=localStorage.getItem('sloth-tiles')!=='0';
-const gcls=()=>TILES?'grid tiles':'grid';
-const viewBtn=()=>`<button class="btn ghost sm vbtn" data-act="tiles" title="Switch between a compact grid and full cards" aria-label="${TILES?'Show full cards':'Show compact grid'}">${TILES?'☰ Cards':'▦ Grid'}</button>`;
+const gcls=()=>TILES?'grid tiles'+(TPICS?' pics':''):'grid';
+const viewBtn=()=>`<span class="row" style="gap:6px;flex:none">${(TILES?`<button class="btn ${TPICS?'':'ghost'} sm vbtn" data-act="tilepics" aria-pressed="${TPICS}" title="Show photos on the tiles">Photos</button>`:'')+`<button class="btn ghost sm vbtn" data-act="tiles" title="Switch between a compact grid and full cards" aria-label="${TILES?'Show full cards':'Show compact grid'}">${TILES?'☰ Cards':'▦ Grid'}</button>`}</span>`;
 const who=o=>o.by||o.changedOn?`<div class="who">Last changed${o.by?' by <span data-who="'+esc(o.by)+'">someone</span>':''}${o.changedOn?' on '+nice(o.changedOn):''}</div>`:'';
 const pic=o=>o.photo?`<img class="thumb" loading="lazy" src="${photoUrl(o.photo)}" alt="Photo of ${esc(o.coffee||'')}">`:'';
 const strip=o=>{const c={...o};delete c.id;return c};
@@ -1160,7 +1162,7 @@ function vCups(){
    <div class="meta">${esc(c.brand||'HKliving')} · ${esc(c.type)}</div>${pic(c)}
    <div class="row" style="justify-content:space-between;margin-top:8px"><b class="big${low?' lowq':''}" style="font:700 28px Outfit,sans-serif">${Number(c.sets)||0} set${Number(c.sets)===1?'':'s'}${Number(c.loose)?' + '+Number(c.loose):''}</b><span class="meta tx">${n} pieces in total</span></div>
    ${c.notes?`<p class="meta tx" style="margin:6px 0 0">${esc(c.notes)}</p>`:''}
-   <div class="acts"><button class="btn ghost sm" data-act="broke" data-id="${c.id}"><span class="tx">One </span>broke</button><button class="btn ghost sm" data-act="addset" data-id="${c.id}">+1 set<span class="tx"> of 4</span></button><button class="btn ghost sm" data-act="edit" data-col="cups" data-id="${c.id}">Edit</button></div>${who(c)}</div>`};
+   <div class="acts"><button class="btn sm" data-act="broke" data-id="${c.id}">Sold<span class="tx"> one</span></button><button class="btn ghost sm" data-act="addset" data-id="${c.id}">+1 set<span class="tx"> of 4</span></button><button class="btn ghost sm" data-act="edit" data-col="cups" data-id="${c.id}">Edit</button></div>${who(c)}</div>`};
   return `<div class="hero">${types.map(t=>{const n=tot(t),s=Math.floor(n/4),l=n%4;return `<div class="stat"><b>${s}</b>${s===1?'set':'sets'} of ${esc(t.toLowerCase())}s${l?' + '+l+' spare':''}</div>`}).join('')}</div>`+
   (false?`<div class="${gcls()}">${types.flatMap(t=>S.cups.filter(c=>c.type===t).sort((a,b)=>String(a.colourway).localeCompare(String(b.colourway)))).map(CC).join('')}</div>`:types.map(t=>`<h2 class="sec">${esc(pl(t))}</h2><div class="${gcls()}" style="margin-bottom:22px">${S.cups.filter(c=>c.type===t).sort((a,b)=>String(a.colourway).localeCompare(String(b.colourway))).map(CC).join('')}</div>`).join(''));
 }
@@ -1296,6 +1298,7 @@ document.addEventListener('click',async e=>{
   if(e.target.closest&&e.target.closest('#themebtn')){const o=['','dark','light'],n=o[(o.indexOf(document.documentElement.dataset.theme||'')+1)%3];if(n)document.documentElement.dataset.theme=n;else delete document.documentElement.dataset.theme;try{n?localStorage.setItem('sloth-theme',n):localStorage.removeItem('sloth-theme')}catch(_){}$('#themelab').textContent=({light:'Light',dark:'Dark'})[n]||'Automatic';return}
   if(e.target.closest&&e.target.closest('#curbtn')){const c=['£','€','$','A$','NZ$','CA$'];const n=c[(c.indexOf(cur())+1)%c.length];S.settings.currency=n;if(db)try{await db.doc('settings/main').set({...S.settings})}catch(_){};const cl=$('#curlab');if(cl)cl.textContent=n;shell();return}
   const b=e.target.closest('[data-act]');if(!b)return;
+  if(b.dataset.act==='tilepics'){TPICS=!TPICS;localStorage.setItem('sloth-tilepics',TPICS?'1':'0');shell();return}
   if(b.dataset.act==='tiles'){TILES=!TILES;localStorage.setItem('sloth-tiles',TILES?'1':'0');shell();return}
   const {act,id,col,v}=b.dataset;
   if(act==='add')openForm(col);
@@ -1321,7 +1324,7 @@ document.addEventListener('click',async e=>{
     for(let i=0;i<20&&!find('stock',sid);i++)await new Promise(r=>setTimeout(r,150));if(find('stock',sid))openForm('stock',sid,{roastDate:''})}
   else if(act==='broke'||act==='addset'){const c=find('cups',id);let s=Number(c.sets)||0,l=Number(c.loose)||0;
     if(act==='addset')s++;else if(l>0)l--;else if(s>0){s--;l=3}else return;
-    if(await put('cups',id,{...strip(c),sets:s,loose:l}))toast(act==='addset'?'Added a set of 4':'Noted. '+(s*4+l)+' left')}
+    const prev=strip(c);if(await put('cups',id,{...strip(c),sets:s,loose:l,log:[...(c.log||[]),{d:today(),n:act==='addset'?4:-1}].slice(-200)}))toastUndo(act==='addset'?'Added a set of 4':'Sold one. '+(s*4+l)+' left',async()=>put('cups',id,prev))}
   else if(act==='kg'){const s=find('stock',id);const old=Number(s.kg||0),n=Math.max(0,+(old+Number(v)).toFixed(2));await put('stock',id,{...strip(s),kg:n,log:addLog(s,n-old)})}
   else if(act==='qty'){const s=find('supplies',id);const n=Math.max(0,(Number(s.qty)||0)+Number(v));await put('supplies',id,{...strip(s),qty:n})}
   else if(act==='signout'){await sbc.auth.signOut();location.reload();return}
