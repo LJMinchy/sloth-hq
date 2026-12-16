@@ -386,3 +386,18 @@ html.pi-lock,html.pi-lock body{overflow:hidden}
 .menu .ppfoot a{color:var(--cr);opacity:.85;font-weight:600;text-decoration:none;border-bottom:1px solid #f0e3d555;display:inline-block;margin-bottom:6px}
 .ppintro .pi-next:focus{outline:none}.ppintro .pi-next:focus-visible{outline:2px solid #e9c98f;outline-offset:3px}
 .ppintro:focus{outline:none}
+/* slide: badges */
+.ppintro .pi-badges{display:grid;grid-template-columns:repeat(3,92px);gap:12px}
+.ppintro .pi-bd{position:relative;height:104px;perspective:700px;opacity:0;transform:translateY(18px)}
+.ppintro .pi-bin{position:absolute;inset:0;transform-style:preserve-3d}
+.ppintro .pi-bf,.ppintro .pi-bb{position:absolute;inset:0;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.ppintro .pi-bf{background:#26304d;border:1px solid #f0e3d526}.ppintro .pi-bf span{font-size:26px;filter:grayscale(1);opacity:.5}
+.ppintro .pi-bd.sec .pi-bf span{font:700 30px Outfit,sans-serif;filter:none;color:var(--g);opacity:.7}
+.ppintro .pi-bb{background:linear-gradient(160deg,#4b4a5a,#28314f);border:1px solid #e9c98f88;transform:rotateY(180deg);box-shadow:0 14px 28px -14px #000c}
+.ppintro .pi-bb span{font-size:32px;line-height:1}.ppintro .pi-bb small{font:600 11px/1.2 Inter,sans-serif;padding:0 6px;text-align:center}
+.ppintro .on .pi-bd{animation:piUp .5s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.1s + var(--i)*.07s)}
+.ppintro .on .pi-bd:not(.sec) .pi-bin{animation:piFlip .8s cubic-bezier(.3,1.3,.5,1) forwards;animation-delay:calc(.75s + var(--i)*.16s)}
+.ppintro .on .pi-bd.sec .pi-bin{animation:piWobble 2.6s ease-in-out 1.9s infinite}
+@keyframes piFlip{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+@keyframes piWobble{0%,100%{transform:rotate(0)}10%{transform:rotate(-6deg)}20%{transform:rotate(5deg)}30%{transform:rotate(0)}}
+.menu .ppfoot .ppreplay{font-weight:500;border:0;opacity:.7;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#f0e3d540;margin:0}
