@@ -421,6 +421,87 @@ dialog h2{font-size:26px;letter-spacing:-.02em}
 .list.fold:not(:has(+.list.fold)){border-bottom-left-radius:10px;border-bottom-right-radius:10px;margin-bottom:10px}
 .tiles .tedit{width:36px;height:36px}.tiles .tedit::after{content:'';position:absolute;inset:-4px}
 .list.fold .cnt,.house small,.tag{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rule) 60%,transparent)}
+
+/* ===== Flourish pass ===== */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1)}
+.wmark{display:none}
+.hqt{display:inline}
+/* section headings: ledger double rule */
+.sec.tsec,.secrow,.vfold{border-top:3px double var(--rule)}
+.secrow .sec.tsec{border:0}
+.qrow+.secrow{margin-top:22px}
+/* Today masthead */
+.mast{position:relative;overflow:hidden;background:var(--brew);color:#f0e3d5;border-radius:14px;padding:30px 32px 28px;min-height:212px;display:flex;align-items:flex-end;margin-bottom:14px;isolation:isolate}
+.mast::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 140% at 88% 0%,#2b3a63 0%,transparent 60%)}
+.mast::after{content:'';position:absolute;inset:10px;border:1px solid #f0e3d524;border-radius:8px;pointer-events:none}
+.mtxt{position:relative;z-index:1;max-width:60%}
+.mast h2{font:700 46px/1 var(--disp);letter-spacing:-.02em;font-variation-settings:'opsz' 96;color:#f0e3d5;text-wrap:balance}
+.mdate{margin:12px 0 0;font-size:15px;opacity:.75}
+.msum{margin:4px 0 0;font-size:15px;font-weight:600;color:#f0e3d5;min-height:1.5em}
+.mart{position:absolute;right:24px;top:-34px;width:min(46%,380px);pointer-events:none}
+.msloth{display:block;width:100%;height:auto;transform-origin:72% 18%}
+.mast.sway .msloth{animation:slothSway 2.6s var(--ease-io) .15s both}
+@keyframes slothSway{0%{transform:rotate(-5deg)}35%{transform:rotate(3deg)}65%{transform:rotate(-1.4deg)}100%{transform:rotate(0)}}
+.qrow{margin-bottom:6px}
+.qrow .btn{background:var(--card)}
+/* guest labels: stamped */
+.gcard .gtop{align-items:flex-start;gap:14px}
+.gname{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.gstamp{flex:none;width:92px;height:92px;margin:-6px -6px -10px 0;transform:rotate(-9deg);color:#f0e3d5;opacity:.92}
+.gstamp .sr1{fill:none;stroke:currentColor;stroke-width:1.8}
+.gstamp .sr2{fill:none;stroke:currentColor;stroke-width:1;stroke-dasharray:2 2.4}
+.gstamp .st{fill:currentColor;font:700 7.6px Inter,sans-serif;letter-spacing:.06em}
+.gstamp .sn{fill:currentColor;font:800 25px var(--disp);font-variation-settings:'opsz' 96}
+.gstamp .sn2{font-size:15px;letter-spacing:.04em}
+.gstamp .sl{fill:currentColor;font:700 6.4px Inter,sans-serif;letter-spacing:.12em}
+.gcard .r .bw{display:inline-flex;align-items:center;gap:5px}
+.gcard .gbi{display:inline-flex}.gcard .gbi svg{width:14px;height:14px}
+.gchev{display:inline-flex;margin-left:12px;opacity:.7}.gchev .ic{width:20px;height:20px;transition:transform .2s var(--ease-out)}
+.gcard[open] .gchev .ic{transform:rotate(180deg)}
+.gcard[open] .fbc{display:inline-flex}
+.gcard{position:relative;overflow:hidden}
+.gcard::after{content:'';position:absolute;inset:8px;border:1px solid #f0e3d51c;border-radius:7px;pointer-events:none}
+/* figures with small units */
+.glance b small,.kgbig small{font:600 14px Inter,sans-serif;letter-spacing:0;margin-left:4px;opacity:.7}
+.kgbig{font:700 30px/1 var(--disp);letter-spacing:-.01em}
+/* motion: dialogs, toast, folds */
+dialog[open]{animation:dlgIn .26s var(--ease-out)}
+dialog[open]::backdrop{animation:fadeIn .2s ease}
+@keyframes dlgIn{from{opacity:0;transform:translateY(8px) scale(.97)}}
+@keyframes fadeIn{from{opacity:0}}
+.toast[style*="block"]{animation:toastIn .4s var(--ease-out)}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,14px)}}
+@supports(interpolate-size:allow-keywords){
+ :root{interpolate-size:allow-keywords}
+ details.gcard::details-content,details.sfold::details-content,details.list.fold::details-content,details.wk::details-content,details.vfold::details-content{block-size:0;overflow:hidden;transition:block-size .28s var(--ease-out),content-visibility .28s allow-discrete}
+ details.gcard[open]::details-content,details.sfold[open]::details-content,details.list.fold[open]::details-content,details.wk[open]::details-content,details.vfold[open]::details-content{block-size:auto}
+}
+/* checklist done: rubber stamp */
+.justdone{animation:stampIn .5s var(--ease-out)}
+.justdone .ic{animation:tickDraw .5s .12s var(--ease-out) both;stroke-dasharray:24;stroke-dashoffset:24}
+@keyframes stampIn{0%{transform:scale(1.18) rotate(-4deg);opacity:.4}55%{transform:scale(.96)}100%{transform:none}}
+@keyframes tickDraw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.mast.sway .msloth,.justdone,.justdone .ic,dialog[open],dialog[open]::backdrop,.toast[style*="block"]{animation:none}.justdone .ic{stroke-dashoffset:0}details::details-content{transition:none!important}}
+/* rail wordmark */
+@media(min-width:960px){
+ .top{display:contents}
+ .logo{display:none}
+ .wmark{display:block;order:0;width:156px;height:auto;margin:2px 0 4px 4px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ .top h1{font-size:0}
+ .top h1 .hqt{display:none}
+ .top h1 #me{font-size:12px}
+ .top h1 small{font-size:0;margin:2px 0 0}
+ .top h1 small::before{content:'Staff HQ';font:700 11px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+}
+@media(max-width:600px){
+ .mast{padding:22px 20px 20px;min-height:180px;border-radius:12px}
+ .mast h2{font-size:32px}
+ .mtxt{max-width:62%}
+ .mart{right:-18px;top:-10px;width:52%}
+ .mdate,.msum{font-size:14px}
+ .gstamp{width:76px;height:76px}
+}
+@media(min-width:601px) and (max-width:959px){.mast h2{font-size:40px}}
 /* tablet portrait / small laptop: top bar with tabs */
 @media(min-width:601px) and (max-width:959px){
  header{padding-top:14px}
@@ -468,7 +549,7 @@ dialog h2{font-size:26px;letter-spacing:-.02em}
 </head>
 <body>
 <header><div class="wrap">
-  <div class="top"><img src="logo.png" class="logo" draggable="false" oncontextmenu="return false" alt="Sloth Coffee Co logo" width="79" height="64"><h1>Sloth HQ<small id="cafe">Sloth Coffee Co</small><span id="me"></span></h1><span id="appslot"></span><button class="hdrbtn" data-act="menu" aria-label="Settings" id="menubtn" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Settings</span></button></div>
+  <div class="top"><img src="logo.png" class="logo" draggable="false" oncontextmenu="return false" alt="Sloth Coffee Co logo" width="79" height="64"><img src="wordmark-cream.png" class="wmark" alt="" width="159" height="70" draggable="false"><h1><span class="hqt">Sloth HQ</span><small id="cafe">Sloth Coffee Co</small><span id="me"></span></h1><span id="appslot"></span><button class="hdrbtn" data-act="menu" aria-label="Settings" id="menubtn" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Settings</span></button></div>
   <nav id="nav"></nav>
 </div></header>
 <main class="wrap" id="main"><div class="splash"><b>Sloth HQ</b><span>Brewing…</span></div></main>
@@ -595,6 +676,8 @@ const addLog=(s,delta)=>[...(s.log||[]),{d:today(),kg:+Number(delta).toFixed(2)}
 function runout(s){const from=addDays(today(),-28),L=(s.log||[]).filter(x=>x.kg<0&&x.d>=from);if(L.length<2)return null;
   const first=L.reduce((a,x)=>x.d<a?x.d:a,today()),span=Math.max(3,daysBetween(first,today())+1),rate=-L.reduce((a,x)=>a+x.kg,0)/span;if(!rate)return null;
   const days=Math.floor((Number(s.kg)||0)/rate),lead=Number((find('roasters',s.roasterId)||{}).lead)||0;return {rate,days,lead,on:addDays(today(),days),by:addDays(today(),days-lead)}}
+function gStamp(bw,left){const id='gsp'+bw,lab=(bw==='filter'?'FILTER':'ESPRESSO')+' GUEST · SLOTH COFFEE CO · ';
+  return `<svg class="gstamp" viewBox="0 0 100 100" role="img" aria-label="${left>0?left+(left===1?' day':' days')+' left':'Last day'}"><defs><path id="${id}" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><circle cx="50" cy="50" r="48" class="sr1"/><circle cx="50" cy="50" r="30" class="sr2"/><text class="st"><textPath href="#${id}" textLength="236" lengthAdjust="spacing">${lab}</textPath></text>${left>0?`<text x="50" y="57" text-anchor="middle" class="sn">${left}</text><text x="50" y="68" text-anchor="middle" class="sl">${left===1?'DAY LEFT':'DAYS LEFT'}</text>`:`<text x="50" y="55" text-anchor="middle" class="sn sn2">LAST</text><text x="50" y="66" text-anchor="middle" class="sl">DAY</text>`}</svg>`}
 function freshTrack(s){const f=fresh(s);if(!f)return '';const R=Number(S.settings.rest)||14,T=R+42,d=f[2];
   return `<div class="track fresh ${f[1]}" style="--r:${(R/T*100).toFixed(1)}%;--b:${((R+28)/T*100).toFixed(1)}%;--p:${(Math.min(d,T)/T*100).toFixed(1)}%" role="img" aria-label="${esc(f[0])}"><i></i></div><div class="tlab"><span>${esc(f[0])}</span><span>${d<R?'rest '+R+' days':d<=R+28?'best until '+nice(addDays(s.roastDate,R+28)):''}</span></div>`}
 function fresh(s){if(!s.roastDate)return null;const d=daysBetween(s.roastDate,today()),rest=Number(S.settings.rest)||14;if(d<0)return null;return d<rest?['Resting, ready '+nice(addDays(s.roastDate,rest)),'new',d]:d<=rest+28?['Ready to use (day '+d+')','good',d]:['Past its best (day '+d+')','bad',d]}
@@ -1039,7 +1122,7 @@ const GLANCE={
  retail:{l:'Retail bags on the shelf',go:'retail',f:()=>{const n=S.retail.reduce((a,x)=>a+(Number(x.qty)||0),0);return [n,n===1?'retail bag on the shelf':'retail bags on the shelf']}},
  urgent:{l:'Urgent things to sort',go:'',f:()=>{const n=attention().filter(a=>a[0]==='r').length;return [n,n===1?'urgent thing':'urgent things']}},
  rest:{l:'Bags still resting',go:'stock',f:()=>{const r=Number(S.settings.rest)||14,n=S.stock.filter(x=>{const f=fresh(x);return f&&f[2]<r&&Number(x.kg)>0}).length;return [n,n===1?'bag still resting':'bags still resting']}}};
-function glanceHTML(N,t){const P=glPick();return `<div class="secrow"><h2 class="sec tsec">At a glance</h2><button class="linkbtn" data-act="glanceedit">Customise</button></div>${P.length?`<div class="glance">${P.map(k=>{let v;try{v=GLANCE[k].f(N,t)}catch(_){v=['–','']}const g=GLANCE[k].go;return `<button type="button" class="gl" ${g?`data-go="${g}"`:''}><b>${v[0]}</b><span>${esc(v[1])}</span></button>`}).join('')}</div>`:'<p class="meta">Nothing picked. Tap Customise to choose some stats.</p>'}`}
+function glanceHTML(N,t){const P=glPick();return `<div class="secrow"><h2 class="sec tsec">At a glance</h2><button class="linkbtn" data-act="glanceedit">Customise</button></div>${P.length?`<div class="glance">${P.map(k=>{let v;try{v=GLANCE[k].f(N,t)}catch(_){v=['–','']}const g=GLANCE[k].go;const m=String(v[0]).match(/^([£$€]?[\d.,]+%?)\s+(.+)$/);return `<button type="button" class="gl" ${g?`data-go="${g}"`:''}><b>${m?`${m[1]}<small>${m[2]}</small>`:v[0]}</b><span>${esc(v[1])}</span></button>`}).join('')}</div>`:'<p class="meta">Nothing picked. Tap Customise to choose some stats.</p>'}`}
 function glanceDlg(){formCtx=null;const P=glPick(),rest=Object.keys(GLANCE).filter(k=>!P.includes(k));
   const row=(k,on)=>`<div class="glrow ${on?'on':''}" data-k="${k}"><label><input type="checkbox" ${on?'checked':''}> ${esc(GLANCE[k].l)}</label><span><button type="button" class="btn ghost sm" data-gm="-1" aria-label="Move up">↑</button><button type="button" class="btn ghost sm" data-gm="1" aria-label="Move down">↓</button></span></div>`;
   $('#frm').innerHTML=`<h2>At a glance</h2><p class="meta">Tick the stats you want and use the arrows to order them. Saved on this device.</p><div class="gllist">${P.map(k=>row(k,1)).join('')}${rest.map(k=>row(k,0)).join('')}</div>
@@ -1059,7 +1142,8 @@ const fmtC=n=>String(n).replace('-','−');
 const tempRange=f=>f.t==='freezer'?fmtC(tMax(f))+'°C or colder':'0–'+fmtC(tMax(f))+'°C';
 const chkToday=k=>S.checks.filter(c=>c.type===k&&c.date===today()).sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0];
 const hm=iso=>{try{return new Date(iso).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}catch(_){return ''}};
-function chkBtn(k){const d=chkToday(k),c=CHK[k];return `<button class="btn ghost ${d?'chkdone':''}" data-act="chk" data-v="${k}" ${d?`title="Done by ${esc(d.name||'someone')} at ${hm(d.at)}"`:''}>${ic(d?'check':c.ic)}${k==='open'?'Opening':'Closing'}${d?`<small>${hm(d.at)}</small>`:''}</button>`}
+let chkJust='';
+function chkBtn(k){const d=chkToday(k),c=CHK[k],j=chkJust===k;if(j)chkJust='';return `<button class="btn ghost ${d?'chkdone':''}${j?' justdone':''}" data-act="chk" data-v="${k}" ${d?`title="Done by ${esc(d.name||'someone')} at ${hm(d.at)}"`:''}>${ic(d?'check':c.ic)}${k==='open'?'Opening':'Closing'}${d?`<small>${hm(d.at)}</small>`:''}</button>`}
 function chkDlg(k){const c=CHK[k],d=chkToday(k);formCtx={col:'chk',id:k};
   const nm=(NAMES[myId]||'').trim();
   $('#frm').innerHTML=`<h2>${c.t}</h2><p class="meta">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}${d?` · last done by ${esc(d.name||'someone')} at ${hm(d.at)}`:''}. Items marked * are required.</p>
@@ -1081,7 +1165,7 @@ async function saveChk(e){const k=formCtx.id,c=CHK[k],el=e.target.elements,name=
   if(miss.length||(c.qc&&!qc)){const m=$('#chkmsg');m.innerHTML=`Still to do: ${esc([...miss,...(c.qc&&!qc?['espresso QC']:[])].join(', '))}. <button type="button" class="linkbtn" id="chkanyway">Save anyway</button>`;if(!saveChk.force)return}
   saveChk.force=false;const id=today()+'-'+k+'-'+uid().slice(0,6);
   const doc={type:k,date:today(),at:new Date().toISOString(),name,items,stock:c.stock.filter(x=>el['cs-'+x]&&el['cs-'+x].checked),qc,notes:el['c-notes'].value.trim(),missed:miss,temps,tempBad:bad,...(milkT!=null?{milkT}:{})};
-  if(await put('checks',id,doc)){chkToForm(doc);if(!S.checks.some(x=>x.id===id))S.checks.push({id,...doc});body();$('#dlg').close();toast(bad.length?`Saved. Check ${bad.join(', ')}: out of the safe range`:`${k==='open'?'Opening':'Closing'} checklist done. Thanks ${name.split(' ')[0]}!`)}}
+  if(await put('checks',id,doc)){chkToForm(doc);chkJust=k;if(!S.checks.some(x=>x.id===id))S.checks.push({id,...doc});body();$('#dlg').close();toast(bad.length?`Saved. Check ${bad.join(', ')}: out of the safe range`:`${k==='open'?'Opening':'Closing'} checklist done. Thanks ${name.split(' ')[0]}!`)}}
 function chkLog(){formCtx=null;const L=S.checks.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,60);
   $('#frm').innerHTML=`<h2>Checklist log</h2><p class="meta">Recent opening and closing checklists done in Sloth HQ. Each one is also sent to the Google Form, so the form’s spreadsheet keeps everything. Ones filled in on the Google Form directly aren’t shown here.</p>
    <div class="list">${L.length?L.map(c=>`<div class="att"><span class="dot ${c.tempBad&&c.tempBad.length?'r':c.missed&&c.missed.length?'':'g'}"></span><div><b>${c.type==='open'?'Opening':'Closing'} · ${esc(nice(c.date))} ${hm(c.at)}</b><div class="meta">${esc(c.name||'')}${c.temps&&Object.keys(c.temps).length?' · '+Object.entries(c.temps).map(([n,v])=>esc(n)+' '+v+'°C').join(', '):''}${c.milkT!=null?' · milk on delivery '+c.milkT+'°C':''}${c.qc?' · QC '+esc(c.qc):''}${c.tempBad&&c.tempBad.length?` · <b style="color:var(--cherry)">out of range: ${esc(c.tempBad.join(', '))}</b>`:''}${c.missed&&c.missed.length?' · missed: '+esc(c.missed.join(', ')):' · all done'}${c.notes?' · '+esc(c.notes):''}</div></div></div>`).join(''):'<div class="att"><div class="meta">None yet.</div></div>'}</div>
@@ -1129,15 +1213,16 @@ function vToday(){loadCmts();
     const i=shelfInfo('rotation',n.id),bits=[i.origin,i.varietal,i.process].filter(Boolean),st=S.stock.filter(x=>x.roasterId===n.roasterId&&ckey(x.coffee)===ckey(n.coffee)).reduce((a,x)=>a+(Number(x.kg)||0),0),left=daysBetween(t,n.end);
     const chips=[tidy(i.origin),tidy(i.process)].filter(Boolean),vr=tidy(i.varietal),lowAt=Math.max(0,...S.stock.filter(x=>x.roasterId===n.roasterId&&ckey(x.coffee)===ckey(n.coffee)).map(x=>Number(x.lowAt)||0)),low=st<=0?'out':st<lowAt?'low':'';
     const stockTxt=st<=0?'None in stock':+st.toFixed(2)+' kg left',daysTxt=left>0?left+(left===1?' day':' days')+' to go':'Last day';const runN=Math.max(1,daysBetween(n.start,n.end)+1),runD=Math.min(runN,Math.max(1,daysBetween(n.start,t)+1));
-    return `<details class="gcard" data-bw="${bw}" ${GOPEN[bw]?'open':''}><summary><div class="gtop"><h3>${esc(tidy(n.coffee)||'Guest coffee')}</h3>${ic('chev')}</div><div class="r"><b class="bw">${bw==='filter'?'Filter':'Espresso'}</b> ${esc(rname(n.roasterId))}${i.place?' · '+esc(i.place):''}</div>
+    return `<details class="gcard" data-bw="${bw}" ${GOPEN[bw]?'open':''}><summary><div class="gtop"><div class="gname"><h3>${esc(tidy(n.coffee)||'Guest coffee')}</h3><div class="r"><b class="bw">${window.brewIcon?window.brewIcon(bw,'gbi'):''}${bw==='filter'?'Filter':'Espresso'}</b> ${esc(rname(n.roasterId))}${i.place?' · '+esc(i.place):''}</div></div>${gStamp(bw,left)}</div>
      <div class="track run" style="--p:${(runD/runN*100).toFixed(1)}%" role="img" aria-label="Day ${runD} of ${runN}, ${daysTxt}"><i></i></div><div class="tlab"><span>Day ${runD} of ${runN}</span><span>${daysTxt} · swap ${nice(addDays(n.end,1))}</span></div>
-     <div class="gline"><span class="pill ${low}">${stockTxt}</span><span class="fbc">${ic('up')}${Number(n.up)||0} ${ic('down')}${Number(n.down)||0}</span></div></summary>
+     <div class="gline"><span class="pill ${low}">${stockTxt}</span><span class="fbc">${ic('up')}${Number(n.up)||0} ${ic('down')}${Number(n.down)||0}</span><span class="gchev">${ic('chev')}</span></div></summary>
      <div class="gbody">${chips.length?`<div class="chips">${chips.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}${vr?`<div class="vr">${esc(vr)}</div>`:''}
      ${i.notes?`<div class="tn"><div class="k">Tasting notes</div><p>${esc((window.menuClean||(x=>x))(i.notes))}</p><button class="linkbtn" data-act="taste" data-id="${n.id}">Edit</button></div>`:`<button class="btn ghost sm tadd" data-act="taste" data-id="${n.id}">+ Add tasting notes</button>`}
      ${cmtList(n.id)}${tasteList(n.id)}
      ${recipeBox(recipeFor(n.roasterId,n.coffee))}
      <div class="gacts"><button class="btn ghost sm" data-act="fb" data-v="up" data-id="${n.id}" aria-label="Liked it">${ic('up')}<b>${Number(n.up)||0}</b></button><button class="btn ghost sm" data-act="fb" data-v="down" data-id="${n.id}" aria-label="Not keen">${ic('down')}<b>${Number(n.down)||0}</b></button><button class="btn ghost sm" data-act="recipe" data-rid="${esc(n.roasterId)}" data-c="${esc(n.coffee||'')}">${ic('coffee')}<span>Recipe</span></button><button class="btn ghost sm" data-act="shelf" data-col="rotation" data-id="${n.id}">${ic('tag')}<span>Shelf</span></button></div></div></details>`};
   const hs=S.settings.house,stale=hs&&hs.season&&!hs.season.startsWith(seasonNow());
+  {const urg=A.filter(x=>x[0]==='r').length,todo=A.filter(x=>x[0]==='a').length,g=nowSlot.length,bits=[g?(g===1?'One guest':g===2?'Two guests':g+' guests')+' on the bar':'No guest on the bar',urg?urg+' urgent':'',todo?todo+' to do':''].filter(Boolean),txt=bits.join(' · ')+(urg||todo?'':'. All calm.');setTimeout(()=>{const m=$('#msum');if(m)m.textContent=txt},0)}
   const gl=glanceHTML(nowSlot,t);
   return `${gl}<h2 class="sec tsec">On the bar</h2><button type="button" class="house" data-act="house">${ic('coffee')}<span><small>House espresso</small>${hs&&hs.name?`<b>${esc([hs.roaster,hs.name].filter(Boolean).join(' '))}</b><i>${esc([hs.season,hs.origins].filter(Boolean).join(' · '))}</i>`:'<b>Set your house coffee</b>'}</span>${stale?'<em>New season? Update it</em>':''}</button><div class="guests">${usedBrews().map(gcard).join('')}</div><h2 class="sec tsec">What needs attention</h2>
   ${A.length?[['r','Urgent'],['a','To do'],['g','Good to know']].map(([c,l])=>{const L=A.filter(x=>x[0]===c);if(!L.length)return '';const op=c in AOPEN?AOPEN[c]:c==='r';
@@ -1335,7 +1420,7 @@ function vStock1(){
    return `<details class="card sfold" data-sid="${s.id}" ${SOPEN.has(s.id)?'open':''}><summary><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>${esc(s.coffee)}</h3><span class="row" style="gap:8px;flex:none">${low?'<span class="tag bad">Low</span>':''}<svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
    <div class="meta">${esc(rname(s.roasterId))}${s.roastDate?' · roasted '+nice(s.roastDate):''}</div>
    <div class="meter"><i class="${low?'low':''}" style="width:${pct}%"></i></div>
-   <div class="row" style="justify-content:space-between"><b style="font:700 28px var(--disp)">${+kg.toFixed(2)} kg</b><span class="meta">warns below ${esc(lo)} kg</span></div>${freshTrack(s)}</summary>
+   <div class="row" style="justify-content:space-between"><b class="kgbig">${+kg.toFixed(2)}<small>kg</small></b><span class="meta">warns below ${esc(lo)} kg</span></div>${freshTrack(s)}</summary>
    ${[s.origin,s.varietal,s.process&&PLAB(s.process)].filter(Boolean).length?`<div class="meta">${esc([s.origin,s.varietal,s.process&&PLAB(s.process)].filter(Boolean).join(' · '))}</div>`:''}
    ${pic(s)}
    ${(r=>r?`<div class="fc ${r.by<=addDays(today(),2)?'hot':''}">Using about ${+(r.rate*7).toFixed(1)} kg a week. Runs out around <b>${nice(r.on)}</b>${r.lead?`, so order by <b>${nice(r.by)}</b> (${r.lead}-day lead time)`:''}.</div>`:'<div class="meta" style="margin-top:6px">Tap −1 kg as you open bags and I’ll forecast when it runs out.</div>')(runout(s))}
@@ -1356,7 +1441,7 @@ function vRotation(){
 const HEAD={
  recipes:()=>`<div class="bar"><h2>Recipes</h2><button class="btn" data-act="recipeadd">+ Add recipe</button></div>`,
  _recbar:()=>`${S.recipes.length>3?`<div class="bar recbar"><input id="recq" type="search" autocomplete="off" placeholder="Search coffee, roaster, notes…" value="${esc(recQ)}" style="flex:1 1 220px"><div class="row" style="gap:6px">${[['','All'],['e','Espresso'],['f','Filter'],['now','On now']].map(([v,l])=>`<button type="button" class="btn ${recF===v?'':'ghost'} sm" data-recf="${v}">${l}</button>`).join('')}</div></div>`:''}`,
- today:()=>{const h=new Date().getHours(),nm=(NAMES[myId]||'').split(' ')[0];return `<div class="bar"><div class="greet" style="flex:1 1 220px"><h2>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}${nm?', '+esc(nm):''}</h2><div class="meta">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div></div><div class="row qrow" style="gap:8px"><button class="btn ghost" data-act="qr">${ic('qr')}QR code</button><button class="btn ghost" data-act="kiosk">${ic('screen')}Customer screen</button><span id="chkslot" style="display:contents">${chkBtn('open')}${chkBtn('close')}</span></div></div>`},
+ today:()=>{const h=new Date().getHours(),nm=(NAMES[myId]||'').split(' ')[0];let sway='';try{if(!sessionStorage.getItem('sloth-sway')){sessionStorage.setItem('sloth-sway','1');sway=' sway'}}catch(_){}return `<section class="mast${sway}"><div class="mtxt"><h2>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}${nm?',<br>'+esc(nm):''}</h2><p class="mdate">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</p><p class="msum" id="msum"></p></div><div class="mart" aria-hidden="true"><img src="sloth-engraving.png" alt="" class="msloth" width="348" height="283"></div></section><div class="row qrow" style="gap:8px"><button class="btn ghost" data-act="qr">${ic('qr')}QR code</button><button class="btn ghost" data-act="kiosk">${ic('screen')}Customer screen</button><span id="chkslot" style="display:contents">${chkBtn('open')}${chkBtn('close')}</span></div>`},
  roasters:()=>`<div class="bar"><h2>Roasters</h2><button class="btn" data-act="add" data-col="roasters">Add roaster</button></div>
   <div class="bar"><div class="sw"><input id="rq" type="search" autocomplete="off" placeholder="Search name, origin, place, notes…" value="${esc(rSearch)}" aria-controls="sugg"><div id="sugg" class="sugg" role="listbox"></div></div>
   <div class="chips">${[['all','All'],['new','Not tried yet'],['tried','Tried'],['regular','Regulars']].map(([k,l])=>`<button class="chip ${rFilter===k?'on':''}" data-rf="${k}">${l}</button>`).join('')}</div></div>`,
@@ -1609,7 +1694,7 @@ async function teamDlg(){formCtx=null;const {data,error}=await sbc.from('staff')
    ${admin?'<p class="meta" style="margin-top:16px">Customer screen PIN: <button type="button" class="linkbtn" data-act="pinchange">change it</button></p>':''}
    <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Close</button></div>`;if(!$('#dlg').open)$('#dlg').showModal()}
 /* Secret: tap the header sloth 5 times */
-{let taps=[];document.querySelector('header .logo').addEventListener('click',()=>{const n=Date.now();taps=taps.filter(x=>n-x<2500);taps.push(n);if(taps.length>=5){taps=[];openGame()}})}
+{let taps=[];document.querySelectorAll('header .logo,header .wmark').forEach(el=>el.addEventListener('click',()=>{const n=Date.now();taps=taps.filter(x=>n-x<2500);taps.push(n);if(taps.length>=5){taps=[];openGame()}}))}
 function openGame(){if($('#gameframe'))return;const f=document.createElement('iframe');f.id='gameframe';f.src='game.html?v='+Date.now();f.title='Sloth Sprint';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100;background:#1d2740';document.body.append(f);f.focus()}
 addEventListener('message',async e=>{const f=$('#gameframe');if(!f||e.source!==f.contentWindow)return;const d=e.data||{};
   if(d==='sloth-game-close'){f.remove();return}

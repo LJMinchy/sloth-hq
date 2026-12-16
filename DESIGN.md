@@ -32,3 +32,10 @@ Thin ruled timelines with a today notch.
 
 ## Motion
 Buttons press to 0.97 scale; hover tints at 150ms. Reduced motion is respected by the existing rules.
+
+## Flourish pass (2026-12-16)
+- Rail top: the café's real "SLOTH coffee co." wordmark (web/wordmark-cream.png) with a tracked "Staff HQ" label; tapping it 5 times still opens Sloth Sprint. The small logo shows on phone and tablet portrait.
+- Today masthead: navy panel with an inset hairline frame, the greeting set large, the date, a live summary ("Two guests on the bar · 1 urgent · 6 to do") and the engraved sloth (web/sloth-engraving.png, cut from icon-512.png) hanging from the top edge. The sloth sways once per session (2.6s, ease-in-out), not on every visit.
+- Guest labels: an inset hairline frame and a rubber-stamp roundel (gStamp) that reads "ESPRESSO/FILTER GUEST · SLOTH COFFEE CO" around the days left. The brew icon comes from menu-ui.js.
+- Section rules are ledger double rules. Figures have small units ("6 days", "1.4 kg").
+- Motion (Emil gate): dialogs rise 8px and scale from 0.97 (260ms, ease-out); toasts slide up (400ms); folds open smoothly where interpolate-size is supported; a finished opening or closing checklist button stamps in and draws its tick, once. Reduced motion turns all of it off.
