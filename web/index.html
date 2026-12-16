@@ -152,7 +152,7 @@ pre.mail{white-space:pre-wrap;background:var(--card);border:1px solid var(--line
 .sugg button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;min-height:44px}
 .sugg button:last-child{border:0}
 #nsugg{max-height:320px;overflow-y:auto}
-#tasugg{display:block;max-height:240px;overflow-y:auto}label.tah{position:relative}#tasugg mark{background:none;color:inherit;font-weight:700}
+#tasugg{display:block;max-height:240px;overflow-y:auto}.sugg{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}label.tah{position:relative}#tasugg mark{background:none;color:inherit;font-weight:700}
 .sh{position:sticky;top:0;background:var(--brew);color:var(--brewink);font-size:13px;font-weight:600;padding:6px 14px}.sugg button:hover,.sugg button:focus{background:var(--amberbg)}
 .filled{background:var(--leafbg)!important;transition:background .6s}
 details.ai{background:var(--card);border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px}
@@ -892,7 +892,8 @@ function autoFill(col,changed,quiet){
   if(done.length&&!quiet)toast('Filled in '+done.join(', ')+' for you');
   if(changed==='roasterId'&&el.coffee&&el.coffee.value.trim()&&col!=='samples')autoFill(col,'coffee',true);
 }
-document.addEventListener('pointerdown',e=>{if(e.target.closest('.sugg'))e.preventDefault()});
+/* keep the input focused when a list item is clicked with a mouse; on touch, preventDefault here stops iOS from scrolling the list */
+document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.target.closest('.sugg'))e.preventDefault()});
 /* Typeahead for any input with a datalist: shows a tappable list (iPhone Safari hides datalists). Comma-aware for multi values. */
 const TA={el:null};
 function taSeg(v){const i=v.lastIndexOf(',');return {pre:i<0?'':v.slice(0,i+1)+' ',q:(i<0?v:v.slice(i+1)).trim()}}
