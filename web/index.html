@@ -65,7 +65,9 @@ main{padding:20px 0 60px}
 .tiles .card{padding:12px 12px 10px;display:flex;flex-direction:column;gap:2px}
 .tiles .card h3{font-size:15px;line-height:1.25;cursor:pointer;overflow-wrap:anywhere}
 .tiles .card h3 .meta{display:block;font-size:12px;font-weight:500}
-.tiles .tx,.tiles .card .thumb,.tiles .card .who,.tiles .card [data-act=edit]:not(h3){display:none}
+.tiles .tx,.tiles .card .thumb,.tiles .card .who,.tiles .card [data-act=edit]:not(h3):not(.tedit){display:none}
+.tedit{display:none}.tiles .card{position:relative}.tiles .tedit{display:flex;position:absolute;top:6px;right:6px;width:30px;height:30px;align-items:center;justify-content:center;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;z-index:1;padding:0}
+.tiles .card>.row:first-of-type{padding-right:30px}.tiles .card.hasband .tedit{top:22px}
 .tiles .card .big{font-size:22px!important}
 .tiles .card .acts{margin-top:auto;padding-top:8px;gap:6px;flex-wrap:nowrap}
 .tiles .card .acts .btn{flex:1;padding-left:6px;padding-right:6px;justify-content:center}
@@ -452,6 +454,7 @@ const find=(col,id)=>S[col].find(x=>x.id===id);
 const SOPEN=new Set();document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('sfold')){d.open?SOPEN.add(d.dataset.sid):SOPEN.delete(d.dataset.sid)}},true);
 /* iPhone: a dialog auto-focuses its first field; a focused <select> then ignores the first tap. Don't start focus on a select. */
 {const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){sm.call(this);const ae=document.activeElement;if(ae&&ae.tagName==='SELECT'&&this.contains(ae))ae.blur()}}
+const ted=(c,i)=>`<button type="button" class="tedit" data-act="edit" data-col="${c}" data-id="${i}" aria-label="Edit"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
 let TILES=localStorage.getItem('sloth-tiles')!=='0';
 const gcls=()=>TILES?'grid tiles':'grid';
 const viewBtn=()=>`<button class="btn ghost sm vbtn" data-act="tiles" title="Switch between a compact grid and full cards" aria-label="${TILES?'Show full cards':'Show compact grid'}">${TILES?'☰ Cards':'▦ Grid'}</button>`;
@@ -788,7 +791,7 @@ function vRetail(){const t=today(),from=addDays(t,-30);
    const sold=-(x.log||[]).filter(l=>l.n<0&&l.d>=from).reduce((a,l)=>a+l.n,0),first=(x.log||[]).find(l=>l.n<0),span=first?Math.min(30,Math.max(7,daysBetween(first.d,t)+1)):30,wk=sold/span*7;
    const pr=Number(x.price),co=Number(x.cost),m=pr&&co?pr-co:null;
    const cs=(x.colours||[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c)),band=cs.length?`<div class="cband" style="background:${cs.length>1?`linear-gradient(90deg,${cs[0]} 0 50%,${cs[1]} 50% 100%)`:cs[0]}"></div>`:'';
-   return `<div class="card${cs.length?' hasband':''}">${band}<div class="row" style="justify-content:space-between"><h3 data-act="edit" data-col="retail" data-id="${x.id}">${esc(x.coffee)}${x.size?' <span class="meta">'+esc(x.size)+'</span>':''}</h3>${low?'<span class="tag bad">Low</span>':''}</div>
+   return `<div class="card${cs.length?' hasband':''}">${band}${ted('retail',x.id)}<div class="row" style="justify-content:space-between"><h3 data-act="edit" data-col="retail" data-id="${x.id}">${esc(x.coffee)}${x.size?' <span class="meta">'+esc(x.size)+'</span>':''}</h3>${low?'<span class="tag bad">Low</span>':''}</div>
    <div class="meta">${esc(rname(x.roasterId))}<span class="tx">${x.roastDate?' · roasted '+nice(x.roastDate):''}</span></div>${pic(x)}
    <div class="row" style="justify-content:space-between;margin-top:6px"><b class="big" style="font:700 28px Outfit,sans-serif">${q} bag${q===1?'':'s'}</b><span class="meta tx">${[pr?money(pr)+' each':'',m!=null?money(m)+' profit a bag':''].filter(Boolean).join(' · ')}</span></div>
    <div class="meta tx">${sold?`Sold ${sold} in the last 30 days${wk>0&&q?`, so about ${Math.max(1,Math.round(q/wk))} week${Math.round(q/wk)===1?'':'s'} left`:''}`:'No sales logged yet'}</div>
@@ -1010,7 +1013,7 @@ function vMerch(col='merch'){const L0=S[col],TY=col==='gear'?GEART:MERCHT,what=c
   const tot=L0.reduce((a,m)=>a+sold(m)*(Number(m.price)||0),0);
   return `<div class="hero">${types.map(x=>{const L=L0.filter(m=>(m.type||'Other')===x);return `<div class="stat"><b>${L.reduce((a,m)=>a+(Number(m.qty)||0),0)}</b>${esc(/^[A-Z0-9]+\d/.test(x)?pl(x):pl(x).toLowerCase())} in stock<small>${L.reduce((a,m)=>a+sold(m),0)} sold in 30 days</small></div>`}).join('')}${tot?`<div class="stat"><b>${money(tot)}</b>${what} sales in 30 days</div>`:''}</div>`+
   types.map(x=>`<h2 class="sec">${esc(pl(x))}</h2><div class="${gcls()}" style="margin-bottom:22px">${L0.filter(m=>(m.type||'Other')===x).sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(m=>{const q=Number(m.qty)||0,lo=m.lowAt===''||m.lowAt==null?null:Number(m.lowAt),low=lo!=null&&q<lo,pr=Number(m.price),co=Number(m.cost),n=sold(m);
-   return `<div class="card"><div class="row" style="justify-content:space-between"><h3 data-act="edit" data-col="${col}" data-id="${m.id}">${esc(m.name||(col==='gear'?'Model to add':'Design to add'))}</h3>${low?'<span class="tag bad">Low</span>':''}</div>
+   return `<div class="card">${ted(col,m.id)}<div class="row" style="justify-content:space-between"><h3 data-act="edit" data-col="${col}" data-id="${m.id}">${esc(m.name||(col==='gear'?'Model to add':'Design to add'))}</h3>${low?'<span class="tag bad">Low</span>':''}</div>
    <div class="meta">${[m.size,m.supplier].filter(Boolean).map(esc).join(' · ')||(m.sizes&&m.sizes.length?'':'&nbsp;')}</div>${m.sizes&&m.sizes.length?`<div class="szchips">${m.sizes.map(([a,b])=>`<span class="${b?'':'out'}">${esc(a)} <b>${b}</b></span>`).join('')}</div>`:''}${pic(m)}
    <div class="row" style="justify-content:space-between;margin-top:6px"><b class="big" style="font:700 28px Outfit,sans-serif">${q} left</b><span class="meta tx">${[pr?money(pr)+' each':'',pr&&co?money(pr-co)+' profit':''].filter(Boolean).join(' · ')}</span></div>
    <div class="meta tx">${n?'Sold '+n+' in the last 30 days':'No sales logged yet'}</div>
@@ -1022,7 +1025,7 @@ function vSupplies(){
   if(!S.supplies.length)return '<div class="empty">Nothing here yet.<div class="acts" style="justify-content:center"><button class="btn" data-act="usual">Add the usual café items</button></div></div>';
   const L=S.supplies.slice().sort((a,b)=>{const la=a.lowAt!==''&&a.lowAt!=null&&Number(a.qty)<Number(a.lowAt),lb=b.lowAt!==''&&b.lowAt!=null&&Number(b.qty)<Number(b.lowAt);return (lb-la)||String(a.name).localeCompare(String(b.name))});
   return `<div class="${gcls()}">${L.map(x=>{const low=x.lowAt!==''&&x.lowAt!=null&&Number(x.qty)<Number(x.lowAt);
-   return `<div class="card"><div class="row" style="justify-content:space-between"><h3 data-act="edit" data-col="supplies" data-id="${x.id}">${esc(x.name)}</h3>${low?'<span class="tag bad">Low</span>':''}</div>
+   return `<div class="card">${ted('supplies',x.id)}<div class="row" style="justify-content:space-between"><h3 data-act="edit" data-col="supplies" data-id="${x.id}">${esc(x.name)}</h3>${low?'<span class="tag bad">Low</span>':''}</div>
    <div class="meta">${x.supplier?esc(x.supplier):'&nbsp;'}</div>
    <div class="row" style="justify-content:space-between;margin-top:6px"><b class="big" style="font:700 28px Outfit,sans-serif">${esc(x.qty)} <span style="font-size:16px">${esc(x.unit||'')}</span></b><span class="meta tx">${x.lowAt!==''&&x.lowAt!=null?'warns below '+esc(x.lowAt):'no warning set'}</span></div>
    ${x.notes?`<p class="meta tx" style="margin:6px 0 0">${esc(x.notes)}</p>`:''}
@@ -1142,7 +1145,7 @@ function vCups(){
   const types=uniq([...CUPT.filter(t=>S.cups.some(c=>c.type===t)),...S.cups.map(c=>c.type||'Other')]);
   return `<div class="hero">${types.map(t=>{const n=tot(t),s=Math.floor(n/4),l=n%4;return `<div class="stat"><b>${s}</b>${s===1?'set':'sets'} of ${esc(t.toLowerCase())}s${l?' + '+l+' spare':''}</div>`}).join('')}</div>`+
   types.map(t=>`<h2 class="sec">${esc(t)}s</h2><div class="${gcls()}" style="margin-bottom:22px">${S.cups.filter(c=>c.type===t).sort((a,b)=>String(a.colourway).localeCompare(String(b.colourway))).map(c=>{const n=pcs(c),lo=c.lowAt===''||c.lowAt==null?0:Number(c.lowAt),low=lo&&n<lo;
-   return `<div class="card"><div class="row" style="justify-content:space-between"><h3 data-act="edit" data-col="cups" data-id="${c.id}">${esc(c.colourway||'Colourway to add')}</h3>${low?'<span class="tag bad">Low</span>':''}</div>
+   return `<div class="card">${ted('cups',c.id)}<div class="row" style="justify-content:space-between"><h3 data-act="edit" data-col="cups" data-id="${c.id}">${esc(c.colourway||'Colourway to add')}</h3>${low?'<span class="tag bad">Low</span>':''}</div>
    <div class="meta">${esc(c.brand||'HKliving')} · ${esc(c.type)}</div>${pic(c)}
    <div class="row" style="justify-content:space-between;margin-top:8px"><b class="big" style="font:700 28px Outfit,sans-serif">${Number(c.sets)||0} set${Number(c.sets)===1?'':'s'}${Number(c.loose)?' + '+Number(c.loose):''}</b><span class="meta tx">${n} pieces in total</span></div>
    ${c.notes?`<p class="meta tx" style="margin:6px 0 0">${esc(c.notes)}</p>`:''}
