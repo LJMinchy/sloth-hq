@@ -249,3 +249,51 @@
 .menu .ppsnote{font-size:12.5px;opacity:.65;margin:10px 2px 6px}
 .menu .ppkeep.ppfold p{margin-top:10px}
 .menu .ppcc span i{font-style:normal;font-weight:500;opacity:.8}
+
+/* ===== Passport v2: premium cover + grouped list ===== */
+.menu .pp2{display:flex;flex-direction:column;gap:14px;width:100%;max-width:560px;margin:0 auto}
+.menu .pp2 .pphead{margin-bottom:-2px}
+.menu .ppcover{position:relative;text-align:center;padding:20px 20px 0;border-radius:26px;overflow:hidden;
+ background:radial-gradient(120% 70% at 50% 0%,#33426a 0%,#232e4c 45%,#1a2239 100%);border:1px solid #e9c98f59;box-shadow:0 24px 48px -24px #000c,inset 0 1px 0 #f0e3d521}
+.menu .ppcover::before{content:'';position:absolute;inset:7px;border:1px solid #e9c98f24;border-radius:20px;pointer-events:none}
+.menu .ppcv-top{display:flex;justify-content:space-between;font:600 10px Inter,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#e9c98f;opacity:.8;margin:2px 6px 16px}
+.menu .ppcover .ppemb{display:block;margin:0 auto;filter:drop-shadow(0 8px 18px #0008)}
+.menu .ppcv-name{font:500 12px Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;opacity:.6;margin-top:14px}
+.menu .ppcv-rank{font:700 31px/1.1 Outfit,sans-serif;margin:6px 0 14px;background:linear-gradient(180deg,#f8e8c4 10%,#d8ad62 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.menu .ppcv-name+.ppcv-rank{margin-top:2px}
+.menu .ppcv-prog{height:3px;max-width:220px;margin:0 auto;background:#f0e3d51c;border-radius:3px;overflow:hidden}
+.menu .ppcv-prog i{display:block;height:100%;background:linear-gradient(90deg,#d8ad62,#f8e8c4);border-radius:3px}
+.menu .ppcv-xp{font-size:12.5px;opacity:.65;margin:9px 0 20px}.menu .ppcv-xp b{color:#e9c98f;font-weight:600}
+.menu .ppcv-stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #e9c98f2b;margin:0 -20px;background:#0000001a}
+.menu .ppcv-stats div{padding:12px 0 14px;display:flex;flex-direction:column;gap:2px}.menu .ppcv-stats div+div{border-left:1px solid #e9c98f1f}
+.menu .ppcv-stats b{font:600 21px/1 Outfit,sans-serif}.menu .ppcv-stats span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.55}
+.menu .ppcv-pad{height:2px}
+.menu .ppacts2{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:10px}
+.menu .ppa{display:flex;align-items:center;justify-content:center;gap:9px;height:50px;border-radius:15px;border:1px solid var(--hair);background:#f0e3d508;color:var(--cr);font:600 14.5px Inter,sans-serif;cursor:pointer;padding:0 12px}
+.menu .ppa .ppi{width:19px;height:19px;color:#e9c98f;flex:none}.menu .ppa small{font-weight:500;opacity:.55;margin-left:3px}
+.menu .ppa.locked{cursor:default;opacity:.55}.menu .ppa:disabled{opacity:.6}
+.menu .ppgroup{border:1px solid var(--hair);border-radius:22px;background:#f0e3d506;overflow:hidden}
+.menu .ppgroup>.ppfold{padding:0 16px;gap:10px;margin:0!important;border:0}
+.menu .ppgroup>.ppfold+.ppfold{border-top:1px solid var(--hair)}
+.menu .ppgroup>.ppfold>summary.ppbadgebtn{border:0;background:none;border-radius:0;padding:13px 0;margin:0;gap:14px}
+.menu .ppgroup>.ppfold[open]{padding-bottom:16px}
+.menu .ppgroup .ppbic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#e9c98f14;color:#e9c98f;border:1px solid #e9c98f26;flex:none}
+.menu .ppgroup .ppbic .ppi{width:20px;height:20px}
+.menu .ppgroup .ppbt b{font:600 16px/1.25 Outfit,sans-serif}.menu .ppgroup .ppbt small{font-size:12.5px;opacity:.55}
+.menu .ppgroup .ppchev{opacity:.4}
+.menu .ppgroup .ppkeep{border-top:1px solid var(--hair);padding-top:0}
+.menu .ppgroup .ppladder{margin:0}.menu .ppgroup .ppladder ol{margin:0}
+.menu .ppgroup .ppladder li b{font:600 15px/1.2 Outfit,sans-serif;display:block}
+.menu .ppgroup .ppladder p{font-size:12px;opacity:.55;text-align:center;margin:10px 0 0}
+.menu .pp2 .ppempty{margin:4px auto}
+.menu .pp2 .ppfoot{margin-top:4px}
+.menu .ppcv-stats{margin:0 -13px 7px;border-radius:0 0 19px 19px;border-top-color:#e9c98f24}
+.menu .ppcover{background-image:repeating-radial-gradient(circle at 50% 118px,#e9c98f0d 0 1px,transparent 1px 9px),radial-gradient(120% 70% at 50% 0%,#33426a 0%,#232e4c 45%,#1a2239 100%)}
+.menu .ppgroup>.ppfold>summary.ppbadgebtn{padding:12px 0}
+.menu .ppck{display:block;width:18px;height:18px;border-radius:50%;border:1.5px solid #e9c98f80}
+.menu .ppck.on{background:#e9c98f;border-color:#e9c98f;position:relative}.menu .ppck.on::after{content:'';position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid #1d2740;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.menu .ppgroup .ppconts{gap:0;margin-top:4px}
+.menu .ppgroup .ppcont{border:0;border-top:1px solid var(--hair);border-radius:0;padding:11px 2px}
+.menu .ppgroup .ppfam>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;font-size:14px}
+.menu .ppgroup .ppfam>div>span:first-child,.menu .ppgroup .ppfam>div>:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu .ppgroup .ppch{font-size:13.5px}.menu .ppgroup .ppch b{font-size:13.5px}
