@@ -595,6 +595,7 @@ dialog[open]::backdrop{animation:fadeIn .2s ease}
 .fldots{list-style:none;margin:6px 0 4px;padding:0;display:flex;flex-direction:column;gap:5px}.fldots li{display:grid;grid-template-columns:8px 1fr auto;gap:8px;align-items:center;font-size:14px;position:relative;padding:2px 0}.fldots li::after{content:'';position:absolute;left:16px;bottom:-1px;height:2px;width:calc(100% - 16px);transform-origin:left;transform:scaleX(var(--w));background:var(--c);opacity:.45;border-radius:2px}.fldots b{font-size:12px;opacity:.7}
 .tpicks{margin-top:8px}
 .msloth{aspect-ratio:1662/1164}svg.msloth{overflow:visible}.mart:has(.msph) .zz{display:none}
+.srow output{white-space:nowrap;flex:none}.srow.sov{padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--rule)}.srow.sov>span{font-weight:700}
 </style>
 </head>
 <body>
@@ -737,7 +738,7 @@ function freshTrack(s){const f=fresh(s);if(!f)return '';const R=Number(S.setting
 function fresh(s){if(!s.roastDate)return null;const d=daysBetween(s.roastDate,today()),rest=Number(S.settings.rest)||14;if(d<0)return null;return d<rest?['Resting, ready '+nice(addDays(s.roastDate,rest)),'new',d]:d<=rest+28?['Ready to use (day '+d+')','good',d]:['Past its best (day '+d+')','bad',d]}
 const CA=[['sw','Sweetness'],['ac','Acidity'],['bo','Body'],['ba','Balance'],['fi','Finish']];
 function team(s){const T=Object.values(s.tasting||{});if(!T.length)return null;const avg={};CA.forEach(([k])=>{const v=T.map(t=>Number(t[k])).filter(x=>x>0);avg[k]=v.length?v.reduce((a,b)=>a+b,0)/v.length:0});
-  const all=CA.map(([k])=>avg[k]).filter(Boolean);const pk={};T.forEach(t=>(t.picks||[]).forEach(n=>pk[n]=(pk[n]||0)+1));return {n:T.length,avg,picks:Object.entries(pk).sort((a,b)=>b[1]-a[1]),overall:all.length?all.reduce((a,b)=>a+b,0)/all.length:0,yes:T.filter(t=>t.serve==='yes').length,maybe:T.filter(t=>t.serve==='maybe').length}}
+  const all=CA.map(([k])=>avg[k]).filter(Boolean),ovs=T.map(t=>Number(t.ov)).filter(x=>x>0);const pk={};T.forEach(t=>(t.picks||[]).forEach(n=>pk[n]=(pk[n]||0)+1));return {n:T.length,avg,picks:Object.entries(pk).sort((a,b)=>b[1]-a[1]),overall:ovs.length?ovs.reduce((a,b)=>a+b,0)/ovs.length:all.length?all.reduce((a,b)=>a+b,0)/all.length:0,ovn:ovs.length,yes:T.filter(t=>t.serve==='yes').length,maybe:T.filter(t=>t.serve==='maybe').length}}
 const coffeeOrigin=r=>{if(r.origin)return r.origin;const c=String(r.coffee||'').toLowerCase().trim();const m=c&&S.samples.find(s=>String(s.coffee).toLowerCase().trim()===c&&s.origin);return m?m.origin:''};
 const CLASSIC=['Ethiopia','Kenya','Colombia','Rwanda','Burundi','Guatemala','Costa Rica','El Salvador','Honduras','Peru','Brazil','Panama'];
 /* ---------- saving ---------- */
@@ -1360,6 +1361,7 @@ function setStar(wrap,v){v=Math.max(0,Math.min(5,v));const k=wrap.dataset.sk;wra
 function cupSheet(id){const s=find('samples',id),me=myId||'me',mine=(s.tasting||{})[me]||{};formCtx={col:'cupsheet',id};
   const T=team(s);
   $('#frm').innerHTML=`<h2>Cupping sheet</h2><p class="meta">${esc(s.coffee)} · ${esc(rname(s.roasterId))}. Everyone fills in their own; the team average shows on the card.</p>
+   <div class="srow sov"><span>Overall</span>${starPick('ov','Overall',mine.ov||0)}<output id="o-ov" class="meta">${mine.ov?mine.ov+' / 5':'tap'}</output></div>
    ${CA.map(([k,l])=>`<div class="srow"><span>${l}</span>${starPick(k,l,mine[k]||0)}<output id="o-${k}" class="meta">${mine[k]?mine[k]+' / 5':'tap'}</output></div>`).join('')}
    <div class="cwheel"><span class="k">What you taste</span><p class="meta">Tap a slice, then pick the notes you get.</p><div class="cwbody"><div class="cwsvg"></div><div class="cwchips"></div></div><div class="cwsel"></div><input type="hidden" name="c-picks" value="${esc(JSON.stringify(mine.picks||[]))}"></div>
    <label><span>Would we serve it?</span><select name="c-serve">${[['yes','Yes'],['maybe','Maybe'],['no','No']].map(([a,b])=>`<option value="${a}" ${mine.serve===a?'selected':''}>${b}</option>`).join('')}</select></label>
@@ -1375,7 +1377,7 @@ document.addEventListener('click',e=>{const w=e.target.closest('#frm .cwheel');i
   const n=e.target.closest('[data-cwn]');if(n){const inp=w.querySelector('[name=c-picks]'),P=JSON.parse(inp.value||'[]'),k=n.dataset.cwn,i=P.indexOf(k);if(i>=0)P.splice(i,1);else if(P.length<8)P.push(k);inp.value=JSON.stringify(P);cwRender()}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('#frm .cwheel [data-wf]')){e.preventDefault();e.target.closest('[data-wf]').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 async function saveCup(e){const {id}=formCtx,s=find('samples',id),el=e.target.elements,me=myId||'me',v={on:today()};
-  CA.forEach(([k])=>{const x=Number(el['c-'+k].value);if(x)v[k]=x});if(!CA.some(([k])=>v[k])){toast('Tap some stars first');return}v.serve=el['c-serve'].value;try{v.picks=JSON.parse(el['c-picks'].value||'[]').slice(0,8)}catch(_){v.picks=[]}v.notes=el['c-notes'].value.trim().slice(0,1000);
+  [['ov'],...CA].forEach(([k])=>{const x=Number(el['c-'+k].value);if(x)v[k]=x});if(!v.ov&&!CA.some(([k])=>v[k])){toast('Tap some stars first');return}v.serve=el['c-serve'].value;try{v.picks=JSON.parse(el['c-picks'].value||'[]').slice(0,8)}catch(_){v.picks=[]}v.notes=el['c-notes'].value.trim().slice(0,1000);
   const o={...strip(s),tasting:{...(s.tasting||{}),[me]:v}};if(o.status==='arrived')o.status='cupped';
   if(await put('samples',id,o)){$('#dlg').close();toast('Scores saved')}}
 const EXP={roasters:['Roasters',[['name','Name'],['status','Status'],['location','Where'],['contact','Contact'],['email','Email'],['phone','Phone'],['website','Website'],['origins','Origins'],['price','Price/kg'],['moq','Min order kg'],['lead','Lead days'],['notes','Notes']]],
