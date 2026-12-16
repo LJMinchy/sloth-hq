@@ -1485,17 +1485,19 @@ function menuDlg(){formCtx=null;const it=(act,icon,t,sub)=>`<button type="button
   </div><div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Close</button></div>`;if(!$('#dlg').open)$('#dlg').showModal()}
 /* First-time app tour */
 const TOUR=[
- {t:'Welcome to Sloth HQ',b:'A one-minute tour of where everything lives. You can skip it and replay it any time from Settings.'},
- {h:'today',sel:'#nav',t:'Three areas',b:'Today is your daily check. Coffee covers roasters, samples, orders and the guest calendar. Stock covers beans, retail bags, merch, equipment, cups and supplies.'},
- {h:'today',sel:'#body',t:'Start here each day',b:'Anything that’s running low, needs ordering, or has no guest lined up shows here first, most urgent at the top.'},
- {h:'today',sel:'[data-act=qr]',t:'Customer QR code',b:'Print this for the counter. Customers see what’s on and can vote “Loved it” or “Not for me”. It never opens HQ.'},
- {h:'today',sel:'[data-act=kiosk]',t:'Counter screen',b:'Shows the guest coffees full-screen on a tablet or TV. It’s locked with a PIN, so customers can’t get into HQ.'},
- {h:'roasters',sel:'.subnav',t:'Coffee',b:'Find roasters, request samples, log orders when they arrive, and plan which guest goes on next for espresso and filter.'},
- {h:'stock',sel:'.subnav',t:'Stock',b:'Tap − and + as things get used. HQ works out when each coffee will run out and when to order.'},
- {h:'stock',sel:'[data-act=menu]',t:'Settings',b:'Team, backups, low-stock alerts, Square, the QR code, currency and this tour all live here.'},
+ {t:'Welcome to Sloth HQ',b:'A quick tour of where everything lives. You can skip it and replay it any time from Settings.'},
+ {h:'today',sel:'#nav',t:'Three areas',b:'Today is your daily check. Coffee covers roasters, samples, orders, the guest calendar and recipes. Stock covers beans, retail bags, merch, equipment, cups and supplies.'},
+ {h:'today',sel:'.glance',t:'At a glance',b:'Your key numbers in one strip. Tap Customise to pick which ones show and in what order.'},
+ {h:'today',sel:'[data-act=chk][data-v=open]',t:'Opening and closing',b:'Do the checklists here, fridge temperatures included. Each one is also sent to the Google Form, and a tick shows who did it and when.'},
+ {h:'today',sel:'[data-act=qr]',t:'Customer QR code',b:'Print this for the counter. Customers see what’s on, vote “Loved it” or “Not for me”, and collect stamps and badges in their passport. It never opens HQ.'},
+ {h:'today',sel:'[data-act=kiosk]',t:'Counter screen',b:'Shows the guest coffees full-screen on a tablet. It’s locked with a PIN, so customers can’t get into HQ.'},
+ {h:'today',sel:'#body',t:'What needs attention',b:'Further down, anything urgent comes first: low stock, orders to place, temperatures out of range, no guest lined up.'},
+ {h:'roasters',sel:'.subnav',t:'Coffee',b:'Find roasters, request samples, log orders, plan the next espresso and filter guests, and keep recipes, grouped by roaster.'},
+ {h:'stock',sel:'.subnav',t:'Stock',b:'Guest coffee cards open to −1 kg and +1 kg, and HQ forecasts when to order. Retail, merch and equipment show as a compact grid with Sold and +1, and every tap can be undone.'},
+ {h:'stock',sel:'[data-act=menu]',t:'Settings',b:'Team, backups, alerts, Square, the checklist log (with spreadsheet download), the monthly report, appearance and this tour all live here.'},
  {h:'today',t:'That’s it',b:'Tip: on iPhone, add Sloth HQ to your home screen (Share, then Add to Home Screen) so it opens like an app.'}];
 let tourI=-1,tourChecked=false;
-const tourKey=()=>'sloth-tour-'+(myUid||'');
+const tourKey=()=>'sloth-tour2-'+(myUid||'');
 function tourEnd(){tourI=-1;['tourhl','tourbox'].forEach(i=>{const e=document.getElementById(i);if(e)e.remove()});try{localStorage.setItem(tourKey(),'1')}catch(_){}removeEventListener('resize',tourPlace)}
 function tourGo(i){if(i<0)return;if(i>=TOUR.length){tourEnd();return}tourI=i;const st=TOUR[i];if(st.h&&location.hash.slice(1)!==st.h)location.hash=st.h;setTimeout(tourDraw,st.h?260:0)}
 function tourDraw(){if(tourI<0)return;const st=TOUR[tourI];let hl=document.getElementById('tourhl'),bx=document.getElementById('tourbox');
