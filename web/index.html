@@ -445,6 +445,8 @@ async function put(col,id,data){
 async function del(col,id){try{await db.doc(col+'/'+id).delete();return true}catch(e){toast('Could not delete: '+(e.message||e));return false}}
 const find=(col,id)=>S[col].find(x=>x.id===id);
 const SOPEN=new Set();document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('sfold')){d.open?SOPEN.add(d.dataset.sid):SOPEN.delete(d.dataset.sid)}},true);
+/* iPhone: a dialog auto-focuses its first field; a focused <select> then ignores the first tap. Don't start focus on a select. */
+{const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){sm.call(this);const ae=document.activeElement;if(ae&&ae.tagName==='SELECT'&&this.contains(ae))ae.blur()}}
 let TILES=localStorage.getItem('sloth-tiles')!=='0';
 const gcls=()=>TILES?'grid tiles':'grid';
 const viewBtn=()=>`<button class="btn ghost sm vbtn" data-act="tiles" title="Switch between a compact grid and full cards" aria-label="${TILES?'Show full cards':'Show compact grid'}">${TILES?'☰ Cards':'▦ Grid'}</button>`;
