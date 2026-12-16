@@ -221,3 +221,31 @@
 .menu .ppladder li:not(.done):not(.cur) b{opacity:.75}
 .menu .ppemb.lock{filter:grayscale(1);opacity:.45}
 .menu .ppladder p{font-size:12px;opacity:.6;text-align:center;margin:10px 0 2px}
+
+/* tasting wheel */
+.menu .ticon{width:18px;height:18px;vertical-align:-3px;margin-right:2px}
+.menu .twheel{display:flex;justify-content:center;margin:4px 0 6px}
+.menu .twsvg{width:min(100%,280px);height:auto;overflow:visible}
+.menu .twseg{cursor:pointer;transition:transform .2s,opacity .2s}.menu .twseg path{stroke:var(--nv,#1d2740);stroke-width:1.5}
+.menu .twseg text{font:700 10.5px Inter,sans-serif;fill:#1d2740;pointer-events:none}
+.menu .twseg.dim{opacity:.45}.menu .twseg:focus{outline:none}.menu .twseg:focus-visible path{stroke:#f0e3d5;stroke-width:2.5}
+.menu .twdot{fill:#1d2740}.menu .twseg text.twn{fill:#f0e3d5;font-size:11px}
+.menu .twmid{fill:color-mix(in srgb,#f0e3d5 8%,#1d2740)}.menu .twc{font:700 20px Outfit,sans-serif;fill:#f0e3d5}.menu .twcs{font:500 10.5px Inter,sans-serif;fill:#f0e3d5;opacity:.6}
+.menu .twfam{border-left:3px solid var(--fc);padding:2px 0 2px 10px;margin:4px 0 8px}
+.menu .twfam>b{font:700 15px Outfit,sans-serif;color:var(--fc);display:block}.menu .twfam small{display:block;font-size:11.5px;opacity:.6;margin-top:6px;text-transform:uppercase;letter-spacing:.08em}
+.menu .twfam .tchips{margin:4px 0 2px}.menu .twfam .tchips button.on{background:var(--fc);border-color:var(--fc);color:#1d2740}
+.menu .tpicks{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.menu .tpicks button{font:600 13px Inter,sans-serif;background:var(--cr);color:var(--nv);border:0;border-radius:99px;padding:6px 12px;cursor:pointer;min-height:32px}
+
+/* passport tidy-up */
+.menu .ppstats{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0 0 14px;border:1px solid var(--hair);border-radius:16px;overflow:hidden}
+.menu .ppstats .pptile{border:0;border-radius:0;padding:10px 4px;text-align:center;background:none}.menu .ppstats .pptile+.pptile{border-left:1px solid var(--hair)}
+.menu .ppstats .pptile b{font:700 22px/1.1 Outfit,sans-serif;display:block}.menu .ppstats .pptile span{font-size:11.5px;opacity:.65}
+.menu .ppacts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.menu .ppact{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:12px 14px;border-radius:16px;border:1px solid var(--hair);background:#f0e3d50a;color:var(--cr);font:inherit;cursor:pointer;min-height:84px}
+.menu .ppact span{font-size:22px;line-height:1;margin-bottom:6px}.menu .ppact b{font:700 15px Outfit,sans-serif}.menu .ppact small{font-size:12px;opacity:.65}
+.menu .ppact.play{border-color:#e9c98f88;background:linear-gradient(160deg,#e9c98f1f,#f0e3d505)}
+.menu .ppact.locked{cursor:default;opacity:.75}.menu .ppact:disabled{opacity:.6}
+.menu .ppsnote{font-size:12.5px;opacity:.65;margin:10px 2px 6px}
+.menu .ppkeep.ppfold p{margin-top:10px}
+.menu .ppcc span i{font-style:normal;font-weight:500;opacity:.8}
