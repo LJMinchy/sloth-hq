@@ -297,6 +297,15 @@ end $$;
 revoke all on function public.taste_guest(text, text[], int, text) from public;
 grant execute on function public.taste_guest(text, text[], int, text) to anon, authenticated;
 
+-- Crowd tasting summary for the QR page: counts only, no tokens or times.
+create or replace function public.guest_taste_summary(gid text) returns jsonb
+language sql security definer stable set search_path = public as $$
+  select jsonb_build_object('n', (select count(*) from guest_tastes where guest_id = gid),
+    'c', coalesce((select jsonb_object_agg(k, v) from (select x as k, count(*) as v from guest_tastes, unnest(notes) x where guest_id = gid group by x order by v desc limit 12) t), '{}'::jsonb));
+$$;
+revoke all on function public.guest_taste_summary(text) from public;
+grant execute on function public.guest_taste_summary(text) to anon, authenticated;
+
 -- Sloth Sprint customer leaderboard, kept apart from the team's game_scores.
 create table if not exists public.guest_scores (
   id bigint generated always as identity primary key,

@@ -147,11 +147,12 @@ const BADGES=[
  ['asia3','🌏','Pacific Rim','Try coffees from 3 countries in Asia and the Pacific',L=>[[...countriesTried(L)].filter(c=>contOf(c)==='Asia & Pacific').length,3]],
  ['globe','🌍','Globetrotter','Try coffees from Africa, the Americas and Asia',L=>[new Set([...countriesTried(L)].map(contOf)).size,3]],
  ['map10','🗺️','Cartographer','Colour in 10 countries on your coffee map',L=>[countriesTried(L).size,10]],
- ['taste1','🎯','Taste Tester','Play a taste test',()=>[Math.min(1,(PP.flags||{}).t||0),1]],
- ['taste5','🧪','Lab Coat','Play 5 taste tests',()=>[(PP.flags||{}).t||0,5]],
- ['palate','👃','Sharp Palate','Match 2 notes in a taste test',()=>[Math.min(2,(PP.flags||{}).tb||0),2]],
- ['super','🏆','Supertaster','Match every note in a taste test',()=>[Math.min(1,(PP.flags||{}).ts||0),1]],
- ['super3','👑','Golden Tongue','Get 3 perfect taste tests',()=>[(PP.flags||{}).ts||0,3]],
+ ['taste1','👅','Taste Tester','Share what you tasted',()=>[Math.min(1,(PP.flags||{}).t||0),1]],
+ ['taste5','🧪','Lab Coat','Share 5 tastings',()=>[(PP.flags||{}).t||0,5]],
+ ['palate','🎶','In Tune','Pick the crowd’s top flavour',()=>[Math.min(1,(PP.flags||{}).tc||0),1]],
+ ['super','👃','Nice Nose','Taste something the roaster didn’t list',()=>[Math.min(1,(PP.flags||{}).tn||0),1]],
+ ['super3','👑','Crowd Whisperer','Pick the crowd’s top flavour 3 times',()=>[(PP.flags||{}).tc||0,3]],
+ ['tfirst','🌱','Trailblazer','Be the first to share a tasting for a coffee',()=>[(PP.flags||{}).tf?1:0,1]],
  ['remind','🔔','Save the Date','Set a reminder for an upcoming guest',()=>[Math.min(1,(PP.flags||{}).r||0),1]],
  ['share','📸','Show Off','Share your passport card',()=>[(PP.flags||{}).sh?1:0,1]],
  ['sprint','🎮','Sprinter','Play Sloth Sprint',()=>[Math.min(1,(PP.flags||{}).g||0),1]],
@@ -173,6 +174,24 @@ const EASY=new Set(['named','backup','regret','comment','critic','taste1','remin
 function badgePts(id,of,secret){if(EASY.has(id))return 2;if(PTSX[id])return PTSX[id];if(secret)return 10;return of>=50?60:of>=25?40:of>=10?25:of>=5?15:of>=3?10:5}
 function xpNow(){const B=badgeState();return Object.keys(PP.stamps).length*10+B.filter(b=>b.got).reduce((a,b)=>a+b.pts,0)}
 const RANKS=[[0,'Sloth in training'],[30,'Curious Sloth'],[80,'Bean Sloth'],[160,'Seasoned Sloth'],[280,'Caffeinated Sloth'],[450,'Master Sloth'],[700,'Grand Master Sloth'],[1000,'Legendary Sloth'],[1500,'Sloth of All Coffees']];
+/* Rank emblems: original line art; same paths draw the SVG and the share card */
+const RSHAPE={c:'M32 4a28 28 0 1 1 0 56a28 28 0 1 1 0-56z',h:'M32 3l25 14.5v29L32 61 7 46.5v-29z',r:'M32.0 2.0L38.7 6.9L47.0 6.0L50.4 13.6L58.0 17.0L57.1 25.3L62.0 32.0L57.1 38.7L58.0 47.0L50.4 50.4L47.0 58.0L38.7 57.1L32.0 62.0L25.3 57.1L17.0 58.0L13.6 50.4L6.0 47.0L6.9 38.7L2.0 32.0L6.9 25.3L6.0 17.0L13.6 13.6L17.0 6.0L25.3 6.9z'};
+const REMB=[
+ {s:'c',a:'#9fb3c8',b:'#6f8399',i:'M32 45V31M32 33c-7 0-11-4-11-11 7 0 11 4 11 11zM32 31c0-7 4-11 11-11 0 7-4 11-11 11z'},
+ {s:'c',a:'#b9d6b0',b:'#7fa676',i:'M38 29a9 9 0 1 1-18 0a9 9 0 1 1 18 0zM35.5 35.5L44 44'},
+ {s:'c',a:'#dcb48a',b:'#a87a4f',i:'M32 20c7 0 11 6 11 12s-4 12-11 12-11-6-11-12 4-12 11-12zM30 21c5 5 0 9 3 12s2 7-1 10'},
+ {s:'h',a:'#e8a27a',b:'#b86a42',i:'M21 43c0-13 9-22 22-22 0 13-9 22-22 22zM21 43l13-13'},
+ {s:'h',a:'#f09a8a',b:'#c25a4b',f:'M35 18L23 35h8.5L29 46l12-17h-8.5z'},
+ {s:'h',a:'#e3e8f0',b:'#9aa5b8',f:'M32.0 20.0L35.2 28.6L44.4 29.0L37.1 34.7L39.6 43.6L32.0 38.4L24.4 43.6L26.9 34.7L19.6 29.0L28.8 28.6z'},
+ {s:'r',a:'#f3dba8',b:'#c99a45',i:'M20 41h24M21 41l-2-16 8 6 5-10 5 10 8-6-2 16'},
+ {s:'r',a:'#d4c2f0',b:'#8f73c9',i:'M25 21h14v7a7 7 0 0 1-14 0zM25 23h-4a5 5 0 0 0 5 7M39 23h4a5 5 0 0 1-5 7M32 35v5M26 44h12'},
+ {s:'r',a:'#f3dba8',b:'#e39a86',c:'#b39ddb',i:'M22 29h18v6a9 9 0 0 1-18 0zM40 31h3a3.5 3.5 0 0 1 0 7h-3M27 23c0-2 2-2 2-4M33 23c0-2 2-2 2-4'}];
+function rankIdx(xp){let k=0;RANKS.forEach((r,i)=>{if(xp>=r[0])k=i});return k}
+function rankEmblem(i,sz,lock){const E=REMB[i]||REMB[0],id='re'+i+(lock?'l':'')+Math.random().toString(36).slice(2,6);
+  return `<svg class="ppemb${lock?' lock':''}" width="${sz}" height="${sz}" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${E.a}"/>${E.c?`<stop offset=".55" stop-color="${E.b}"/><stop offset="1" stop-color="${E.c}"/>`:`<stop offset="1" stop-color="${E.b}"/>`}</linearGradient></defs><path d="${RSHAPE[E.s]}" fill="url(#${id})"/><path d="M32 11a21 21 0 1 1 0 42a21 21 0 1 1 0-42z" fill="none" stroke="#1d2740" stroke-opacity=".22" stroke-width="1.5"/>${E.i?`<path d="${E.i}" fill="none" stroke="#1d2740" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`:''}${E.f?`<path d="${E.f}" fill="#1d2740"/>`:''}</svg>`}
+function drawEmblem(x,i,cx,cy,sz){const E=REMB[i]||REMB[0];if(!window.Path2D)return;x.save();x.translate(cx-sz/2,cy-sz/2);x.scale(sz/64,sz/64);const g=x.createLinearGradient(0,0,64,64);g.addColorStop(0,E.a);if(E.c){g.addColorStop(.55,E.b);g.addColorStop(1,E.c)}else g.addColorStop(1,E.b);x.fillStyle=g;x.fill(new Path2D(RSHAPE[E.s]));
+  x.strokeStyle='rgba(29,39,64,.22)';x.lineWidth=1.5;x.stroke(new Path2D('M32 11a21 21 0 1 1 0 42a21 21 0 1 1 0-42z'));if(E.i){x.strokeStyle='#1d2740';x.lineWidth=3;x.lineCap='round';x.lineJoin='round';x.stroke(new Path2D(E.i))}if(E.f){x.fillStyle='#1d2740';x.fill(new Path2D(E.f))}x.restore()}
+function rankLadder(xp){const k=rankIdx(xp);return `<details class="ppladder"><summary>See all ranks</summary><ol>${RANKS.map(([at,nm],i)=>`<li class="${i<k?'done':i===k?'cur':''}">${rankEmblem(i,40,i>k)}<span><b>${esc(nm)}</b><small>${at?'Reach '+at+' XP':'Where everyone starts'}</small></span><em>${i<k?'✓':i===k?'You’re here':(at-xp)+' XP to go'}</em></li>`).join('')}</ol><p>You earn 10 XP for every guest coffee you stamp, plus extra XP for each badge.</p></details>`}
 function rankOf(n){let r=RANKS[0],nx=null;for(let i=0;i<RANKS.length;i++){if(n>=RANKS[i][0]){r=RANKS[i];nx=RANKS[i+1]||null}}return {name:r[1],at:r[0],next:nx}}
 function newBadges(){const B=badgeState().filter(b=>b.got),seen=new Set(PP.seen||[]),fresh=B.filter(b=>!seen.has(b.id));if(fresh.length){PP.seen=B.map(b=>b.id);ppSave();ppPush()}return fresh}
 function showBadges(list){if(!list.length)return;if(list.length>3){list=[{ic:list.slice(0,5).map(b=>b.ic).join(''),name:list.length+' badges unlocked',how:'Open your passport to see them all.',many:1}]}const b=list[0],o=document.createElement('div');o.className='stampfx badgefx'+(calm()?' calm':'');o.setAttribute('role','status');
@@ -183,7 +202,7 @@ const CHEV='<svg class="ppchev" viewBox="0 0 24 24" fill="none" stroke="currentC
 const ppOpen=(k,d)=>{try{const v=localStorage.getItem('sloth-pp-'+k);return v==null?!!d:v==='1'}catch(_){return !!d}};
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('ppfold'))try{localStorage.setItem('sloth-pp-'+d.dataset.f,d.open?'1':'0')}catch(_){}},true);
 function rankCard(){const B=badgeState(),got=B.filter(b=>b.got),xp=xpNow(),R=rankOf(xp),pc=R.next?Math.round((xp-R.at)/(R.next[0]-R.at)*100):100;
-  return `<div class="pprank top"><small class="pprl">Your rank</small><b>${esc(R.name)}</b><div class="ppbar"><i style="width:${pc}%"></i></div><small><b class="ppxp">${xp} XP</b> · ${R.next?`${R.next[0]-xp} XP to ${esc(R.next[1])}`:'Top rank. Legend.'}</small><small class="pphow">10 XP for every coffee you try, plus XP for each badge</small><a href="#" class="pprankbtn" data-v="badges">🏅 View your badges · ${got.length}/${B.length}</a></div>`}
+  return `<div class="pprank top">${rankEmblem(rankIdx(xp),76)}<small class="pprl">Your rank</small><b>${esc(R.name)}</b><div class="ppbar"><i style="width:${pc}%"></i></div><small><b class="ppxp">${xp} XP</b> · ${R.next?`${R.next[0]-xp} XP to ${esc(R.next[1])}`:'Top rank. Legend.'}</small><small class="pphow">10 XP for every coffee you try, plus XP for each badge</small><a href="#" class="pprankbtn" data-v="badges">🏅 View your badges · ${got.length}/${B.length}</a>${rankLadder(xp)}</div>`}
 function badgeSec(){const B=badgeState(),got=B.filter(b=>b.got),R=rankOf(xpNow()),pc=R.next?Math.round((got.length-R.at)/(R.next[0]-R.at)*100):100;
   const S=[...got,...B.filter(b=>!b.got&&!b.secret).sort((a,b)=>b.n/b.of-a.n/a.of),...B.filter(b=>!b.got&&b.secret)];
   return `<details class="ppsec ppfold" data-f="badges" ${ppOpen('badges',0)?'open':''}><summary class="ppbadgebtn"><span class="ppbic">🏅</span><span class="ppbt"><b>Your badges</b><small>${got.length} of ${B.length} unlocked · tap to <span class="vw">view</span><span class="hd">hide</span></small></span>${CHEV}</summary>
@@ -244,7 +263,8 @@ function mapSvg(T,cls){const M=window.COFFEE_MAP;if(!M)return '<div class="ppmap
   return `<svg class="${cls||'ppmap'}" viewBox="0 0 ${M.w} ${M.h}" role="img" aria-label="Map of coffee-growing countries. You have tried ${T.size}."><path d="${M.land}" class="land"/>${ALLC.filter(c=>M.c[c]).map(c=>`<path d="${M.c[c]}" class="${T.has(c)?'got':'cc'}"><title>${esc(c)}${T.has(c)?' ✓':''}</title></path>`).join('')}${[...T].filter(c=>M.c[c+'@']).map(c=>{const [x,y]=M.c[c+'@'];return `<circle cx="${x}" cy="${y}" r="5" class="pin"/>`}).join('')}</svg>`}
 function mapSec(L){const T=countriesTried(L);loadMap();
   return `<details class="ppsec ppfold" data-f="map" ${ppOpen('map',0)?'open':''}><summary class="ppbadgebtn"><span class="ppbic">🗺️</span><span class="ppbt"><b>Your coffee map</b><small>${T.size} of ${ALLC.length} coffee countries · tap to <span class="vw">view</span><span class="hd">hide</span></small></span>${CHEV}</summary>
-   <div class="ppmapwrap">${mapSvg(T)}</div><div class="ppconts">${Object.entries(COUNTRY_LIST).map(([k,v])=>{const n=v.filter(c=>T.has(c)).length;return `<div><b>${esc(k)}</b><div class="ppbar sm"><i style="width:${Math.round(n/v.length*100)}%"></i></div><small>${n} of ${v.length}${n?': '+esc(v.filter(c=>T.has(c)).join(', ')):''}</small></div>`}).join('')}</div></details>`}
+   <div class="ppmapwrap">${mapSvg(T)}</div><div class="ppconts">${Object.entries(COUNTRY_LIST).map(([k,v])=>{const n=v.filter(c=>T.has(c)).length;return `<details class="ppcont" data-c="${esc(k)}" ${CONTOPEN.has(k)?'open':''}><summary><span><b>${esc(k)}</b><small>${n} of ${v.length} tried</small></span>${CHEV}</summary><div class="ppbar sm"><i style="width:${Math.round(n/v.length*100)}%"></i></div><div class="ppcc">${v.map(c=>`<span class="${T.has(c)?'got':''}">${T.has(c)?'✓ ':''}${esc(c)}</span>`).join('')}</div></details>`}).join('')}</div></details>`}
+const CONTOPEN=new Set();document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('ppcont'))d.open?CONTOPEN.add(d.dataset.c):CONTOPEN.delete(d.dataset.c)},true);
 /* Taste profile: groups tasting notes into families */
 const FAM=[['fruity','Fruity','🍓',/berr|strawb|blueb|raspb|cherr|plum|grape|apple|pear|stone ?fruit|peach|apricot|nectarine|tropical|mango|pineapple|passion|fruit|citrus|lemon|lime|orange(?! blossom)|grapefruit|bergamot|currant|cranberr|fig|date|raisin|lychee|melon|papaya|guava|kiwi|rhubarb|jam|pomegranate|tamarind/],
  ['floral','Floral & tea','🌸',/floral|jasmine|rose|hibiscus|lavender|elderflower|honeysuckle|violet|blossom|chamomile|\btea\b|earl grey/],
@@ -281,22 +301,36 @@ function seasonCard(){const cur=seasonalBadges().filter(b=>b.current),s=seasonOf
 /* Taste test after voting */
 const TPOOL=['Strawberry','Blueberry','Raspberry','Cherry','Plum','Red apple','Green apple','Pear','Peach','Apricot','Mango','Pineapple','Passion fruit','Lemon','Lime','Orange','Grapefruit','Blackcurrant','Grape','Fig','Raisin','Jasmine','Rose','Hibiscus','Black tea','Bergamot','Milk chocolate','Dark chocolate','Cocoa','Caramel','Toffee','Honey','Brown sugar','Maple syrup','Vanilla','Almond','Hazelnut','Walnut','Praline','Cinnamon','Clove','Cedar','Tobacco','Red wine','Rum','Molasses','Cola','Watermelon','Lychee','Rhubarb'];
 const tasted=id=>{try{return JSON.parse(localStorage.getItem('sloth-taste-'+id)||'null')}catch(_){return null}};
-function tasteChoices(id,notes){const key='sloth-tchoice-'+id;try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c)return c}catch(_){}
+function tasteChoices(id,notes){const key='sloth-tchoice2-'+id;try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c)return c}catch(_){}
   const real=notesOf(notes).slice(0,4).map(n=>(window.menuClean||(v=>v))(n)).map(n=>n.charAt(0).toUpperCase()+n.slice(1)),rl=real.map(r=>r.toLowerCase()),fams=new Set(real.map(famOf));
   const words=new Set(rl.join(' ').split(/\s+/));const dec=TPOOL.filter(p=>!rl.some(r=>r.includes(p.toLowerCase())||p.toLowerCase().includes(r))&&!p.toLowerCase().split(' ').some(w=>words.has(w)));
-  const far=dec.filter(p=>!fams.has(famOf(p))),near=dec.filter(p=>fams.has(famOf(p)));const pick=a=>a.splice(Math.floor(Math.random()*a.length),1)[0];const D=[];while(D.length<9-real.length&&(far.length||near.length))D.push(pick(D.length%3===2&&near.length?near:far.length?far:near));
+  const far=dec.filter(p=>!fams.has(famOf(p))),near=dec.filter(p=>fams.has(famOf(p)));const pick=a=>a.splice(Math.floor(Math.random()*a.length),1)[0];const D=[];while(D.length<12-real.length&&(far.length||near.length))D.push(pick(D.length%3===2&&near.length?near:far.length?far:near));
   const all=[...real,...D].sort(()=>Math.random()-.5),o={all,real};try{localStorage.setItem(key,JSON.stringify(o))}catch(_){}return o}
 function tasteBox(g){if(!g.notes||notesOf(g.notes).length<1||!voted(g.id))return '';const t=tasted(g.id);
-  if(t)return `<div class="ttest done"><b>🎯 Taste test: ${t.h} of ${t.of} matched</b><small>${t.h>=t.of?'Spot on. Supertaster!':t.h?'Nice palate.':'Tricky one! Tasting notes take practice.'}</small></div>`;
-  const C=tasteChoices(g.id,g.notes),need=Math.min(3,C.real.length);
-  const sel=TSEL[g.id]||[];return `<details class="ttest" data-id="${esc(g.id)}" data-need="${need}" ${TOPEN.has(g.id)?'open':''}><summary>🎯 Taste test: can you spot the ${need===1?'tasting note':need+' tasting notes'}?</summary><p>Pick ${need} you tasted, then check against the roaster’s notes.</p><div class="tchips">${C.all.map(n=>`<button type="button" data-tn="${esc(n)}" class="${sel.includes(n)?'on':''}">${esc(n)}</button>`).join('')}</div><button type="button" class="tcheck" ${sel.length===need?'':'disabled'}>Check</button></details>`}
-const TOPEN=new Set(),TSEL={};document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('ttest')&&d.dataset.id){d.open?TOPEN.add(d.dataset.id):TOPEN.delete(d.dataset.id)}},true);
-document.addEventListener('click',async e=>{const c=e.target.closest('.ttest [data-tn]');if(c){const box=c.closest('.ttest'),need=+box.dataset.need,on=box.querySelectorAll('[data-tn].on');if(!c.classList.contains('on')&&on.length>=need){on[0].classList.remove('on')}c.classList.toggle('on');TSEL[box.dataset.id]=[...box.querySelectorAll('[data-tn].on')].map(b=>b.dataset.tn);box.querySelector('.tcheck').disabled=box.querySelectorAll('[data-tn].on').length!==need;return}
-  const k=e.target.closest('.ttest .tcheck');if(!k)return;const box=k.closest('.ttest'),id=box.dataset.id,g=((snap&&snap.guests)||[]).find(x=>x.id===id);if(!g)return;const C=tasteChoices(id,g.notes),need=+box.dataset.need,picks=[...box.querySelectorAll('[data-tn].on')].map(b=>b.dataset.tn),real=new Set(C.real),h=picks.filter(p=>real.has(p)).length;
-  box.querySelectorAll('[data-tn]').forEach(b=>{b.disabled=true;if(real.has(b.dataset.tn))b.classList.add('real');if(b.classList.contains('on')&&!real.has(b.dataset.tn))b.classList.add('miss')});k.remove();
-  box.insertAdjacentHTML('beforeend',`<p class="tres"><b>${h} of ${need} matched.</b> ${h>=need?'Spot on. Supertaster! 🎉':h?'Nice palate. The roaster’s notes are highlighted.':'Tricky one! The roaster’s notes are highlighted.'}</p>`);
-  try{localStorage.setItem('sloth-taste-'+id,JSON.stringify({h,of:need}))}catch(_){}PP.flags=PP.flags||{};PP.flags.t=(Number(PP.flags.t)||0)+1;PP.flags.tb=Math.max(Number(PP.flags.tb)||0,h);if(h>=need)PP.flags.ts=(Number(PP.flags.ts)||0)+1;if(PP.stamps[id])PP.stamps[id].tg=h;ppSave();ppPush();sfx(h>=need?'up':h?'badge':'down');
-  let tok='';try{tok=localStorage.getItem('sloth-tok-'+id)||''}catch(_){}try{await sb.rpc('taste_guest',{gid:id,picks,hits:h,tok:tok||null})}catch(_){}badgeCheck(900)});
+  if(t&&t.p)return `<details class="ttest done" data-id="${esc(g.id)}" ${TOPEN.has(g.id)?'open':''}><summary>👅 You tasted ${esc(t.p.join(', ').toLowerCase())}</summary><div class="tcrowd" data-gid="${esc(g.id)}"><p>Loading what everyone else tasted…</p></div></details>`;
+  if(t)return '';
+  const C=tasteChoices(g.id,g.notes),sel=TSEL[g.id]||[];
+  return `<details class="ttest" data-id="${esc(g.id)}" ${TOPEN.has(g.id)?'open':''}><summary>👅 What did you taste?</summary><p>Tap up to 3 flavours that stood out to you. There are no wrong answers. Then see what everyone else picked.</p><div class="tchips">${C.all.map(n=>`<button type="button" data-tn="${esc(n)}" class="${sel.includes(n)?'on':''}">${esc(n)}</button>`).join('')}</div><button type="button" class="tcheck" ${sel.length?'':'disabled'}>Share my tasting</button></details>`}
+const TOPEN=new Set(),TSEL={},TCROWD={};
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('ttest')&&d.dataset.id){d.open?TOPEN.add(d.dataset.id):TOPEN.delete(d.dataset.id);if(d.open&&d.classList.contains('done'))crowdFill(d.dataset.id)}},true);
+async function crowdGet(id,force){if(TCROWD[id]&&!force)return TCROWD[id];try{const {data,error}=await sb.rpc('guest_taste_summary',{gid:id});if(!error&&data){TCROWD[id]=data;return data}}catch(_){}return null}
+function crowdHTML(id,mine){const g=((snap&&snap.guests)||[]).find(x=>x.id===id),C=g?tasteChoices(id,g.notes):{real:[]},real=new Set(C.real.map(x=>x.toLowerCase())),m=new Set((mine||[]).map(x=>x.toLowerCase())),d=TCROWD[id];
+  const n=d&&d.n||0,cnt=Object.entries((d&&d.c)||{}).map(([k,v])=>[k,+v]).sort((a,b)=>b[1]-a[1]);
+  const tag=k=>(m.has(k.toLowerCase())?' <i class="tyou">you</i>':'')+(real.has(k.toLowerCase())?' <i class="troast">roaster</i>':'');
+  if(n<=1){return `<p>You’re the first to share a tasting for this one. Check back later to see how yours compares.</p>${C.real.length?`<p class="tsub">The roaster says: ${esc(C.real.join(', ').toLowerCase())}</p>`:''}`}
+  const top=cnt.slice(0,6),topK=top.length?top[0][0].toLowerCase():'',off=(mine||[]).filter(x=>!real.has(x.toLowerCase()));
+  const line=m.has(topK)?'You’re in tune with the crowd 🎶':off.length?`You picked up ${esc(off[0].toLowerCase())}, which the roaster didn’t list. Nice nose 👃`:'Everyone tastes things a little differently, which is half the fun.';
+  return `<p class="tsub">${n} ${n===1?'person has':'people have'} shared a tasting</p><div class="tbars">${top.map(([k,v])=>`<div class="tbar${m.has(k.toLowerCase())?' me':''}"><span>${esc(k)}${tag(k)}</span><b style="--w:${Math.round(v/n*100)}%"></b><em>${Math.round(v/n*100)}%</em></div>`).join('')}</div><p class="tline">${line}</p>`}
+async function crowdFill(id){const box=document.querySelector(`.tcrowd[data-gid="${CSS.escape(id)}"]`);if(!box)return;const t=tasted(id);await crowdGet(id);box.innerHTML=crowdHTML(id,t&&t.p)}
+document.addEventListener('click',async e=>{const c=e.target.closest('.ttest [data-tn]');if(c){const box=c.closest('.ttest'),on=box.querySelectorAll('[data-tn].on');if(!c.classList.contains('on')&&on.length>=3){on[0].classList.remove('on')}c.classList.toggle('on');TSEL[box.dataset.id]=[...box.querySelectorAll('[data-tn].on')].map(b=>b.dataset.tn);box.querySelector('.tcheck').disabled=!TSEL[box.dataset.id].length;return}
+  const k=e.target.closest('.ttest .tcheck');if(!k)return;const box=k.closest('.ttest'),id=box.dataset.id,g=((snap&&snap.guests)||[]).find(x=>x.id===id);if(!g)return;k.disabled=true;
+  const C=tasteChoices(id,g.notes),picks=[...box.querySelectorAll('[data-tn].on')].map(b=>b.dataset.tn).slice(0,3),real=new Set(C.real),h=picks.filter(p=>real.has(p)).length;
+  try{localStorage.setItem('sloth-taste-'+id,JSON.stringify({p:picks,h}))}catch(_){}
+  let tok='';try{tok=localStorage.getItem('sloth-tok-'+id)||''}catch(_){}try{await sb.rpc('taste_guest',{gid:id,picks,hits:h,tok:tok||null})}catch(_){}
+  const d=await crowdGet(id,true),n=d&&d.n||0,cnt=Object.entries((d&&d.c)||{}).sort((a,b)=>b[1]-a[1]),topK=cnt.length?cnt[0][0].toLowerCase():'';
+  PP.flags=PP.flags||{};PP.flags.t=(Number(PP.flags.t)||0)+1;if(n>1&&picks.some(p=>p.toLowerCase()===topK))PP.flags.tc=(Number(PP.flags.tc)||0)+1;if(picks.some(p=>!real.has(p)))PP.flags.tn=(Number(PP.flags.tn)||0)+1;if(n<=1)PP.flags.tf=1;
+  if(PP.stamps[id])PP.stamps[id].tp=picks;ppSave();ppPush();sfx('badge');TOPEN.add(id);
+  box.outerHTML=tasteBox(g);crowdFill(id);badgeCheck(900)});
 /* "Coming up" reminders: a calendar file, no email needed */
 function icsFor(g){const d=String(g.start).replace(/-/g,''),e=new Date(pdt(g.start).getTime()+864e5).toISOString().slice(0,10).replace(/-/g,''),cafe=(snap&&snap.cafe)||'Sloth Coffee Co',url=location.href.split('#')[0];
   const t=s=>String(s||'').replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,' ');return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sloth Coffee Co//Guest coffee//EN','BEGIN:VEVENT','UID:'+g.id+'-'+d+'@slothcoffee','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+e,'SUMMARY:'+t('New guest coffee at '+cafe+': '+g.coffee),'DESCRIPTION:'+t((g.roaster?g.roaster+'. ':'')+(g.origin?g.origin+'. ':'')+'See what’s on: '+url),'BEGIN:VALARM','TRIGGER:PT9H','ACTION:DISPLAY','DESCRIPTION:'+t(g.coffee+' is on today'),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')}
@@ -312,7 +346,7 @@ async function shareCard(){const L=Object.values(PP.stamps),W=1080,H=1920,c=docu
   if(logo){const h=150,w=logo.width/logo.height*h;x.drawImage(logo,W/2-w/2-(wm?180:0),y,w,h)}if(wm){const h=110,w=wm.width/wm.height*h;x.drawImage(wm,W/2-w/2+(logo?80:0),y+20,w,h)}y+=230;
   const T=(s,yy,f,col,al)=>{x.font=f;x.fillStyle=col||CR;x.textAlign=al||'center';x.fillText(s,al==='left'?90:W/2,yy)};
   T('GUEST PASSPORT',y,'600 34px Inter, sans-serif',CR+'b0');y+=90;if(PP.name){T(PP.name,y,'700 76px Outfit, sans-serif');y+=80}
-  const xp=xpNow(),R=rankOf(xp);T(R.name,y+10,'700 '+(PP.name?56:76)+'px Outfit, sans-serif',GD);y+=70;T(xp+' XP',y,'500 34px Inter, sans-serif',CR+'c0');y+=70;
+  const xp=xpNow(),R=rankOf(xp);drawEmblem(x,rankIdx(xp),W/2,y+50,130);y+=200;T(R.name,y+10,'700 '+(PP.name?56:76)+'px Outfit, sans-serif',GD);y+=70;T(xp+' XP',y,'500 34px Inter, sans-serif',CR+'c0');y+=70;
   const tc=countriesTried(L),B=badgeState().filter(b=>b.got),st=[[L.length,L.length===1?'coffee':'coffees'],[tc.size,tc.size===1?'country':'countries'],[L.filter(s=>s.vote==='up').length,'loved'],[B.length,'badges']];
   st.forEach(([n,l],i)=>{const cx=W/2+(i-1.5)*230;x.strokeStyle=CR+'40';x.lineWidth=3;x.beginPath();x.roundRect?x.roundRect(cx-100,y,200,170,28):x.rect(cx-100,y,200,170);x.stroke();x.font='700 72px Outfit, sans-serif';x.fillStyle=CR;x.textAlign='center';x.fillText(String(n),cx,y+95);x.font='500 28px Inter, sans-serif';x.fillStyle=CR+'b0';x.fillText(l,cx,y+140)});y+=230;
   if(!window.COFFEE_MAP){await new Promise(r=>{loadMap();const t0=Date.now(),iv=setInterval(()=>{if(window.COFFEE_MAP||Date.now()-t0>4000){clearInterval(iv);r()}},100)})}
