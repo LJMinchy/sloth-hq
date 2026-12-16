@@ -7,6 +7,9 @@
 <meta name="theme-color" content="#1d2740">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sloth Passport">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="config.js"></script>
@@ -25,7 +28,9 @@ const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return d.ge
 const nice=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
 const sb=window.supabase.createClient(window.SLOTH_CONFIG.url,window.SLOTH_CONFIG.key,{auth:{persistSession:false}});
 let snap=null;
-function render(){{const a=document.activeElement;if(a&&a.matches&&a.matches('.cmt textarea')&&a.value.trim()){clearTimeout(render.t);render.t=setTimeout(render,30000);return}}if(location.hash==='#passport'){passportView();return}if(!snap)return;const t=today(),G=snap.guests||[],brews=snap.filter?['espresso','filter']:['espresso'],lab=b=>b==='filter'?'Filter':'Espresso';
+const APPMODE=/[?&]app=1\b/.test(location.search)||navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+if(APPMODE){document.documentElement.classList.add('ppapp');document.title='Sloth Passport';document.addEventListener('visibilitychange',()=>{if(!document.hidden)ppPull()})}
+function render(){if(APPMODE&&location.hash!=='#passport'&&!/^#p=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search+'#passport');{const a=document.activeElement;if(a&&a.matches&&a.matches('.cmt textarea')&&a.value.trim()){clearTimeout(render.t);render.t=setTimeout(render,30000);return}}if(location.hash==='#passport'){passportView();return}if(!snap)return;const t=today(),G=snap.guests||[],brews=snap.filter?['espresso','filter']:['espresso'],lab=b=>b==='filter'?'Filter':'Espresso';
   const now=brews.map(b=>G.filter(g=>g.brew===b&&g.start<=t&&g.end>=t).sort((a,c)=>c.start.localeCompare(a.start))[0]).filter(Boolean);
   const next=G.filter(g=>g.start>t).sort((a,c)=>a.start.localeCompare(c.start)).slice(0,3);
   document.getElementById('m').innerHTML=menuHTML({cafe:snap.cafe,house:snap.house,
@@ -251,6 +256,31 @@ function stampDetail(id,from){const x=PP.stamps[id];if(!x||document.querySelecto
   w.querySelector('.sd-back').onclick=close;w.querySelector('.sd-x').onclick=close}
 document.addEventListener('click',e=>{const st=e.target.closest('.ppstamp[data-sid]');if(st)stampDetail(st.dataset.sid,st)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.ppstamp[data-sid]')){e.preventDefault();stampDetail(e.target.dataset.sid,e.target)}});
+/* ---------- Add the passport to the Home Screen (passport-only app) ---------- */
+const IS_ANDROID=/Android/i.test(navigator.userAgent);
+const phone=(inner,cls)=>`<div class="pi-phone ${cls||''}"><div class="pi-ph-scr"><div class="pi-ph-top"><span></span></div><div class="pi-ph-app"><div class="pi-ph-cv"><small>Guest passport</small><b>Curious Sloth</b><i></i></div><div class="pi-ph-row"></div><div class="pi-ph-row s"></div></div>${inner}</div></div>`;
+function installSlides(){const ios=[
+   {k:'inst0',t:'Your passport,<br>one tap away',d:'Add it to your Home Screen and it opens like an app, straight to your stamps. It’s your passport only, so you’ll still collect stamps by scanning the QR code in the café.',
+    art:`<div class="pi-appicon"><img src="icon-180.png" alt=""><span>Sloth Passport</span></div>`},
+   {k:'inst1',t:'Tap the menu<br>by the address bar',d:'In Safari, tap <b>☰</b> on the left of the address bar at the bottom of the screen.',
+    art:phone(`<div class="pi-ph-bar"><span class="pi-hl">☰</span><em>slothcoffee</em></div>`)},
+   {k:'inst2',t:'Tap Share',d:'It’s near the top of the menu that pops up.',
+    art:phone(`<div class="pi-ph-menu"><span>Ask Siri</span><span class="pi-hl">${ppIc('share')} Share</span><span>Add to Bookmarks</span><span>Find on Page</span></div><div class="pi-ph-bar"><span>☰</span><em>slothcoffee</em></div>`)},
+   {k:'inst3',t:'Tap Add to<br>Home Screen',d:'Can’t see it? Scroll down the list a little.',
+    art:phone(`<div class="pi-ph-sheet"><span>Add Bookmark</span><span>Add to Favourites</span><span class="pi-hl">＋ Add to Home Screen</span><span>Markup</span><span>Print</span></div>`)},
+   {k:'inst4',t:'Tap Add,<br>and you’re done',d:'Keep <b>Open as Web App</b> switched on. Your passport now lives on your Home Screen.',
+    art:phone(`<div class="pi-ph-add"><div class="pi-ph-addtop"><span>Cancel</span><b>Add to Home Screen</b><span class="pi-hl">Add</span></div><div class="pi-ph-addrow"><img src="icon-180.png" alt=""><span>Sloth Passport</span></div><div class="pi-ph-addrow sw"><span>Open as Web App</span><i></i></div></div>`)}];
+  const and=[ios[0],
+   {k:'and1',t:'Tap the menu',d:'In Chrome, tap <b>⋮</b> at the top right of the screen.',
+    art:phone(`<div class="pi-ph-bar top"><em>slothcoffee</em><span class="pi-hl">⋮</span></div>`,'and')},
+   {k:'and2',t:'Add to Home screen',d:'Tap <b>Add to Home screen</b> or <b>Install app</b>, then <b>Install</b>. That’s it.',
+    art:phone(`<div class="pi-ph-menu and"><span>New tab</span><span>Bookmarks</span><span class="pi-hl">Add to Home screen</span><span>Settings</span></div><div class="pi-ph-bar top"><em>slothcoffee</em><span>⋮</span></div>`,'and')}];
+  return IS_ANDROID?and:ios}
+async function ppInstall(btn){if(!PP.code){if(btn){btn.disabled=true}PP.code=newCode();ppSave();let ok=false;try{const {data,error}=await sb.rpc('save_passport',{c:PP.code,d:{stamps:PP.stamps,name:PP.name||''}});ok=!error&&!!data}catch(_){}if(btn)btn.disabled=false;if(!ok){PP.code='';ppSave();if(btn){btn.querySelector('small').textContent='Couldn’t set it up just now. Try again'}return}}
+  const back=location.pathname+location.search+location.hash;
+  history.replaceState(null,'',location.pathname.replace(/menu\/?(index\.html)?$/,'menu.html')+'?app=1#p='+PP.code);
+  ppIntro({slides:installSlides(),label:'Add your passport to your Home Screen',last:'Got it',skip:'Close',onClose:()=>{history.replaceState(null,'',back);render()}})}
+document.addEventListener('click',e=>{const b=e.target.closest('#ppinstall');if(b){e.preventDefault();ppInstall(b)}});
 /* ---------- Passport welcome tour ---------- */
 const INTRO_KEY='sloth-ppintro1';
 function introSlides(){const nb=badgeState().length,cafe=esc((snap&&snap.cafe)||'Sloth Coffee Co');
@@ -267,17 +297,17 @@ function introSlides(){const nb=badgeState().length,cafe=esc((snap&&snap.cafe)||
     art:`<div class="pi-map">${window.COFFEE_MAP?mapSvg(new Set(),'pi-mapsvg'):`<div class="pi-globe">${ppIc('globe')}</div>`}</div>`},
    {k:'play',t:'Unlock<br>Sloth Sprint',d:`Reach ${SPRINT_AT} XP to unlock our secret game, then race other customers up the leaderboard.`,
     art:`<div class="pi-game"><div class="pi-ring">${ppIc('game')}</div><ol class="pi-board"><li><span>1</span><b>Speedy Sloth</b><em>2,140</em></li><li><span>2</span><b>Mystery Sloth</b><em>1,875</em></li><li class="you"><span>3</span><b>You?</b><em>…</em></li></ol></div>`}]}
-function ppIntro(){if(document.querySelector('.ppintro'))return;loadMap();const S=introSlides();let i=0;
-  const o=document.createElement('div');o.className='ppintro'+(calm()?' calm':'');o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Welcome to your guest passport');
-  o.innerHTML=`<div class="pi-bg"></div><button class="pi-skip" type="button">Skip</button><div class="pi-track">${S.map((x,n)=>`<section class="pi-slide" data-k="${x.k}" aria-hidden="${n?'true':'false'}"><div class="pi-art">${x.art}</div><div class="pi-copy"><h2>${x.t}</h2><p>${x.d}</p></div></section>`).join('')}</div>
+function ppIntro(opt){opt=opt&&opt.slides?opt:{};if(document.querySelector('.ppintro'))return;loadMap();const S=opt.slides||introSlides();let i=0;
+  const o=document.createElement('div');o.className='ppintro'+(calm()?' calm':'');o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',opt.label||'Welcome to your guest passport');
+  o.innerHTML=`<div class="pi-bg"></div><button class="pi-skip" type="button">${opt.skip||'Skip'}</button><div class="pi-track">${S.map((x,n)=>`<section class="pi-slide" data-k="${x.k}" aria-hidden="${n?'true':'false'}"><div class="pi-art">${x.art}</div><div class="pi-copy"><h2>${x.t}</h2><p>${x.d}</p></div></section>`).join('')}</div>
    <div class="pi-foot"><div class="pi-dots">${S.map((_,n)=>`<i data-n="${n}"></i>`).join('')}</div><button class="pi-next" type="button">Next</button></div>`;
   document.body.appendChild(o);document.documentElement.classList.add('pi-lock');
   const slides=[...o.querySelectorAll('.pi-slide')],dots=[...o.querySelectorAll('.pi-dots i')],next=o.querySelector('.pi-next');
   const fillMap=(sl,tries)=>{const m=sl.querySelector('.pi-map');if(!m)return;if(!window.COFFEE_MAP){if((tries||0)<30)setTimeout(()=>fillMap(sl,(tries||0)+1),100);return}if(!m.querySelector('.pi-mapsvg'))m.innerHTML=mapSvg(new Set(),'pi-mapsvg');const sv=m.querySelector('.pi-mapsvg');if(!sv)return;['Ethiopia','Colombia','Kenya','Indonesia','Brazil','Guatemala','Rwanda','Costa Rica'].forEach((c,k)=>{const el=[...sv.querySelectorAll('path')].find(p=>{const t=p.querySelector('title');return t&&t.textContent===c});if(el){el.classList.remove('lit');el.style.setProperty('--d',(0.35+k*0.22)+'s');void el.getBBox;requestAnimationFrame(()=>el.classList.add('lit'))}})};
   const count=sl=>{const b=sl.querySelector('[data-to]');if(!b)return;const to=+b.dataset.to,t0=performance.now(),dur=calm()?1:1100;const f=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);b.textContent=Math.round(to*e);if(k<1)requestAnimationFrame(f)};setTimeout(()=>requestAnimationFrame(f),calm()?0:550)};
-  const go=n=>{if(n<0)return;if(n>=S.length){close();return}i=n;slides.forEach((sl,k)=>{sl.classList.toggle('on',k===i);sl.classList.toggle('past',k<i);sl.setAttribute('aria-hidden',k===i?'false':'true')});dots.forEach((d,k)=>d.classList.toggle('on',k===i));next.textContent=i===S.length-1?'Open my passport':'Next';next.classList.toggle('last',i===S.length-1);
+  const go=n=>{if(n<0)return;if(n>=S.length){close();return}i=n;slides.forEach((sl,k)=>{sl.classList.toggle('on',k===i);sl.classList.toggle('past',k<i);sl.setAttribute('aria-hidden',k===i?'false':'true')});dots.forEach((d,k)=>d.classList.toggle('on',k===i));next.textContent=i===S.length-1?(opt.last||'Open my passport'):'Next';next.classList.toggle('last',i===S.length-1);
     const sl=slides[i];if(S[i].k==='map')fillMap(sl);if(S[i].k==='rank')count(sl);if(S[i].k==='stamp')try{sfx('stamp',calm()?0:.5)}catch(_){}};
-  const close=()=>{try{localStorage.setItem(INTRO_KEY,'1')}catch(_){}o.classList.add('out');document.documentElement.classList.remove('pi-lock');document.removeEventListener('keydown',key);setTimeout(()=>o.remove(),calm()?0:420)};
+  const close=()=>{if(!opt.slides)try{localStorage.setItem(INTRO_KEY,'1')}catch(_){}if(opt.onClose)opt.onClose();o.classList.add('out');document.documentElement.classList.remove('pi-lock');document.removeEventListener('keydown',key);setTimeout(()=>o.remove(),calm()?0:420)};
   const key=e=>{if(e.key==='ArrowRight')go(i+1);else if(e.key==='ArrowLeft')go(i-1);else if(e.key==='Escape')close()};document.addEventListener('keydown',key);
   next.onclick=()=>go(i+1);o.querySelector('.pi-skip').onclick=close;dots.forEach(d=>d.onclick=()=>go(+d.dataset.n));
   let sx=null,sy=0;o.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;sx=e.clientX;sy=e.clientY});o.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))go(i+(dx<0?1:-1))});
@@ -287,11 +317,12 @@ function passportView(){const L=Object.entries(PP.stamps).map(([id,x])=>({id,...
   const split=a=>[...new Map(a.flatMap(x=>String(x||'').split(/,| & | and /)).map(x=>cl(x)).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()];
   const O=split(L.map(x=>x.o)),R=split(L.map(x=>x.r)),loved=L.filter(x=>x.vote==='up'),xp=xpNow();
   const st=L.length?[[L.length,L.length===1?'coffee':'coffees'],[O.length,O.length===1?'origin':'origins'],[R.length,R.length===1?'roaster':'roasters'],[loved.length,'loved']]:null;
-  document.getElementById('m').innerHTML=`<div class="pp2"><div class="pphead"><a href="#" class="ppback">‹ What’s on</a></div>
+  document.getElementById('m').innerHTML=`<div class="pp2">${APPMODE?'':'<div class="pphead"><a href="#" class="ppback">‹ What’s on</a></div>'}
    ${rankCard(st)}
    <div class="ppacts2">${L.length?`<button class="ppa" id="ppshare">${ppIc('share')}<span>Share card</span></button>`:''}${sprintCard()}</div>
-   ${L.length?'':`<p class="ppempty">No stamps yet. Each time you try one of our guest coffees, tap <b>Loved it</b>, <b>Not for me</b> or <b>Stamp my passport</b> on the menu and it lands here.</p>`}
-   <div class="ppgroup">${L.length?`<details class="ppsec ppfold" data-f="stamps" ${ppOpen('stamps',0)?'open':''}><summary class="ppbadgebtn"><span class="ppbic">${ppIc('stamp')}</span><span class="ppbt"><b>Stamps</b><small>${L.length} stamped${L.filter(x=>x.vote==='up').length?' · '+L.filter(x=>x.vote==='up').length+' loved':''}</small></span>${CHEV}</summary><div class="ppstamps">${L.map(x=>`<div class="ppstamp ${x.vote==='up'?'love':''}" data-sid="${esc(x.id)}" role="button" tabindex="0" aria-label="Open ${esc(cl(x.c)||'stamp')}">${brewIcon(x.b)}<div class="ppdate">${nice(x.d)}</div><b>${esc(cl(x.c)||'Guest coffee')}</b><span>${esc(x.r)}</span><small>${esc([cl(x.o),cl(x.p)].filter(Boolean).join(' · '))}</small>${x.n?`<em class="ppnotes">${esc(cl(x.n))}</em>`:''}${x.vote==='up'?'<i>♥ Loved it</i>':''}</div>`).join('')}</div></details>${badgeSec()}`:''}${seasonCard()}${L.length?`${mapSec(L)}${profileSec(L)}`:''}<details class="ppsec ppfold ppkeep" data-f="keep" ${ppOpen('keep',0)?'open':''}><summary class="ppbadgebtn"><span class="ppbic">${ppIc('phone')}</span><span class="ppbt"><b>Use on another phone</b><small>${PP.code?'Backed up with your private link':'Saved on this phone only'}</small></span>${CHEV}</summary>${PP.code?`<p>Your passport is backed up. Open this private link on another phone to see it there too. Keep it to yourself, as anyone with it can see your stamps.</p><div class="ppcode"><input readonly value="${esc(ppLink())}" aria-label="Your private passport link"><button id="ppcopy">Copy link</button></div>${nameBox('ppnamesave','Save')}<button class="pplinkbtn" id="ppforget">Stop backing up on this phone</button>`
+   ${L.length?'':`<p class="ppempty">No stamps yet. Each time you try one of our guest coffees, ${APPMODE?'scan the QR code in the café and tap':'tap'} <b>Loved it</b>, <b>Not for me</b> or <b>Stamp my passport</b> on the menu and it lands here.</p>`}
+   ${APPMODE?'':`<button class="ppinst" id="ppinstall" type="button"><span class="ppbic">${ppIc('phone')}</span><span><b>Add to your Home Screen</b><small>Open your passport like an app</small></span>${CHEV}</button>`}
+   <div class="ppgroup">${L.length?`<details class="ppsec ppfold" data-f="stamps" ${ppOpen('stamps',0)?'open':''}><summary class="ppbadgebtn"><span class="ppbic">${ppIc('stamp')}</span><span class="ppbt"><b>Stamps</b><small>${L.length} stamped${L.filter(x=>x.vote==='up').length?' · '+L.filter(x=>x.vote==='up').length+' loved':''}</small></span>${CHEV}</summary><div class="ppstamps">${L.map(x=>`<div class="ppstamp ${x.vote==='up'?'love':''}" data-sid="${esc(x.id)}" role="button" tabindex="0" aria-label="Open ${esc(cl(x.c)||'stamp')}">${brewIcon(x.b)}<div class="ppdate">${nice(x.d)}</div><b>${esc(cl(x.c)||'Guest coffee')}</b><span>${esc(x.r)}</span><small>${esc([cl(x.o),cl(x.p)].filter(Boolean).join(' · '))}</small>${x.n?`<em class="ppnotes">${esc(cl(x.n))}</em>`:''}${x.vote==='up'?'<i>♥ Loved it</i>':''}</div>`).join('')}</div></details>${badgeSec()}`:''}${seasonCard()}${L.length?`${mapSec(L)}${profileSec(L)}`:''}<details class="ppsec ppfold ppkeep" data-f="keep" ${ppOpen('keep',0)?'open':''}><summary class="ppbadgebtn"><span class="ppbic">${ppIc('phone')}</span><span class="ppbt"><b>${APPMODE?'Backup and other phones':'Use on another phone'}</b><small>${PP.code?'Backed up with your private link':'Saved on this phone only'}</small></span>${CHEV}</summary>${PP.code?`<p>Your passport is backed up. Open this private link on another phone to see it there too. Keep it to yourself, as anyone with it can see your stamps.</p><div class="ppcode"><input readonly value="${esc(ppLink())}" aria-label="Your private passport link"><button id="ppcopy">Copy link</button></div>${nameBox('ppnamesave','Save')}<button class="pplinkbtn" id="ppforget">Stop backing up on this phone</button>`
      :`<p>Your stamps are saved on this phone only. If you’d like them on another phone too, we can make you a private link. No sign-up and no email needed.</p>${nameBox()}<button class="ppkeepbtn" id="ppmake">Make my private link</button>`}</details></div>
    <p class="ppfoot">Just for fun. It’s not a loyalty card, it simply remembers what you’ve tried.</p><p class="ppfoot"><a href="#" id="ppintro" class="ppreplay">Replay the welcome tour</a></p></div>`;scrollTo(0,0);let seen=false;try{seen=!!localStorage.getItem(INTRO_KEY)}catch(_){}if(!seen)setTimeout(ppIntro,calm()?0:350)}
 document.addEventListener('click',async e=>{const t=e.target;
