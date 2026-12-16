@@ -585,6 +585,15 @@ dialog[open]::backdrop{animation:fadeIn .2s ease}
  .toast{left:calc(50% + 122px)}
  .glance .gl{padding:16px 20px 15px}
 }
+.cwheel{margin:14px 0 6px;padding-top:12px;border-top:1px solid var(--rule)}.cwheel .k{font-weight:600}.cwheel>.meta{margin:2px 0 8px}
+.cwbody{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:14px;align-items:start}@media(max-width:600px){.cwbody{grid-template-columns:1fr}.cwsvg{max-width:240px;margin:0 auto}}
+.fwsvg{width:100%;height:auto;display:block;overflow:visible}.cwsvg{position:sticky;top:0}.fwseg{cursor:pointer;transition:transform .25s cubic-bezier(.23,1,.32,1),opacity .2s}.fwseg text{font:600 9.5px Inter,sans-serif;fill:#1d2740;pointer-events:none}.fwseg.dim{opacity:.55}.fwseg:focus-visible path{stroke:var(--ink);stroke-width:2}
+.fwdot{fill:#1d2740}.fwseg .fwn{font:700 10px Inter,sans-serif;fill:#f0e3d5;pointer-events:none}.fwc{font:600 11px Inter,sans-serif;fill:var(--ink);opacity:.7}
+.cwchips small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.6;margin:8px 0 4px}.cwchips small:first-child{margin-top:0}.cwchips div{display:flex;flex-wrap:wrap;gap:6px}
+.cwn{border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:99px;padding:6px 12px;min-height:34px;font:500 14px Inter,sans-serif;cursor:pointer}.cwn.on{background:var(--c);border-color:var(--c);color:#1d2740;font-weight:600}
+.cwsel{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.cwpick{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--rule);background:var(--wash);color:var(--ink);border-radius:99px;padding:5px 12px;font:500 14px Inter,sans-serif;cursor:pointer;min-height:32px}.cwpick i,.fldots i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}.cwpick span{opacity:.5}
+.fldots{list-style:none;margin:6px 0 4px;padding:0;display:flex;flex-direction:column;gap:5px}.fldots li{display:grid;grid-template-columns:8px 1fr auto;gap:8px;align-items:center;font-size:14px;position:relative;padding:2px 0}.fldots li::after{content:'';position:absolute;left:16px;bottom:-1px;height:2px;width:calc(100% - 16px);transform-origin:left;transform:scaleX(var(--w));background:var(--c);opacity:.45;border-radius:2px}.fldots b{font-size:12px;opacity:.7}
+.tpicks{margin-top:8px}
 </style>
 </head>
 <body>
@@ -723,7 +732,7 @@ function freshTrack(s){const f=fresh(s);if(!f)return '';const R=Number(S.setting
 function fresh(s){if(!s.roastDate)return null;const d=daysBetween(s.roastDate,today()),rest=Number(S.settings.rest)||14;if(d<0)return null;return d<rest?['Resting, ready '+nice(addDays(s.roastDate,rest)),'new',d]:d<=rest+28?['Ready to use (day '+d+')','good',d]:['Past its best (day '+d+')','bad',d]}
 const CA=[['sw','Sweetness'],['ac','Acidity'],['bo','Body'],['ba','Balance'],['fi','Finish']];
 function team(s){const T=Object.values(s.tasting||{});if(!T.length)return null;const avg={};CA.forEach(([k])=>{const v=T.map(t=>Number(t[k])).filter(x=>x>0);avg[k]=v.length?v.reduce((a,b)=>a+b,0)/v.length:0});
-  const all=CA.map(([k])=>avg[k]).filter(Boolean);return {n:T.length,avg,overall:all.length?all.reduce((a,b)=>a+b,0)/all.length:0,yes:T.filter(t=>t.serve==='yes').length,maybe:T.filter(t=>t.serve==='maybe').length}}
+  const all=CA.map(([k])=>avg[k]).filter(Boolean);const pk={};T.forEach(t=>(t.picks||[]).forEach(n=>pk[n]=(pk[n]||0)+1));return {n:T.length,avg,picks:Object.entries(pk).sort((a,b)=>b[1]-a[1]),overall:all.length?all.reduce((a,b)=>a+b,0)/all.length:0,yes:T.filter(t=>t.serve==='yes').length,maybe:T.filter(t=>t.serve==='maybe').length}}
 const coffeeOrigin=r=>{if(r.origin)return r.origin;const c=String(r.coffee||'').toLowerCase().trim();const m=c&&S.samples.find(s=>String(s.coffee).toLowerCase().trim()===c&&s.origin);return m?m.origin:''};
 const CLASSIC=['Ethiopia','Kenya','Colombia','Rwanda','Burundi','Guatemala','Costa Rica','El Salvador','Honduras','Peru','Brazil','Panama'];
 /* ---------- saving ---------- */
@@ -1347,13 +1356,21 @@ function cupSheet(id){const s=find('samples',id),me=myId||'me',mine=(s.tasting||
   const T=team(s);
   $('#frm').innerHTML=`<h2>Cupping sheet</h2><p class="meta">${esc(s.coffee)} · ${esc(rname(s.roasterId))}. Everyone fills in their own; the team average shows on the card.</p>
    ${CA.map(([k,l])=>`<div class="srow"><span>${l}</span>${starPick(k,l,mine[k]||0)}<output id="o-${k}" class="meta">${mine[k]?mine[k]+' / 5':'tap'}</output></div>`).join('')}
+   <div class="cwheel"><span class="k">What you taste</span><p class="meta">Tap a slice, then pick the notes you get.</p><div class="cwbody"><div class="cwsvg"></div><div class="cwchips"></div></div><div class="cwsel"></div><input type="hidden" name="c-picks" value="${esc(JSON.stringify(mine.picks||[]))}"></div>
    <label><span>Would we serve it?</span><select name="c-serve">${[['yes','Yes'],['maybe','Maybe'],['no','No']].map(([a,b])=>`<option value="${a}" ${mine.serve===a?'selected':''}>${b}</option>`).join('')}</select></label>
    <label><span>Your notes</span><textarea name="c-notes" placeholder="e.g. stone fruit, juicy, a bit thin in milk">${esc(mine.notes||'')}</textarea></label>
    ${T?`<p class="meta row">So far: ${starShow(T.overall)} ${T.overall.toFixed(1)} from ${T.n} taster${T.n===1?'':'s'}.</p>`:''}
    <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">Save my scores</button></div>`;
-  $('#dlg').showModal()}
+  $('#dlg').showModal();cwRender()}
+function cwRender(fam){const w=$('#frm .cwheel');if(!w||!window.FLAVOUR_WHEEL)return;const inp=w.querySelector('[name=c-picks]'),P=JSON.parse(inp.value||'[]');if(fam!==undefined)w.dataset.f=fam;const f=w.dataset.f||'',G=window.FLAVOUR_WHEEL.find(x=>x[0]===f);
+  w.querySelector('.cwsvg').innerHTML=window.flavourWheelSvg(f,P);
+  w.querySelector('.cwchips').innerHTML=G?G[3].map(([sub,L])=>`${sub?`<small>${esc(sub)}</small>`:''}<div>${L.map(n=>`<button type="button" class="cwn${P.includes(n)?' on':''}" data-cwn="${esc(n)}" style="--c:${G[2]}">${esc(n)}</button>`).join('')}</div>`).join(''):'<p class="meta">Fruity, floral, sweet… pick a family on the wheel to see its notes.</p>';
+  w.querySelector('.cwsel').innerHTML=P.length?P.map(n=>`<button type="button" class="cwpick" data-cwn="${esc(n)}" style="--c:${window.flavourColor(n)}"><i></i>${esc(n)} <span aria-hidden="true">×</span></button>`).join(''):''}
+document.addEventListener('click',e=>{const w=e.target.closest('#frm .cwheel');if(!w)return;const seg=e.target.closest('[data-wf]');if(seg){cwRender(w.dataset.f===seg.dataset.wf?'':seg.dataset.wf);return}
+  const n=e.target.closest('[data-cwn]');if(n){const inp=w.querySelector('[name=c-picks]'),P=JSON.parse(inp.value||'[]'),k=n.dataset.cwn,i=P.indexOf(k);if(i>=0)P.splice(i,1);else if(P.length<8)P.push(k);inp.value=JSON.stringify(P);cwRender()}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('#frm .cwheel [data-wf]')){e.preventDefault();e.target.closest('[data-wf]').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 async function saveCup(e){const {id}=formCtx,s=find('samples',id),el=e.target.elements,me=myId||'me',v={on:today()};
-  CA.forEach(([k])=>{const x=Number(el['c-'+k].value);if(x)v[k]=x});if(!CA.some(([k])=>v[k])){toast('Tap some stars first');return}v.serve=el['c-serve'].value;v.notes=el['c-notes'].value.trim().slice(0,1000);
+  CA.forEach(([k])=>{const x=Number(el['c-'+k].value);if(x)v[k]=x});if(!CA.some(([k])=>v[k])){toast('Tap some stars first');return}v.serve=el['c-serve'].value;try{v.picks=JSON.parse(el['c-picks'].value||'[]').slice(0,8)}catch(_){v.picks=[]}v.notes=el['c-notes'].value.trim().slice(0,1000);
   const o={...strip(s),tasting:{...(s.tasting||{}),[me]:v}};if(o.status==='arrived')o.status='cupped';
   if(await put('samples',id,o)){$('#dlg').close();toast('Scores saved')}}
 const EXP={roasters:['Roasters',[['name','Name'],['status','Status'],['location','Where'],['contact','Contact'],['email','Email'],['phone','Phone'],['website','Website'],['origins','Origins'],['price','Price/kg'],['moq','Min order kg'],['lead','Lead days'],['notes','Notes']]],
@@ -1402,7 +1419,7 @@ function vSamples(){
    return `<div class="col"><h3>${l}<span class="tag">${L.length}</span></h3>${L.map(s=>`<div class="card"><h3>${esc(s.coffee)}</h3>
     <div class="meta">${esc(rname(s.roasterId))}${s.origin?' · '+esc(s.origin):''}${s.varietal?' · '+esc(s.varietal):''}${s.process?' · '+esc(PLAB(s.process)):''}</div>
     ${sc5(s.score)?`<div class="row" style="margin-top:6px">${starShow(sc5(s.score),'md')}<b>${sc5(s.score)}</b><span class="meta">our rating</span></div>`:''}
-    ${(T=>T?`<div class="team"><div class="row">${starShow(T.overall,'md')}<b>${T.overall.toFixed(1)}</b><span class="meta">${T.n} taster${T.n===1?'':'s'}${T.yes?' · '+T.yes+' would serve':''}</span></div>${CA.map(([k,l])=>`<div class="sb"><span class="meta">${l}</span>${starShow(T.avg[k])}<span class="meta">${T.avg[k].toFixed(1)}</span></div>`).join('')}</div>`:'')(team(s))}
+    ${(T=>T?`<div class="team"><div class="row">${starShow(T.overall,'md')}<b>${T.overall.toFixed(1)}</b><span class="meta">${T.n} taster${T.n===1?'':'s'}${T.yes?' · '+T.yes+' would serve':''}</span></div>${CA.map(([k,l])=>`<div class="sb"><span class="meta">${l}</span>${starShow(T.avg[k])}<span class="meta">${T.avg[k].toFixed(1)}</span></div>`).join('')}${T.picks.length?`<div class="tpicks"><span class="meta">Team tasted</span>${flDots(T.picks.slice(0,8),T.n)}</div>`:''}</div>`:'')(team(s))}
     ${pic(s)}${s.notes?`<p class="meta" style="margin:6px 0 0">${esc(s.notes)}</p>`:''}
     ${/^https:\/\//.test(s.link||'')?`<div class="meta"><a href="${esc(s.link)}" target="_blank" rel="noopener">Link</a></div>`:''}
     <div class="meta" style="margin-top:4px">${k==='wish'?'Added '+nice(s.createdOn||s.requestedOn):'Requested '+nice(s.requestedOn)}${s.arrivedOn?' · arrived '+nice(s.arrivedOn):''}</div>
@@ -1533,7 +1550,8 @@ async function saveHouse(e){const el=e.target.elements,v=k=>el['h-'+k].value.tri
   if(!await put('settings','main',{...S.settings,house:n,houseLog:log.slice(-12)}))return;S.settings.house=n;S.settings.houseLog=log.slice(-12);$('#dlg').close();toast('House coffee updated');body()}
 /* Customer comments from the QR page (staff-only table) */
 let CMT={},TST={},cmtAt=0;
-function tasteList(id){const t=TST[id];if(!t||!t.n)return '';const top=Object.entries(t.c).sort((a,b)=>b[1]-a[1]).slice(0,5);return `<div class="tn cmts"><div class="k">What customers tasted · ${t.n}</div><p style="margin:2px 0">${top.map(([n,c])=>esc(n)+' ('+Math.round(c/t.n*100)+'%)').join(', ')}</p><small class="meta">${Math.round(t.h/(t.p||1)*100)}% of their picks were on your listed notes</small></div>`}
+function flDots(L,n){return `<ul class="fldots">${L.map(([k,c])=>`<li style="--c:${window.flavourColor?window.flavourColor(k):'#e9c98f'};--w:${Math.min(1,c/(n||1)).toFixed(2)}"><i></i><span>${esc(k)}</span>${n>1?`<b>${c}</b>`:''}</li>`).join('')}</ul>`}
+function tasteList(id){const t=TST[id];if(!t||!t.n)return '';const top=Object.entries(t.c).sort((a,b)=>b[1]-a[1]).slice(0,6);return `<div class="tn cmts"><div class="k">What customers tasted · ${t.n}</div>${flDots(top.map(([k,c])=>[k,c]),t.n)}<small class="meta">${Math.round(t.h/(t.p||1)*100)}% of their picks were on your listed notes</small></div>`}
 function loadCmts(){if(Date.now()-cmtAt<60000||!sbc)return;cmtAt=Date.now();
   sbc.from('guest_tastes').select('guest_id,notes,hits').limit(5000).then(({data,error})=>{if(error||!data)return;const m={};data.forEach(t=>{const g=m[t.guest_id]=m[t.guest_id]||{n:0,h:0,p:0,c:{}};g.n++;g.h+=t.hits||0;g.p=(g.p||0)+(t.notes||[]).length;(t.notes||[]).forEach(x=>g.c[x]=(g.c[x]||0)+1)});const ch=JSON.stringify(m)!==JSON.stringify(TST);TST=m;if(ch&&route==='today'&&!$('#dlg').open)body()});
   sbc.from('guest_comments').select('id,guest_id,body,vote,at').order('at',{ascending:false}).limit(1000).then(({data,error})=>{if(error||!data)return;const m={};data.forEach(c=>(m[c.guest_id]=m[c.guest_id]||[]).push(c));const ch=JSON.stringify(m)!==JSON.stringify(CMT);CMT=m;if(ch&&route==='today'&&!$('#dlg').open)body()})}

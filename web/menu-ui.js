@@ -17,7 +17,7 @@ const FAM=[
  ['#84b870',/herb|grass|green|cucumber|tomato|vegetal|savou?ry/],
  ['#b0577f',/wine|rum|whisk|brandy|liquor|boozy|ferment|cola|kombucha/]];
 const famColor=n=>{const l=n.toLowerCase();for(const [c,re] of FAM)if(re.test(l))return c;return '#e9c98f'};
-window.flavourColor=n=>famColor(String(n||''));
+window.flavourColor=n=>famColor0(String(n||''))||famColor(String(n||''));
 const notesOf=s=>clean(s).split(/\s*(?:,|&|\+|\/|\band\b)\s*/i).map(x=>x.trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1));
 
 /* Origin → country on the coffee map */
@@ -37,16 +37,31 @@ function until(end){if(!end)return '';const t=new Date();t.setHours(0,0,0,0);con
   return 'Until <b>'+e.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'</b>'}
 const WORDS=['No','One','Two','Three','Four','Five'];
 
+/* Shared flavour wheel (passport tasting + HQ cupping sheet) */
+window.FLAVOUR_WHEEL=[
+ ['fruity','Fruity','#e07070',[['Berries',['Strawberry','Raspberry','Blueberry','Blackberry','Blackcurrant','Cranberry']],['Stone fruit',['Peach','Apricot','Nectarine','Cherry','Plum']],['Citrus',['Lemon','Lime','Orange','Grapefruit','Bergamot','Mandarin']],['Tropical',['Mango','Pineapple','Passion fruit','Lychee','Papaya','Guava']],['Orchard & dried',['Red apple','Green apple','Pear','Grape','Raisin','Fig','Date']]]],
+ ['floral','Floral','#c792d8',[['',['Jasmine','Rose','Hibiscus','Orange blossom','Lavender','Elderflower','Chamomile','Black tea']]]],
+ ['sweet','Sweet','#e8b551',[['',['Caramel','Toffee','Honey','Brown sugar','Maple syrup','Molasses','Vanilla','Marzipan','Butterscotch']]]],
+ ['choc','Choc & nut','#b07f5c',[['Chocolate',['Milk chocolate','Dark chocolate','Cocoa','Fudge']],['Nuts',['Almond','Hazelnut','Walnut','Pecan','Peanut','Praline']]]],
+ ['spice','Spice','#db8a55',[['',['Cinnamon','Clove','Nutmeg','Cardamom','Ginger','Black pepper','Anise']]]],
+ ['roast','Roasty','#9a8a7c',[['',['Toast','Malt','Cereal','Biscuit','Smoke','Tobacco','Cedar']]]],
+ ['green','Green','#84b870',[['',['Fresh herbs','Green tea','Grass','Cucumber','Tomato','Green pepper']]]],
+ ['boozy','Boozy','#b0577f',[['',['Red wine','White wine','Rum','Whisky','Brandy','Cola','Fermented']]]]];
+window.flavourWheelSvg=(act,sel)=>{const G=window.FLAVOUR_WHEEL,R=118,r=46,c=130,N=G.length,pt=(a,x)=>[c+x*Math.sin(a),c-x*Math.cos(a)],cnt={};(sel||[]).forEach(n=>{const f=G.find(w=>w[3].some(g=>g[1].includes(n)));if(f)cnt[f[0]]=(cnt[f[0]]||0)+1});
+  return `<svg class="fwsvg" viewBox="0 0 260 260" role="group" aria-label="Flavour wheel">${G.map((w,i)=>{const a0=i/N*2*Math.PI+.014,a1=(i+1)/N*2*Math.PI-.014,am=(a0+a1)/2,on=w[0]===act,o=on?7:0,dx=o*Math.sin(am),dy=-o*Math.cos(am),[x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R),[x2,y2]=pt(a1,r),[x3,y3]=pt(a0,r),[tx,ty]=pt(am,(R+r)/2),[bx,by]=pt(am,R-13);
+   return `<g class="fwseg${on?' on':''}${act&&!on?' dim':''}" data-wf="${w[0]}" transform="translate(${dx.toFixed(1)} ${dy.toFixed(1)})" role="button" tabindex="0" aria-label="${w[1]}"><path d="M${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}A${r} ${r} 0 0 0 ${x3.toFixed(1)} ${y3.toFixed(1)}Z" fill="${w[2]}"/><text x="${tx.toFixed(1)}" y="${(ty+4).toFixed(1)}" text-anchor="middle">${w[1]}</text>${cnt[w[0]]?`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="9" class="fwdot"/><text class="fwn" x="${bx.toFixed(1)}" y="${(by+4).toFixed(1)}" text-anchor="middle">${cnt[w[0]]}</text>`:''}</g>`}).join('')}<text x="130" y="134" text-anchor="middle" class="fwc">${act?G.find(w=>w[0]===act)[1]:'Tap a slice'}</text></svg>`};
+const famColor0=n=>{const G=window.FLAVOUR_WHEEL,l=String(n).toLowerCase();for(const w of G)if(w[3].some(g=>g[1].some(x=>x.toLowerCase()===l)))return w[2];return ''};
+
 window.flavourNotes=s=>notesOf(s||'');
 window.menuHTML=function(d){
   const h=d.house,G=d.guests||[],N=d.next||[],isSloth=/^sloth coffee/i.test(d.cafe||'Sloth Coffee Co');
   const today=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   const top=`<div class="wbar"><div class="wbrand"><img class="wlogo" src="logo.png" alt="" width="120" height="97" ${d.logoId?`id="${d.logoId}" draggable="false"`:''}>${isSloth?`<img class="wwm" src="wordmark-cream.png" alt="${esc(d.cafe||'Sloth Coffee Co')}" width="318" height="140" draggable="false">`:`<b>${esc(d.cafe)}</b>`}</div><div class="wdate"><span class="wlive"></span>${esc(today)}</div></div>`;
   const n=G.length;
-  const dots=list=>`<ul class="wnotes">${list.map(x=>`<li style="--c:${famColor(x)}"><i></i>${esc(x)}</li>`).join('')}</ul>`;
+  const dots=list=>`<ul class="wnotes">${list.map(x=>`<li style="--c:${window.flavourColor(x)}"><i></i>${esc(x)}</li>`).join('')}</ul>`;
   const house=h&&h.name?(()=>{const spec=[h.origins,h.varietal,h.process].map(clean).filter(Boolean).join(' · '),nl=notesOf(h.notes||'');
     return `<div class="whouse"><div class="weye">House espresso${h.season?' · '+esc(h.season):''}</div><div class="whmain"><b>${esc([h.roaster,h.name].filter(Boolean).join(' '))}</b>${spec?`<span>${esc(spec)}</span>`:''}</div>${nl.length?dots(nl):''}</div>`})():'';
-  const card=(g,i)=>{const nl=notesOf(g.notes||''),cols=nl.map(famColor),co=countryOf(g.origin),u=until(g.end);
+  const card=(g,i)=>{const nl=notesOf(g.notes||''),cols=nl.map(window.flavourColor),co=countryOf(g.origin),u=until(g.end);
     const grad=cols.length?cols.map((c,j)=>`${c} ${(j/cols.length*100).toFixed(0)}% ${((j+1)/cols.length*100).toFixed(0)}%`).join(','):'#e9c98f 0 100%';
     const facts=[['Origin',g.origin],['Variety',g.varietal],['Process',g.process]].map(([k,v])=>[k,clean(v)]).filter(x=>x[1]);
     return `<div class="wcard" style="--a:${cols[0]||'#e9c98f'};--b:${cols[1]||cols[0]||'#e9c98f'};--spec:linear-gradient(90deg,${grad});--i:${i}">
