@@ -297,3 +297,18 @@
 .menu .ppgroup .ppfam>div{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px;font-size:14px}
 .menu .ppgroup .ppfam>div>span:first-child,.menu .ppgroup .ppfam>div>:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .menu .ppgroup .ppch{font-size:13.5px}.menu .ppgroup .ppch b{font-size:13.5px}
+.menu .ppcv-tap{all:unset;display:block;cursor:pointer;width:100%;-webkit-tap-highlight-color:transparent}
+.menu .ppcv-tap .ppcv-xp{margin-bottom:6px}
+.menu .ppcv-more{display:inline-flex;align-items:center;gap:4px;font:600 11px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e9c98f;opacity:.75;margin-bottom:16px}
+.menu .ppcv-more::after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.menu .ppcover.rk .ppcv-more::after{transform:rotate(-135deg) translateY(-1px)}
+.menu .ppcv-ranks{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease;text-align:left}
+.menu .ppcv-ranks>.ppladder{overflow:hidden;min-height:0;margin:0}
+.menu .ppcover.rk .ppcv-ranks{grid-template-rows:1fr}
+.menu .ppcover.rk .ppcv-ranks>.ppladder{padding-bottom:16px}
+.menu .ppcv-ranks .ppladder ol{margin:0}
+.menu .ppcv-ranks .ppladder li{grid-template-columns:36px 1fr auto;padding:6px 8px}
+.menu .ppcv-ranks .ppladder li b{font:600 14.5px/1.2 Outfit,sans-serif;display:block;margin:0}
+.menu .ppcv-ranks .ppladder p{font-size:11.5px;opacity:.55;text-align:center;margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){.menu .ppcv-ranks{transition:none}}
+.menu .ppcover .ppladder .ppemb{filter:none;margin:0}.menu .ppcover .ppladder .ppemb.lock{filter:grayscale(1);opacity:.45}
