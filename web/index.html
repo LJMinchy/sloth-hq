@@ -1524,7 +1524,7 @@ function qrSvg(text,px){const q=qrcode(0,'M');q.addData(text);q.make();const n=q
 function qrDlg(){formCtx=null;const u=menuLink(),svg=qrSvg(u,240),png='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(qrSvg(u,1200));
   $('#frm').innerHTML=`<h2>QR code for customers</h2><p class="meta">Scanning it opens the guest coffee page: what’s on now, what’s coming up, and a “Loved it / Not for me” vote. It never shows HQ.</p>
    <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin:10px 0 14px"><div style="background:#fff;padding:8px;border-radius:12px;line-height:0">${svg}</div>
-   <div style="flex:1;min-width:200px"><div class="meta">It opens</div><a href="${esc(u)}" target="_blank" rel="noopener" style="word-break:break-all;font-weight:600">${esc(u)}</a>
+   <div style="flex:1;min-width:200px"><div class="meta">It opens</div><a href="${esc(u)}?from=hq" target="_blank" rel="noopener" style="word-break:break-all;font-weight:600">${esc(u)}</a>
    <div class="row" style="gap:8px;margin-top:12px"><button type="button" class="btn" data-act="qrprint">Print</button><a class="btn ghost" href="${png}" download="sloth-guest-qr.svg">Download</a></div>
    <p class="meta" style="margin-top:10px">The code stays the same as long as this address does. Once your own domain is set up, put it below and print the new code once.</p></div></div>
    <label><span>Address of this app</span><input name="q-url" value="${esc(S.settings.siteUrl||'')}" placeholder="${esc(siteBase())}"></label>

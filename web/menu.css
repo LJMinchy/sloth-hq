@@ -517,3 +517,26 @@ html.ppapp .menu{padding-top:max(20px,env(safe-area-inset-top))}
 .ppintro .pi-art:has(.pi-map){max-width:none;overflow:visible}.ppintro .pi-map{width:165%;margin:0 -32.5%}@media (min-width:700px){.ppintro .pi-map{width:110%;margin:0 -5%}}
 .ppintro .pi-map .pi-mapsvg{filter:none}
 .ppintro .pi-map{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 72%,transparent);mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 72%,transparent)}
+/* Country sheet (tap a country on the coffee map) */
+.menu .ppmap g[data-c]{cursor:pointer;transition:filter .2s}
+.menu .ppmap g[data-c].tap{filter:brightness(1.5)}
+.ccwrap{--g:#e9c98f;--cr:#f0e3d5;position:fixed;inset:0;z-index:205;display:flex;align-items:flex-end;justify-content:center;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--cr)}
+.ccback{position:absolute;inset:0;background:#0a0f1fb3;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .35s ease}
+.ccsheet{position:relative;width:100%;max-width:520px;max-height:82vh;overflow:auto;outline:none;padding:12px 22px max(22px,env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:radial-gradient(120% 60% at 50% 0%,#2c3a66 0%,#1b2340 60%);border:1px solid #e9c98f4d;border-bottom:0;box-shadow:0 -30px 60px -20px #000c,inset 0 1px 0 #f0e3d51f;transform:translateY(105%);transition:transform .42s cubic-bezier(.2,.85,.25,1);overscroll-behavior:contain;scrollbar-width:none}
+.ccwrap.in .ccback{opacity:1}.ccwrap.in .ccsheet{transform:none}
+.ccgrab{display:block;width:40px;height:4px;border-radius:4px;background:#f0e3d540;margin:0 auto 14px}
+.cchead small{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#f0e3d58c;font-weight:600}
+.cchead h3{margin:2px 0 2px;font:700 30px/1.15 Outfit,Inter,system-ui,sans-serif;background:linear-gradient(180deg,#f6dfae,#d6a85c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cchead p{margin:0;color:#f0e3d5b3;font-size:15px}
+.ccrg{margin-top:16px}.ccrg small,.cclist::before{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#f0e3d58c;font-weight:600;margin-bottom:8px}
+.ccrg div{display:flex;flex-wrap:wrap;gap:6px}.ccrg span{font-size:13px;padding:4px 11px;border-radius:99px;border:1px solid #e9c98f59;color:var(--g)}
+.cclist{margin-top:18px;display:flex;flex-direction:column}.cclist::before{content:"Your stamps"}
+.cclist button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:13px 2px;border-top:1px solid #f0e3d51a;cursor:pointer;color:#f0e3d599;-webkit-tap-highlight-color:transparent}
+.cclist button:last-child{border-bottom:1px solid #f0e3d51a}.cclist button:active{background:#f0e3d50d}
+.cclist button>span{flex:1;min-width:0}.cclist b{display:block;color:var(--cr);font-weight:600}.cclist small{color:#f0e3d58c;font-size:13px}
+.cclove{font-style:normal;color:#f3b7a4}
+.ccnone{margin:16px 0 0;color:#f0e3d5a6;font-size:15px}
+.ccclose{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;margin-top:20px;padding:13px;border-radius:14px;border:1px solid #f0e3d533;color:var(--cr);font-weight:600;cursor:pointer}
+.ccclose:focus-visible,.cclist button:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.ccsheet,.ccback{transition:none}}
+.menu .ppmap .pin{pointer-events:none}
