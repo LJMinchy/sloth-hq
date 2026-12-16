@@ -15,7 +15,7 @@ canvas{display:block;width:100%;height:100%}
 <canvas id="c" aria-label="Sloth Sprint game. Tap or press space to jump."></canvas>
 <button id="mute" type="button" aria-label="Music on or off">♪ On</button>
 <button id="close" type="button">Back to HQ</button>
-<script>if(/[?&]c=1/.test(location.search))document.getElementById("close").textContent="Back to passport";
+<script>const BESTKEY=/[?&]c=1/.test(location.search)?"sloth-sprint-best-c":"sloth-sprint-best";if(/[?&]c=1/.test(location.search))document.getElementById("close").textContent="Back to passport";addEventListener("DOMContentLoaded",()=>{const c=document.getElementById("close"),m=document.getElementById("mute"),f=()=>{if(c&&m)m.style.right=(12+c.offsetWidth+8)+"px"};f();addEventListener("resize",f);document.fonts&&document.fonts.ready.then(f)});
 (() => {
 const cv = document.getElementById('c'), x = cv.getContext('2d');
 const NAVY = '#1d2740', CREAM = '#f0e3d5', FUR = '#8a6a4f', FUR2 = '#6e533d', BEAN = '#5a3a22', RED = '#c8382a';
@@ -23,7 +23,7 @@ let W, H, G, S; // width, height, ground y, scale
 function size() { const d = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); S = Math.max(0.7, Math.min(1.4, H / 520, W / 400)); G = H > W * 1.2 ? H * 0.64 : H * 0.74; }
 addEventListener('resize', size); size();
 
-const best = () => Number(localStorage.getItem('sloth-sprint-best') || 0);
+const best = () => Number(localStorage.getItem(BESTKEY) || 0);
 let board = null, boardTitle = 'Team leaderboard'; // leaderboard from the page that opened the game (HQ team, or customers on the QR page)
 addEventListener('message', e => { if (e.source === parent && e.data && e.data.type === 'sloth-board') { board = e.data.rows; if (e.data.title) { boardTitle = e.data.title; TIPS[4] = 'Your best score goes on the ' + boardTitle.toLowerCase(); } } });
 if (parent !== window) parent.postMessage({ type: 'sloth-board-req' }, '*');
@@ -106,7 +106,7 @@ function update() {
       const ow = o.w * S, oh = o.h * S, oy = (o.k === 'bean' || o.k === 'fly') ? G - o.y * S - oh : G - oh;
       if (!o.hit && sx + sw - 14 * S > o.x + 4 * S && sx + 10 * S < o.x + ow - 4 * S && sy + sh - 6 * S > oy + 4 * S && sy + 10 * S < oy + oh) {
         if (o.k === 'bean') { o.hit = true; beans++; score += 10; sfx('bean'); }
-        else { state = 'over'; t = 0; shake = 12; sfx('crash'); music.stop(); const sc = Math.floor(score); if (sc > best()) { localStorage.setItem('sloth-sprint-best', sc); newBest = true; } if (parent !== window) parent.postMessage({ type: 'sloth-score', score: sc, beans }, '*'); }
+        else { state = 'over'; t = 0; shake = 12; sfx('crash'); music.stop(); const sc = Math.floor(score); if (sc > best()) { localStorage.setItem(BESTKEY, sc); newBest = true; } if (parent !== window) parent.postMessage({ type: 'sloth-score', score: sc, beans }, '*'); }
       }
     }
     things = things.filter(o => o.x > -80 && !(o.k === 'bean' && o.hit));
@@ -261,16 +261,16 @@ function draw() {
     text(`${Math.floor(score)} points · ${beans} bean${beans === 1 ? '' : 's'}`, W / 2, TY + 34 * S, 17 * S, 500, 'center', '#f0e3d5cc');
     if (t > 30) text('Tap to go again', W / 2, TY + 70 * S, 18 * S, 600); boardTop = TY + 108 * S;
   }
-  if ((state === 'ready' || state === 'over') && board && board.length) drawBoard(boardTop);
+  if ((state === 'ready' || state === 'over') && board) drawBoard(boardTop);
   x.restore();
 }
 function drawBoard(top) {
-  const rows = board.slice(0, state === 'ready' ? 5 : 8), lh = Math.max(20, 22 * S), w = Math.min(340, W - 40), left = (W - w) / 2;
+  const rows = board.length ? board.slice(0, state === 'ready' ? 5 : 8) : [{ name: 'No scores yet. Be the first!', best: '', empty: 1 }], lh = Math.max(20, 22 * S), w = Math.min(340, W - 40), left = (W - w) / 2;
   if (top + lh * (rows.length + 1) > G - 10) top = Math.max(top - 30 * S, G - 10 - lh * (rows.length + 1));
   x.fillStyle = '#0f162a99'; rr(left - 14, top - lh, w + 28, lh * (rows.length + 1) + 14, 14); x.fill();
   text(boardTitle, W / 2, top, Math.max(13, 14 * S), 700, 'center', '#f0e3d5aa');
   rows.forEach((r, i) => { const yy = top + lh * (i + 1), col = r.me ? '#ffc76b' : CREAM;
-    text(`${i + 1}. ${String(r.name).slice(0, 18)}${r.me ? ' (you)' : ''}`, left, yy, Math.max(14, 15 * S), r.me ? 700 : 500, 'left', col);
+    if (r.empty) { text(r.name, W / 2, yy, Math.max(14, 15 * S), 500, 'center', CREAM); return; } text(`${i + 1}. ${String(r.name).slice(0, 18)}${r.me ? ' (you)' : ''}`, left, yy, Math.max(14, 15 * S), r.me ? 700 : 500, 'left', col);
     text(String(r.best), left + w, yy, Math.max(14, 15 * S), 700, 'right', col); });
 }
 requestAnimationFrame(loop);
