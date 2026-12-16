@@ -596,6 +596,7 @@ dialog[open]::backdrop{animation:fadeIn .2s ease}
 .tpicks{margin-top:8px}
 .msloth{aspect-ratio:1662/1164}svg.msloth{overflow:visible}.mart:has(.msph) .zz{display:none}
 .srow output{white-space:nowrap;flex:none}.srow.sov{padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--rule)}.srow.sov>span{font-weight:700}
+.cwadd{display:flex;gap:6px;margin-top:10px}.cwadd input{flex:1;min-width:0;min-height:36px;border-radius:99px;padding:6px 14px;font-size:14px}
 </style>
 </head>
 <body>
@@ -1363,21 +1364,25 @@ function cupSheet(id){const s=find('samples',id),me=myId||'me',mine=(s.tasting||
   $('#frm').innerHTML=`<h2>Cupping sheet</h2><p class="meta">${esc(s.coffee)} · ${esc(rname(s.roasterId))}. Everyone fills in their own; the team average shows on the card.</p>
    <div class="srow sov"><span>Overall</span>${starPick('ov','Overall',mine.ov||0)}<output id="o-ov" class="meta">${mine.ov?mine.ov+' / 5':'tap'}</output></div>
    ${CA.map(([k,l])=>`<div class="srow"><span>${l}</span>${starPick(k,l,mine[k]||0)}<output id="o-${k}" class="meta">${mine[k]?mine[k]+' / 5':'tap'}</output></div>`).join('')}
-   <div class="cwheel"><span class="k">What you taste</span><p class="meta">Tap a slice, then pick the notes you get.</p><div class="cwbody"><div class="cwsvg"></div><div class="cwchips"></div></div><div class="cwsel"></div><input type="hidden" name="c-picks" value="${esc(JSON.stringify(mine.picks||[]))}"></div>
+   <div class="cwheel"><span class="k">What you taste</span><p class="meta">Tap a slice, then pick the notes you get.</p><div class="cwbody"><div class="cwsvg"></div><div class="cwchips"></div></div><div class="cwsel"></div><input type="hidden" name="c-picks" value="${esc(JSON.stringify(mine.picks||[]))}"><input type="hidden" name="c-pfam" value="${esc(JSON.stringify(mine.pfam||{}))}"></div>
    <label><span>Would we serve it?</span><select name="c-serve">${[['yes','Yes'],['maybe','Maybe'],['no','No']].map(([a,b])=>`<option value="${a}" ${mine.serve===a?'selected':''}>${b}</option>`).join('')}</select></label>
    <label><span>Your notes</span><textarea name="c-notes" placeholder="e.g. stone fruit, juicy, a bit thin in milk">${esc(mine.notes||'')}</textarea></label>
    ${T?`<p class="meta row">So far: ${starShow(T.overall)} ${T.overall.toFixed(1)} from ${T.n} taster${T.n===1?'':'s'}.</p>`:''}
    <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">Save my scores</button></div>`;
   $('#dlg').showModal();cwRender()}
-function cwRender(fam){const w=$('#frm .cwheel');if(!w||!window.FLAVOUR_WHEEL)return;const inp=w.querySelector('[name=c-picks]'),P=JSON.parse(inp.value||'[]');if(fam!==undefined)w.dataset.f=fam;const f=w.dataset.f||'',G=window.FLAVOUR_WHEEL.find(x=>x[0]===f);
-  w.querySelector('.cwsvg').innerHTML=window.flavourWheelSvg(f,P);
-  w.querySelector('.cwchips').innerHTML=G?G[3].map(([sub,L])=>`${sub?`<small>${esc(sub)}</small>`:''}<div>${L.map(n=>`<button type="button" class="cwn${P.includes(n)?' on':''}" data-cwn="${esc(n)}" style="--c:${G[2]}">${esc(n)}</button>`).join('')}</div>`).join(''):'<p class="meta">Fruity, floral, sweet… pick a family on the wheel to see its notes.</p>';
-  w.querySelector('.cwsel').innerHTML=P.length?P.map(n=>`<button type="button" class="cwpick" data-cwn="${esc(n)}" style="--c:${window.flavourColor(n)}"><i></i>${esc(n)} <span aria-hidden="true">×</span></button>`).join(''):''}
+function cwRender(fam){const w=$('#frm .cwheel');if(!w||!window.FLAVOUR_WHEEL)return;const inp=w.querySelector('[name=c-picks]'),P=JSON.parse(inp.value||'[]');w.dataset.cf=w.querySelector('[name=c-pfam]').value||'{}';if(fam!==undefined)w.dataset.f=fam;const f=w.dataset.f||'',G=window.FLAVOUR_WHEEL.find(x=>x[0]===f);
+  const CF=JSON.parse(w.dataset.cf||'{}'),mineX=G?P.filter(n=>CF[n]===f):[];
+  w.querySelector('.cwsvg').innerHTML=window.flavourWheelSvg(f,P,CF);
+  w.querySelector('.cwchips').innerHTML=G?G[3].map(([sub,L])=>`${sub?`<small>${esc(sub)}</small>`:''}<div>${L.map(n=>`<button type="button" class="cwn${P.includes(n)?' on':''}" data-cwn="${esc(n)}" style="--c:${G[2]}">${esc(n)}</button>`).join('')}</div>`).join('')+`${mineX.length?`<small>Your own</small><div>${mineX.map(n=>`<button type="button" class="cwn on" data-cwn="${esc(n)}" style="--c:${G[2]}">${esc(n)}</button>`).join('')}</div>`:''}<div class="cwadd"><input type="text" maxlength="30" placeholder="Something else ${esc(G[1].toLowerCase())}…" aria-label="Add your own ${esc(G[1].toLowerCase())} note" enterkeyhint="done"><button type="button" class="cwn" data-cwadd="1">Add</button></div>`:'<p class="meta">Fruity, floral, sweet… pick a family on the wheel to see its notes.</p>';
+  w.querySelector('.cwsel').innerHTML=P.length?P.map(n=>`<button type="button" class="cwpick" data-cwn="${esc(n)}" style="--c:${CF[n]?(window.FLAVOUR_WHEEL.find(x=>x[0]===CF[n])||[])[2]:window.flavourColor(n)}"><i></i>${esc(n)} <span aria-hidden="true">×</span></button>`).join(''):''}
 document.addEventListener('click',e=>{const w=e.target.closest('#frm .cwheel');if(!w)return;const seg=e.target.closest('[data-wf]');if(seg){cwRender(w.dataset.f===seg.dataset.wf?'':seg.dataset.wf);return}
+  if(e.target.closest('[data-cwadd]')){cwAdd(w);return}
   const n=e.target.closest('[data-cwn]');if(n){const inp=w.querySelector('[name=c-picks]'),P=JSON.parse(inp.value||'[]'),k=n.dataset.cwn,i=P.indexOf(k);if(i>=0)P.splice(i,1);else if(P.length<8)P.push(k);inp.value=JSON.stringify(P);cwRender()}});
-document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('#frm .cwheel [data-wf]')){e.preventDefault();e.target.closest('[data-wf]').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+function cwAdd(w){const t=w.querySelector('.cwadd input'),raw=(t&&t.value||'').trim().replace(/\s+/g,' ');if(!raw){t&&t.focus();return}const v=raw[0].toUpperCase()+raw.slice(1),inp=w.querySelector('[name=c-picks]'),fm=w.querySelector('[name=c-pfam]'),P=JSON.parse(inp.value||'[]'),CF=JSON.parse(fm.value||'{}');
+  if(!P.some(x=>x.toLowerCase()===v.toLowerCase())){if(P.length>=8){toast('Up to 8 notes');return}P.push(v)}const f=w.dataset.f,G=window.FLAVOUR_WHEEL.find(x=>x[0]===f);if(f&&!(G&&G[3].some(g=>g[1].includes(v))))CF[v]=f;inp.value=JSON.stringify(P);fm.value=JSON.stringify(CF);cwRender();const n=w.querySelector('.cwadd input');if(n)n.focus()}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest&&e.target.closest('#frm .cwadd input')){e.preventDefault();cwAdd(e.target.closest('.cwheel'));return}if((e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('#frm .cwheel [data-wf]')){e.preventDefault();e.target.closest('[data-wf]').dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 async function saveCup(e){const {id}=formCtx,s=find('samples',id),el=e.target.elements,me=myId||'me',v={on:today()};
-  [['ov'],...CA].forEach(([k])=>{const x=Number(el['c-'+k].value);if(x)v[k]=x});if(!v.ov&&!CA.some(([k])=>v[k])){toast('Tap some stars first');return}v.serve=el['c-serve'].value;try{v.picks=JSON.parse(el['c-picks'].value||'[]').slice(0,8)}catch(_){v.picks=[]}v.notes=el['c-notes'].value.trim().slice(0,1000);
+  [['ov'],...CA].forEach(([k])=>{const x=Number(el['c-'+k].value);if(x)v[k]=x});if(!v.ov&&!CA.some(([k])=>v[k])){toast('Tap some stars first');return}v.serve=el['c-serve'].value;try{v.picks=JSON.parse(el['c-picks'].value||'[]').slice(0,8)}catch(_){v.picks=[]}try{const CF=JSON.parse(el['c-pfam'].value||'{}');v.pfam={};v.picks.forEach(n=>{if(CF[n])v.pfam[n]=CF[n]})}catch(_){}v.notes=el['c-notes'].value.trim().slice(0,1000);
   const o={...strip(s),tasting:{...(s.tasting||{}),[me]:v}};if(o.status==='arrived')o.status='cupped';
   if(await put('samples',id,o)){$('#dlg').close();toast('Scores saved')}}
 const EXP={roasters:['Roasters',[['name','Name'],['status','Status'],['location','Where'],['contact','Contact'],['email','Email'],['phone','Phone'],['website','Website'],['origins','Origins'],['price','Price/kg'],['moq','Min order kg'],['lead','Lead days'],['notes','Notes']]],
