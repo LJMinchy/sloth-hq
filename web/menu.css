@@ -540,3 +540,7 @@ html.ppapp .menu{padding-top:max(20px,env(safe-area-inset-top))}
 .ccclose:focus-visible,.cclist button:focus-visible{outline:2px solid var(--g);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.ccsheet,.ccback{transition:none}}
 .menu .ppmap .pin{pointer-events:none}
+.menu .ppcv-tag{margin:-2px 0 12px;font:italic 400 14px/1.35 Inter,system-ui,sans-serif;color:#f0e3d5a6;letter-spacing:.01em}
+.menu .ppladder li .pptag{display:block;white-space:normal;font-style:italic;font-size:13px;line-height:1.35;color:#f0e3d5a6;margin:1px 0 2px}
+.menu .ppcv-rank{margin-bottom:4px}
+.menu .ppladder li>span{min-width:0}
