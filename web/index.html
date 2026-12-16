@@ -1003,7 +1003,10 @@ function emailFor(rid,coffee){
 
 /* ---------- recipes ---------- */
 const ckey=c=>String(c||'').toLowerCase().trim();
-function recipeFor(rid,c){const k=ckey(c);if(!k||k==='roaster’s choice')return null;return S.recipes.find(r=>r.roasterId===rid&&ckey(r.coffee)===k)||S.recipes.find(r=>ckey(r.coffee)===k)||null}
+function guestStock(n){const k=rkey(n.coffee);if(!k)return [];const same=S.stock.filter(x=>x.roasterId===n.roasterId&&rkey(x.coffee)===k);return same.length?same:S.stock.filter(x=>rkey(x.coffee)===k)}
+const rkey=c=>String(c||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\(.*?\)/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
+function recipeFor(rid,c){const k=ckey(c),n=rkey(c);if(!k||k==='roaster’s choice'||!n)return null;const R=[...S.recipes].sort((a,b)=>String(b.changedOn||'').localeCompare(String(a.changedOn||''))),same=r=>r.roasterId===rid;
+  return R.find(r=>same(r)&&ckey(r.coffee)===k)||R.find(r=>same(r)&&rkey(r.coffee)===n)||R.find(r=>rkey(r.coffee)===n)||R.find(r=>same(r)&&n.length>3&&(rkey(r.coffee).includes(n)||n.includes(rkey(r.coffee))&&rkey(r.coffee).length>3))||null}
 const LMH=[['low','Low'],['med','Med'],['high','High']];
 const lmh=v=>(LMH.find(x=>x[0]===v)||['',''])[1].toLowerCase();
 function seg(nm,opts,val){return `<div class="seg" role="radiogroup">${opts.map(([a,b])=>`<label><input type="radio" name="${nm}" value="${a}" ${a===val?'checked':''}><span>${b}</span></label>`).join('')}</div>`}
@@ -1161,7 +1164,7 @@ function attention(){
 /* ---------- At a glance: pick and order your own stats (saved on this device) ---------- */
 const GL_DEF=['change','beans','loved','samples'];
 const glPick=()=>{try{const v=JSON.parse(localStorage.getItem('sloth-glance')||'null');return Array.isArray(v)?v.filter(k=>GLANCE[k]):GL_DEF}catch(_){return GL_DEF}};
-const glKg=(L)=>L.reduce((a,n)=>a+S.stock.filter(x=>x.roasterId===n.roasterId&&ckey(x.coffee)===ckey(n.coffee)).reduce((b,x)=>b+(Number(x.kg)||0),0),0);
+const glKg=(L)=>L.reduce((a,n)=>a+guestStock(n).reduce((b,x)=>b+(Number(x.kg)||0),0),0);
 const GLANCE={
  change:{l:'Days until a guest changes',go:'rotation',f:(N,t)=>{const e=N.map(r=>r.end).filter(Boolean).sort()[0];if(!e)return ['–','no guest on'];const d=daysBetween(t,e);return [d<=0?'Today':d+(d===1?' day':' days'),'until a guest changes']}},
  next:{l:'Next guest coming up',go:'rotation',f:(N,t)=>{const r=S.rotation.filter(r=>r.start>t).sort((a,b)=>a.start.localeCompare(b.start))[0];if(!r)return ['–','nothing planned yet'];const d=daysBetween(t,r.start);return [esc(tidy(r.coffee)||'Guest'),'next up, in '+d+(d===1?' day':' days')]}},
@@ -1266,8 +1269,8 @@ function vToday(){loadCmts();
   const share=top&&tot>=4?Math.round(top[1]/tot*100):0;
   const gcard=bw=>{const n=nowSlot.filter(r=>brewOf(r)===bw).sort((a,b)=>b.start.localeCompare(a.start))[0],lab=bw==='filter'?'Filter guest':usedBrews().length>1?'Espresso guest':'On guest now';
     if(!n)return `<div class="gcard none"><b>No ${bw==='filter'?'filter':'espresso'} guest on right now</b><button class="btn sm" data-go="rotation" style="margin-top:6px">Plan one</button></div>`;
-    const i=shelfInfo('rotation',n.id),bits=[i.origin,i.varietal,i.process].filter(Boolean),st=S.stock.filter(x=>x.roasterId===n.roasterId&&ckey(x.coffee)===ckey(n.coffee)).reduce((a,x)=>a+(Number(x.kg)||0),0),left=daysBetween(t,n.end);
-    const chips=[tidy(i.origin),tidy(i.process)].filter(Boolean),vr=tidy(i.varietal),lowAt=Math.max(0,...S.stock.filter(x=>x.roasterId===n.roasterId&&ckey(x.coffee)===ckey(n.coffee)).map(x=>Number(x.lowAt)||0)),low=st<=0?'out':st<lowAt?'low':'';
+    const i=shelfInfo('rotation',n.id),bits=[i.origin,i.varietal,i.process].filter(Boolean),st=guestStock(n).reduce((a,x)=>a+(Number(x.kg)||0),0),left=daysBetween(t,n.end);
+    const chips=[tidy(i.origin),tidy(i.process)].filter(Boolean),vr=tidy(i.varietal),lowAt=Math.max(0,...guestStock(n).map(x=>Number(x.lowAt)||0)),low=st<=0?'out':st<lowAt?'low':'';
     const stockTxt=st<=0?'None in stock':+st.toFixed(2)+' kg left',daysTxt=left>0?left+(left===1?' day':' days')+' to go':'Last day';const runN=Math.max(1,daysBetween(n.start,n.end)+1),runD=Math.min(runN,Math.max(1,daysBetween(n.start,t)+1));
     return `<details class="gcard" data-bw="${bw}" ${GOPEN[bw]?'open':''}><summary><div class="gtop"><div class="gname"><h3>${esc(tidy(n.coffee)||'Guest coffee')}</h3><div class="r"><b class="bw">${window.brewIcon?window.brewIcon(bw,'gbi'):''}${bw==='filter'?'Filter':'Espresso'}</b> ${esc(rname(n.roasterId))}${i.place?' · '+esc(i.place):''}</div></div>${gStamp(bw,left)}</div>
      <div class="track run" style="--p:${(runD/runN*100).toFixed(1)}%" role="img" aria-label="Day ${runD} of ${runN}, ${daysTxt}"><i></i></div><div class="tlab"><span>Day ${runD} of ${runN}</span><span>${daysTxt} · swap ${nice(addDays(n.end,1))}</span></div>
