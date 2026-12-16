@@ -490,3 +490,11 @@ html.ppapp .menu{padding-top:max(20px,env(safe-area-inset-top))}
 @keyframes piRing{0%,100%{box-shadow:0 0 0 2px #e05a4a}50%{box-shadow:0 0 0 2px #e05a4a,0 0 0 7px #e05a4a33}}
 .ppintro .pi-phone{height:100%;max-height:300px;width:auto;aspect-ratio:2/3;box-sizing:border-box}
 .ppintro .pi-phone{text-align:left}.ppintro .pi-ph-menu span,.ppintro .pi-ph-sheet span,.ppintro .pi-ph-addrow span,.ppintro .pi-ph-addtop b{white-space:nowrap}.ppintro .pi-ph-addtop{gap:4px}.ppintro .pi-ph-addtop b{font-size:9px}
+
+.ppintro.choose .pi-foot{visibility:hidden}
+.ppintro .pi-pick{display:flex;gap:12px;justify-content:center;margin-top:26px}
+.ppintro .pi-pick button{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;max-width:160px;height:56px;border-radius:16px;border:1px solid #f0e3d540;background:#f0e3d50d;color:var(--cr);font:600 16px Inter,sans-serif;cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
+.ppintro .pi-pick button svg{width:22px;height:22px}
+.ppintro .pi-pick button.sug{border-color:#e9c98f;background:linear-gradient(180deg,#e9c98f2e,#e9c98f10)}
+.ppintro .pi-pick button:active{transform:scale(.97)}
+.ppintro .pi-phone.and .pi-ph-app{padding-top:46px}
