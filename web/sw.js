@@ -1,6 +1,6 @@
 // Minimal service worker: lets phones install Sloth HQ to the home screen and opens instantly.
 // Data always comes live from Supabase; only the app's own files are cached.
-const CACHE = 'sloth-hq-v106';
+const CACHE = 'sloth-hq-v107';
 const FILES = ['./', './index.html', './menu.html', './config.js', './facts.js', './menu.css', './menu-ui.js', './report.js', './logo.png', './wordmark-cream.png', './wordmark-navy.png', './sloth-sleeping.svg', './coffee-map.js', './icon-192.png', './vendor/supabase-2.120.0.js', './vendor/qrcode-1.4.4.js', './manifest.webmanifest', './game.html'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
@@ -9,7 +9,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   // network first, so updates show straight away; fall back to cache when offline
   // cache: 'no-cache' makes the browser check GitHub for a newer copy every time, instead of reusing one for up to 10 minutes
-  e.respondWith(fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request)));
+  e.respondWith(fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(m => m || fetch(e.request))));
 });
 // Low-stock alerts sent by the scheduled job (.github/workflows/jobs.yml)
 self.addEventListener('push', e => {
