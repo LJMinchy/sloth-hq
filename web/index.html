@@ -438,10 +438,10 @@ dialog h2{font-size:26px;letter-spacing:-.02em}
 .mast h2{font:700 46px/1 var(--disp);letter-spacing:-.02em;font-variation-settings:'opsz' 96;color:#f0e3d5;text-wrap:balance}
 .mdate{margin:12px 0 0;font-size:15px;opacity:.75}
 .msum{margin:4px 0 0;font-size:15px;font-weight:600;color:#f0e3d5;min-height:1.5em}
-.mart{position:absolute;right:24px;top:-34px;width:min(46%,380px);pointer-events:none}
-.msloth{display:block;width:100%;height:auto;transform-origin:72% 18%}
+.mart{position:absolute;right:22px;top:16px;width:min(38%,340px);pointer-events:none}
+.msloth{display:block;width:100%;height:auto;transform-origin:50% 12%}
 .mast.sway .msloth{animation:slothSway 2.6s var(--ease-io) .15s both}
-@keyframes slothSway{0%{transform:rotate(-5deg)}35%{transform:rotate(3deg)}65%{transform:rotate(-1.4deg)}100%{transform:rotate(0)}}
+@keyframes slothSway{0%{transform:rotate(-2.4deg) translateY(-3px)}35%{transform:rotate(1.6deg)}65%{transform:rotate(-.7deg)}100%{transform:none}}
 .qrow{margin-bottom:6px}
 .qrow .btn{background:var(--card)}
 /* guest labels: stamped */
@@ -497,7 +497,7 @@ dialog[open]::backdrop{animation:fadeIn .2s ease}
  .mast{padding:22px 20px 20px;min-height:180px;border-radius:12px}
  .mast h2{font-size:32px}
  .mtxt{max-width:62%}
- .mart{right:-18px;top:-10px;width:52%}
+ .mart{right:-10px;top:14px;width:56%}
  .mdate,.msum{font-size:14px}
  .gstamp{width:76px;height:76px}
 }
@@ -530,12 +530,13 @@ dialog[open]::backdrop{animation:fadeIn .2s ease}
 .mast.t-evening.sway .mcel{animation:moonIn 1.8s var(--ease-out) both}
 @keyframes moonIn{from{opacity:0;transform:translateY(24px) rotate(-34deg)}}
 .mast.t-evening .msloth{filter:brightness(.86)}
-.zz{position:absolute;left:8%;top:50%;z-index:2;font:700 22px var(--disp);color:#f0e3d5;pointer-events:none}
+.zz{position:absolute;left:16%;top:18%;z-index:2;font:700 22px var(--disp);color:#f0e3d5;pointer-events:none}
 .zz i{position:absolute;font-style:normal;opacity:0;animation:zzz 4.2s ease-out infinite}
 .zz i:nth-child(2){font-size:16px;animation-delay:1.4s}.zz i:nth-child(3){font-size:12px;animation-delay:2.8s}
 @keyframes zzz{0%{opacity:0;transform:translate(0,0)}20%{opacity:.85}100%{opacity:0;transform:translate(-22px,-48px)}}
-@media(max-width:600px){.mast.t-morning .mcel{left:-36%;top:36%;width:28%}.mast.t-afternoon .mcel{left:-38%;top:34%;width:26%}.mast.t-evening .mcel{left:-30%;top:38%;width:17%}.mast h2{font-size:29px}.zz{left:12%;top:54%}}
+@media(max-width:600px){.mast{padding-top:88px}.mart{right:-4px;top:10px;width:60%}.mtxt{max-width:54%}.mast.t-morning .mcel{left:-58%;top:2%;width:26%}.mast.t-afternoon .mcel{left:-56%;top:-6%;width:24%}.mast.t-evening .mcel{left:-48%;top:-2%;width:15%}.mast h2{font-size:28px}.zz{left:16%;top:14%}}
 @media(prefers-reduced-motion:reduce){.msky *,.mcel,.mcel *,.zz i{animation:none!important}.zz i:first-child{opacity:.7}}
+.top h1 .hqt,.login h2{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.025em}
 /* tablet portrait / small laptop: top bar with tabs */
 @media(min-width:601px) and (max-width:959px){
  header{padding-top:14px}
@@ -1476,7 +1477,7 @@ const HEAD={
  recipes:()=>`<div class="bar"><h2>Recipes</h2><button class="btn" data-act="recipeadd">+ Add recipe</button></div>`,
  _recbar:()=>`${S.recipes.length>3?`<div class="bar recbar"><input id="recq" type="search" autocomplete="off" placeholder="Search coffee, roaster, notes…" value="${esc(recQ)}" style="flex:1 1 220px"><div class="row" style="gap:6px">${[['','All'],['e','Espresso'],['f','Filter'],['now','On now']].map(([v,l])=>`<button type="button" class="btn ${recF===v?'':'ghost'} sm" data-recf="${v}">${l}</button>`).join('')}</div></div>`:''}`,
  today:()=>{const h=new Date().getHours(),nm=(NAMES[myId]||'').split(' ')[0];let sway='';try{if(!sessionStorage.getItem('sloth-sway')){sessionStorage.setItem('sloth-sway','1');sway=' sway'}}catch(_){}const tod=h<12?'morning':h<18?'afternoon':'evening',sky=`<svg class="msky" viewBox="0 0 600 240" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${tod==='evening'?`<g class="stars">${[[330,34,1.6,0],[372,96,1.1,.8],[430,22,1.3,1.6],[300,128,1,2.2],[505,64,1.5,.4],[566,20,1.1,1.2],[290,60,1.2,2.8],[470,150,.9,1.9],[585,120,1,1]].map(([x,y,r,d])=>`<circle cx="${x}" cy="${y}" r="${r}" style="animation-delay:${d}s"/>`).join('')}</g>`:''}<path class="hills" d="M0,240 C120,196 220,214 330,200 C440,186 520,206 600,196 L600,240Z"/></svg>`,cel=tod==='evening'?`<svg class="mcel moon" viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0,-34 A34,34 0 1,0 30,16 A27,27 0 1,1 0,-34Z"/></svg>`:`<svg class="mcel sun" viewBox="-70 -70 140 140" aria-hidden="true"><g class="rays">${Array.from({length:12},(_,i)=>`<line x1="0" y1="-46" x2="0" y2="-60" transform="rotate(${i*30})"/>`).join('')}</g><circle r="34" class="disc"/><circle r="40" class="halo"/></svg>`;
-  return `<section class="mast t-${tod}${sway}">${sky}<div class="mtxt"><h2>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}${nm?',<br>'+esc(nm):''}</h2><p class="mdate">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</p><p class="msum" id="msum"></p></div><div class="mart" aria-hidden="true">${cel}<img src="sloth-engraving.png" alt="" class="msloth" width="348" height="283">${tod==='evening'?'<span class="zz"><i>z</i><i>z</i><i>z</i></span>':''}</div></section><div class="row qrow" style="gap:8px"><button class="btn ghost" data-act="qr">${ic('qr')}QR code</button><button class="btn ghost" data-act="kiosk">${ic('screen')}Customer screen</button><span id="chkslot" style="display:contents">${chkBtn('open')}${chkBtn('close')}</span></div>`},
+  return `<section class="mast t-${tod}${sway}">${sky}<div class="mtxt"><h2>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}${nm?',<br>'+esc(nm):''}</h2><p class="mdate">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</p><p class="msum" id="msum"></p></div><div class="mart" aria-hidden="true">${cel}<img src="sloth-sleeping.svg" alt="" class="msloth" width="1662" height="1164">${tod==='evening'?'<span class="zz"><i>z</i><i>z</i><i>z</i></span>':''}</div></section><div class="row qrow" style="gap:8px"><button class="btn ghost" data-act="qr">${ic('qr')}QR code</button><button class="btn ghost" data-act="kiosk">${ic('screen')}Customer screen</button><span id="chkslot" style="display:contents">${chkBtn('open')}${chkBtn('close')}</span></div>`},
  roasters:()=>`<div class="bar"><h2>Roasters</h2><button class="btn" data-act="add" data-col="roasters">Add roaster</button></div>
   <div class="bar"><div class="sw"><input id="rq" type="search" autocomplete="off" placeholder="Search name, origin, place, notes…" value="${esc(rSearch)}" aria-controls="sugg"><div id="sugg" class="sugg" role="listbox"></div></div>
   <div class="chips">${[['all','All'],['new','Not tried yet'],['tried','Tried'],['regular','Regulars']].map(([k,l])=>`<button class="chip ${rFilter===k?'on':''}" data-rf="${k}">${l}</button>`).join('')}</div></div>`,
