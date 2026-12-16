@@ -30,7 +30,7 @@ function render(){{const a=document.activeElement;if(a&&a.matches&&a.matches('.c
   const next=G.filter(g=>g.start>t).sort((a,c)=>a.start.localeCompare(c.start)).slice(0,3);
   document.getElementById('m').innerHTML=menuHTML({cafe:snap.cafe,house:snap.house,
     guests:now.map(g=>({brew:g.brew||'espresso',label:snap.filter?lab(g.brew)+' guest':'On guest now',coffee:g.coffee,roaster:g.roaster,place:g.place,origin:g.origin,varietal:g.varietal,process:g.process,notes:g.notes,bags:(g.bags||[]).map(x=>[x.size||'bag',x.price].filter(Boolean).join(' ')),rate:rateBox(g)})),
-    next:next.map(g=>({label:snap.filter?lab(g.brew):'',coffee:g.coffee,roaster:g.roaster,from:nice(g.start)}))});
+    next:next.map(g=>({label:snap.filter?lab(g.brew):'',coffee:g.coffee,roaster:g.roaster,from:nice(g.start)}))});addReminders(next);
   const n=Object.keys(PP.stamps).length,grid=document.querySelector('#m .mgrid');
   if(grid)grid.insertAdjacentHTML('afterend',`<a class="ppbtn" href="#passport">${PPLOGO}<span><b>${PP.name?'Welcome back, '+esc(PP.name):'Your guest passport'}</b><small>${PP.name?'Your guest passport · ':''}${n?esc(rankOf(xpNow()).name)+' · '+n+(n===1?' coffee':' coffees')+' stamped so far':'Collect a stamp for every guest you try'}</small></span></a>`)}
 const voted=id=>{try{return localStorage.getItem('sloth-vote-'+id)}catch(_){return null}};
@@ -38,9 +38,9 @@ const UNDO_MS=15*60*1000,undoInfo=id=>{try{const o=JSON.parse(localStorage.getIt
 const commented=id=>{try{return localStorage.getItem('sloth-cmt-'+id)}catch(_){return null}};
 const cmtBox=id=>commented(id)?'<p class="cmtok">Comment sent to the team. Thank you!</p>':`<details class="cmt"><summary>Add a comment for the team</summary><textarea maxlength="400" rows="3" placeholder="What did you think? Only our team sees this."></textarea><div class="cmtrow"><small class="cnt">0/400</small><button data-v="cmt">Send</button></div></details>`;
 function rateBox(g){if(!g.id)return '';const v=voted(g.id),st=PP.stamps[g.id],u=undoInfo(g.id),undo=`<button class="undo" data-v="undo">Undo</button>`;
-  return `<div class="rate" data-id="${esc(g.id)}">${v?`<p class="${JUST===g.id?'just':''}">Thanks for telling us${v==='up'?'. Glad you loved it!':'. Noted for next time.'} ${st?'<a href="#passport" class="pplink">Stamped in your passport</a>':''}${u&&u.tok?undo:''}</p>${cmtBox(g.id)}`
+  return `<div class="rate" data-id="${esc(g.id)}">${v?`<p class="${JUST===g.id?'just':''}">Thanks for telling us${v==='up'?'. Glad you loved it!':'. Noted for next time.'} ${st?'<a href="#passport" class="pplink">Stamped in your passport</a>':''}${u&&u.tok?undo:''}</p>${cmtBox(g.id)}${tasteBox(g)}`
    :`<span>Tried it? Tell us what you think</span><button data-v="up">Loved it</button><button data-v="down">Not for me</button>${st?`<a href="#passport" class="pplink">Stamped ✓</a>${u&&u.stampOnly?undo:''}`:'<button class="ppjust" data-v="stamp">Stamp my passport</button>'}`}</div>`}
-document.addEventListener('click',async e=>{const b=e.target.closest('.rate button');if(!b)return;const box=b.closest('.rate'),id=box.dataset.id,v=b.dataset.v;
+document.addEventListener('click',async e=>{const b=e.target.closest('.rate button');if(!b||b.closest('.ttest'))return;const box=b.closest('.rate'),id=box.dataset.id,v=b.dataset.v;
   if(v==='stamp'){stamp(id,'');try{localStorage.setItem('sloth-undo-'+id,JSON.stringify({at:Date.now(),stampOnly:1}))}catch(_){}render();showStamp(id);return}
   if(v==='cmt'){const ta=box.querySelector('textarea'),body=ta.value.trim();if(body.length<2){ta.focus();return}b.disabled=true;b.textContent='Sending…';
     let tok='';try{tok=localStorage.getItem('sloth-tok-'+id)||''}catch(_){}
@@ -142,6 +142,21 @@ const BADGES=[
  ['comment3','📝','Coffee Columnist','Leave 3 comments for the team',()=>[(PP.flags||{}).c||0,3]],
  ['named','👋','Nice to Meet You','Add your first name to your passport',()=>[PP.name?1:0,1]],
  ['backup','🔐','Safe Keeper','Make a private link to back up your passport',()=>[PP.code?1:0,1]],
+ ['africa3','🦁','Out of Africa','Try coffees from 3 African countries',L=>[[...countriesTried(L)].filter(c=>contOf(c)==='Africa').length,3]],
+ ['americas3','🦙','Americas Explorer','Try coffees from 3 countries in the Americas',L=>[[...countriesTried(L)].filter(c=>contOf(c)==='Americas').length,3]],
+ ['asia3','🌏','Pacific Rim','Try coffees from 3 countries in Asia and the Pacific',L=>[[...countriesTried(L)].filter(c=>contOf(c)==='Asia & Pacific').length,3]],
+ ['globe','🌍','Globetrotter','Try coffees from Africa, the Americas and Asia',L=>[new Set([...countriesTried(L)].map(contOf)).size,3]],
+ ['map10','🗺️','Cartographer','Colour in 10 countries on your coffee map',L=>[countriesTried(L).size,10]],
+ ['taste1','🎯','Taste Tester','Play a taste test',()=>[Math.min(1,(PP.flags||{}).t||0),1]],
+ ['taste5','🧪','Lab Coat','Play 5 taste tests',()=>[(PP.flags||{}).t||0,5]],
+ ['palate','👃','Sharp Palate','Match 2 notes in a taste test',()=>[Math.min(2,(PP.flags||{}).tb||0),2]],
+ ['super','🏆','Supertaster','Match every note in a taste test',()=>[Math.min(1,(PP.flags||{}).ts||0),1]],
+ ['super3','👑','Golden Tongue','Get 3 perfect taste tests',()=>[(PP.flags||{}).ts||0,3]],
+ ['remind','🔔','Save the Date','Set a reminder for an upcoming guest',()=>[Math.min(1,(PP.flags||{}).r||0),1]],
+ ['share','📸','Show Off','Share your passport card',()=>[(PP.flags||{}).sh?1:0,1]],
+ ['sprint','🎮','Sprinter','Play Sloth Sprint',()=>[Math.min(1,(PP.flags||{}).g||0),1]],
+ ['sprint1k','💨','Speedy Sloth','Score 1,000 in Sloth Sprint',()=>[Math.min(1000,(PP.flags||{}).gb||0),1000]],
+ ['sprint5k','⚡','Not So Slow','Secret: score 5,000 in Sloth Sprint',()=>[Math.min(5000,(PP.flags||{}).gb||0),5000],1],
  ['slothday','🦥','Happy Sloth Day','Secret: stamp a coffee on International Sloth Day (20 October)',L=>[L.some(x=>String(x.d).slice(5)==='10-20')?1:0,1],1],
  ['festive','🎄','Festive Sloth','Secret: stamp a coffee in December',L=>[L.some(x=>String(x.d).slice(5,7)==='12')?1:0,1],1],
  ['lucky7','🍀','Lucky Number Seven','Secret: collect your 7th stamp',L=>[L.length,7],1],
@@ -153,9 +168,9 @@ const wk=d=>{const x=pdt(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return x.t
 function streak(L){const W=[...new Set(L.map(x=>wk(x.d)))].sort();let best=W.length?1:0,run=1;for(let i=1;i<W.length;i++){const p=pdt(W[i-1]);p.setDate(p.getDate()+7);run=p.toISOString().slice(0,10)===W[i]?run+1:1;best=Math.max(best,run)}return best}
 function topCount(L,k){const m={};L.forEach(x=>{const v=String(x[k]||'').trim().toLowerCase();if(v)m[v]=(m[v]||0)+1});return Math.max(0,...Object.values(m))}
 function uniq(L,k){const m=new Set();L.forEach(x=>String(x[k]||'').split(/[,\/&]| and /).map(v=>v.trim().toLowerCase()).filter(Boolean).forEach(v=>m.add(v)));return [...m]}
-function badgeState(){const L=Object.values(PP.stamps);return BADGES.map(([id,ic,name,how,f,secret])=>{let n=0,of=1;try{[n,of]=f(L)}catch(_){}return {id,ic,name,how:secret?(h=>h[0].toUpperCase()+h.slice(1))(how.replace(/^Secret: /,'')):how,secret:!!secret,n:Math.min(n,of),of,got:n>=of,pts:badgePts(id,of,secret)}})}
-const EASY=new Set(['named','backup','regret','comment','critic']);
-function badgePts(id,of,secret){if(EASY.has(id))return 2;if(secret)return 10;return of>=50?60:of>=25?40:of>=10?25:of>=5?15:of>=3?10:5}
+function badgeState(){const L=Object.values(PP.stamps);return BADGES.map(([id,ic,name,how,f,secret])=>{let n=0,of=1;try{[n,of]=f(L)}catch(_){}return {id,ic,name,how:secret?(h=>h[0].toUpperCase()+h.slice(1))(how.replace(/^Secret: /,'')):how,secret:!!secret,n:Math.min(n,of),of,got:n>=of,pts:badgePts(id,of,secret)}}).concat(seasonalBadges())}
+const EASY=new Set(['named','backup','regret','comment','critic','taste1','remind','share','sprint']),PTSX={sprint1k:15,palate:10,super:15,super3:25};
+function badgePts(id,of,secret){if(EASY.has(id))return 2;if(PTSX[id])return PTSX[id];if(secret)return 10;return of>=50?60:of>=25?40:of>=10?25:of>=5?15:of>=3?10:5}
 function xpNow(){const B=badgeState();return Object.keys(PP.stamps).length*10+B.filter(b=>b.got).reduce((a,b)=>a+b.pts,0)}
 const RANKS=[[0,'Sloth in training'],[30,'Curious Sloth'],[80,'Bean Sloth'],[160,'Seasoned Sloth'],[280,'Caffeinated Sloth'],[450,'Master Sloth'],[700,'Grand Master Sloth'],[1000,'Legendary Sloth'],[1500,'Sloth of All Coffees']];
 function rankOf(n){let r=RANKS[0],nx=null;for(let i=0;i<RANKS.length;i++){if(n>=RANKS[i][0]){r=RANKS[i];nx=RANKS[i+1]||null}}return {name:r[1],at:r[0],next:nx}}
@@ -196,11 +211,13 @@ function passportView(){const L=Object.entries(PP.stamps).map(([id,x])=>({id,...
   document.getElementById('m').innerHTML=`<div class="pphead"><a href="#" class="ppback">‹ What’s on</a></div>
    <div class="mbrand ppbrand">${PPLOGO}<div>${PP.name?`<small class="ppwelcome">Welcome back, ${esc(PP.name)}</small>`:''}<b>Guest passport</b><span>${esc((snap&&snap.cafe)||'Sloth Coffee Co')}</span></div></div><hr class="mrule">${rankCard()}
    ${L.length?`<div class="pptiles">${tile(L.length,L.length===1?'coffee tried':'coffees tried')}${tile(O.length,O.length===1?'origin':'origins')}${tile(R.length,R.length===1?'roaster':'roasters')}${tile(loved.length,'loved')}</div>
-   ${O.length?`<div class="ppsec"><div class="mk">Origins</div><div class="ppchips">${O.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:''}
-   ${P.length?`<div class="ppsec"><div class="mk">Processes</div><div class="ppchips">${P.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:''}
-   ${V.length?`<div class="ppsec"><div class="mk">Varietals</div><div class="ppchips">${V.map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>`:''}
+   <button class="ppshare" id="ppshare">📸 Share my passport card</button> ${sprintCard()}
+   ${seasonCard()}
+   ${profileSec(L)}
+   ${mapSec(L)}
    <details class="ppsec ppfold" data-f="stamps" ${ppOpen('stamps',1)?'open':''}><summary class="ppbadgebtn ppstampbtn"><span class="ppbic">${PPLOGO}</span><span class="ppbt"><b>Your stamps</b><small>${L.length} stamped${L.filter(x=>x.vote==='up').length?' · '+L.filter(x=>x.vote==='up').length+' loved':''} · tap to <span class="vw">view</span><span class="hd">hide</span></small></span>${CHEV}</summary><div class="ppstamps">${L.map(x=>`<div class="ppstamp ${x.vote==='up'?'love':''}">${brewIcon(x.b)}<div class="ppdate">${nice(x.d)}</div><b>${esc(cl(x.c)||'Guest coffee')}</b><span>${esc(x.r)}</span><small>${esc([cl(x.o),cl(x.p)].filter(Boolean).join(' · '))}</small>${x.n?`<em class="ppnotes">${esc(cl(x.n))}</em>`:''}${x.vote==='up'?'<i>♥ Loved it</i>':''}</div>`).join('')}</div></details>${badgeSec()}`
-   :`<p class="ppempty">No stamps yet. Every time you try one of our guest coffees, tap <b>Loved it</b>, <b>Not for me</b> or <b>Stamp my passport</b> on the menu and it lands here.</p>`}
+   :`${seasonCard()}<p class="ppempty">No stamps yet. Every time you try one of our guest coffees, tap <b>Loved it</b>, <b>Not for me</b> or <b>Stamp my passport</b> on the menu and it lands here.</p>`}
+   
    <div class="ppsec ppkeep"><div class="mk">Keep it safe</div>${PP.code?`<p>Your passport is backed up. Open this private link on another phone to see it there too. Keep it to yourself, as anyone with it can see your stamps.</p><div class="ppcode"><input readonly value="${esc(ppLink())}" aria-label="Your private passport link"><button id="ppcopy">Copy link</button></div>${nameBox('ppnamesave','Save')}<button class="pplinkbtn" id="ppforget">Stop backing up on this phone</button>`
      :`<p>Your stamps are saved on this phone only. If you’d like them on another phone too, we can make you a private link. No sign-up and no email needed.</p>${nameBox()}<button class="ppkeepbtn" id="ppmake">Make my private link</button>`}</div>
    <p class="ppfoot">Just for fun. It’s not a loyalty card, it simply remembers what you’ve tried.</p>`;scrollTo(0,0)}
@@ -214,6 +231,114 @@ document.addEventListener('input',e=>{if(e.target.matches('.cmt textarea')){cons
 addEventListener('hashchange',async()=>{const m=location.hash.match(/^#p=([A-Za-z0-9]{20,64})$/);if(m){PP.code=m[1];ppSave();await ppPull();history.replaceState(null,'','#passport')}render()});
 {const m=location.hash.match(/^#p=([A-Za-z0-9]{20,64})$/);if(m){PP.code=m[1];ppSave();history.replaceState(null,'','#passport')}}
 if(location.hash==='#reset'){try{Object.keys(localStorage).filter(k=>/^sloth-(vote|undo|tok|cmt)-/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(_){}PP.stamps={};PP.seen=[];PP.flags={};ppSave();ppPush();history.replaceState(null,'',location.pathname)}
+/* ---------- Passport extras: coffee map, taste profile, taste test, seasonal challenges, share card, reminders, Sloth Sprint ---------- */
+const ORIGIN_ALIAS={'sumatra':'Indonesia','java':'Indonesia','sulawesi':'Indonesia','bali':'Indonesia','flores':'Indonesia','aceh':'Indonesia','toraja':'Indonesia','png':'Papua New Guinea','papua new guinea':'Papua New Guinea','drc':'Dem. Rep. Congo','congo':'Dem. Rep. Congo','dr congo':'Dem. Rep. Congo','democratic republic of the congo':'Dem. Rep. Congo','ivory coast':"Côte d'Ivoire","cote d'ivoire":"Côte d'Ivoire",'east timor':'Timor-Leste','timor':'Timor-Leste','timor leste':'Timor-Leste','yunnan':'China','dominican republic':'Dominican Rep.','burma':'Myanmar','usa':'','hawaii':'','kona':'','st helena':'','saint helena':''};
+const COUNTRY_LIST={Africa:['Ethiopia','Kenya','Rwanda','Burundi','Uganda','Tanzania','Dem. Rep. Congo','Malawi','Zambia','Zimbabwe','Cameroon',"Côte d'Ivoire",'Madagascar'],Americas:['Brazil','Colombia','Peru','Bolivia','Ecuador','Guatemala','Honduras','El Salvador','Costa Rica','Nicaragua','Panama','Mexico','Jamaica','Haiti','Dominican Rep.','Cuba','Venezuela','Puerto Rico'],'Asia & Pacific':['Indonesia','Papua New Guinea','India','Yemen','China','Myanmar','Vietnam','Thailand','Laos','Timor-Leste','Philippines','Nepal']};
+const ALLC=Object.values(COUNTRY_LIST).flat(),CLOW=new Map(ALLC.map(c=>[c.toLowerCase(),c]));
+function countryOf(s){const k=String(s||'').trim().toLowerCase().replace(/[.]+$/,'');if(!k)return '';if(k in ORIGIN_ALIAS)return ORIGIN_ALIAS[k];if(CLOW.has(k))return CLOW.get(k);for(const [a,c] of Object.entries(ORIGIN_ALIAS))if(c&&k.includes(a))return c;for(const c of ALLC)if(k.includes(c.toLowerCase()))return c;return ''}
+function countriesTried(L){const s=new Set();L.forEach(x=>String(x.o||'').split(/,|\/|&| and /).forEach(p=>{const c=countryOf(p);if(c)s.add(c)}));return s}
+const contOf=c=>Object.keys(COUNTRY_LIST).find(k=>COUNTRY_LIST[k].includes(c));
+let MAPREADY=!!window.COFFEE_MAP;
+function loadMap(){if(MAPREADY||loadMap.p)return;loadMap.p=1;const s=document.createElement('script');s.src='coffee-map.js';s.onload=()=>{MAPREADY=true;if(location.hash==='#passport')render()};document.head.appendChild(s)}
+function mapSvg(T,cls){const M=window.COFFEE_MAP;if(!M)return '<div class="ppmapwait">Loading the map…</div>';
+  return `<svg class="${cls||'ppmap'}" viewBox="0 0 ${M.w} ${M.h}" role="img" aria-label="Map of coffee-growing countries. You have tried ${T.size}."><path d="${M.land}" class="land"/>${ALLC.filter(c=>M.c[c]).map(c=>`<path d="${M.c[c]}" class="${T.has(c)?'got':'cc'}"><title>${esc(c)}${T.has(c)?' ✓':''}</title></path>`).join('')}${[...T].filter(c=>M.c[c+'@']).map(c=>{const [x,y]=M.c[c+'@'];return `<circle cx="${x}" cy="${y}" r="5" class="pin"/>`}).join('')}</svg>`}
+function mapSec(L){const T=countriesTried(L);loadMap();
+  return `<details class="ppsec ppfold" data-f="map" ${ppOpen('map',0)?'open':''}><summary class="ppbadgebtn"><span class="ppbic">🗺️</span><span class="ppbt"><b>Your coffee map</b><small>${T.size} of ${ALLC.length} coffee countries · tap to <span class="vw">view</span><span class="hd">hide</span></small></span>${CHEV}</summary>
+   <div class="ppmapwrap">${mapSvg(T)}</div><div class="ppconts">${Object.entries(COUNTRY_LIST).map(([k,v])=>{const n=v.filter(c=>T.has(c)).length;return `<div><b>${esc(k)}</b><div class="ppbar sm"><i style="width:${Math.round(n/v.length*100)}%"></i></div><small>${n} of ${v.length}${n?': '+esc(v.filter(c=>T.has(c)).join(', ')):''}</small></div>`}).join('')}</div></details>`}
+/* Taste profile: groups tasting notes into families */
+const FAM=[['fruity','Fruity','🍓',/berr|strawb|blueb|raspb|cherr|plum|grape|apple|pear|stone ?fruit|peach|apricot|nectarine|tropical|mango|pineapple|passion|fruit|citrus|lemon|lime|orange(?! blossom)|grapefruit|bergamot|currant|cranberr|fig|date|raisin|lychee|melon|papaya|guava|kiwi|rhubarb|jam|pomegranate|tamarind/],
+ ['floral','Floral & tea','🌸',/floral|jasmine|rose|hibiscus|lavender|elderflower|honeysuckle|violet|blossom|chamomile|\btea\b|earl grey/],
+ ['choc','Chocolatey','🍫',/chocolate|cocoa|cacao|mocha|fudge|brownie/],
+ ['sweet','Sweet & caramel','🍯',/caramel|toffee|honey|sugar|molasses|syrup|maple|butterscotch|panela|vanilla|marzipan|candy|treacle|dulce|cane/],
+ ['nutty','Nutty','🌰',/nut|almond|hazel|walnut|pecan|peanut|praline|cashew|macadamia/],
+ ['spice','Spice & funk','🌶️',/spice|cinnamon|clove|nutmeg|cardamom|ginger|pepper|tobacco|cedar|wood|earth|herb|savou?ry|smok|whisk|rum|wine|boozy|ferment|liquor/]];
+const notesOf=s=>String(s||'').split(/,|;|\/|&| and |\n/).map(x=>x.trim().replace(/[.]+$/,'')).filter(x=>x&&x.length<=40);
+function famOf(note){const n=note.toLowerCase();const f=FAM.find(f=>f[3].test(n));return f?f[0]:''}
+const PROCF=p=>{const x=String(p||'').toLowerCase();return /anaerob|carbonic|yeast|koji|mosto|thermal|co-?ferm|infus|lactic|experimental|double|extended|cold ferm/.test(x)?'Experimental':/honey|pulped/.test(x)?'Honey':/natural|dry/.test(x)?'Natural':/wash|wet/.test(x)?'Washed':x?'Other':''};
+function profile(L){const F={};FAM.forEach(f=>F[f[0]]=0);let tot=0;L.forEach(x=>{const w=x.vote==='up'?2:x.vote==='down'?.5:1;notesOf(x.n).forEach(n=>{const k=famOf(n);if(k){F[k]+=w;tot+=w}})});
+  const P={};L.forEach(x=>{const k=PROCF(x.p);if(k)P[k]=(P[k]||0)+1});return {F,tot,P}}
+function nudge(L){const T=countriesTried(L),t=today(),G=((snap&&snap.guests)||[]).filter(g=>g.end>=t).sort((a,b)=>a.start.localeCompare(b.start)),tried=new Set(Object.keys(PP.stamps)),P=new Set(L.map(x=>PROCF(x.p)).filter(Boolean));
+  for(const g of G){if(tried.has(g.id))continue;const when=g.start<=t?'on now':'from '+nice(g.start),cs=String(g.origin||'').split(/,|\/|&| and /).map(countryOf).filter(Boolean);
+    const newC=cs.find(c=>!T.has(c));if(newC)return `<b>${esc(g.coffee)}</b> (${when}) is from ${esc(newC)}, a new country for your map.`;
+    const pf=PROCF(g.process);if(pf&&!P.has(pf))return `<b>${esc(g.coffee)}</b> (${when}) is ${esc(String(g.process).toLowerCase())}, a process you haven’t tried yet.`}
+  const miss=['Washed','Natural','Honey','Experimental'].filter(p=>!P.has(p));if(miss.length)return `You haven’t tried a ${miss[0].toLowerCase()} coffee yet. Ask us when one’s coming up.`;
+  const mc=ALLC.filter(c=>!T.has(c));return mc.length?`Still to find: ${esc(mc.slice(0,3).join(', '))} and more. Keep an eye on the guest list.`:'You’ve tried just about everything. Legend.'}
+function profileSec(L){const {F,tot,P}=profile(L),top=FAM.slice().sort((a,b)=>F[b[0]]-F[a[0]])[0],pt=Object.entries(P).sort((a,b)=>b[1]-a[1])[0],V=[...new Set(L.map(x=>(window.menuClean||(v=>v))(String(x.v||''))).filter(Boolean))];
+  const head=tot?`You lean <b>${esc(top[1].toLowerCase())}</b> ${top[2]}${pt&&L.length>1?`, and ${pt[1]} of your ${L.length} coffees were <b>${esc(pt[0].toLowerCase())}</b>`:''}.`:pt?`${pt[1]} of your ${L.length} coffees were <b>${esc(pt[0].toLowerCase())}</b>.`:'Stamp a few more coffees to see your taste profile.';
+  return `<details class="ppsec ppfold" data-f="taste" ${ppOpen('taste',1)?'open':''}><summary class="ppbadgebtn"><span class="ppbic">👅</span><span class="ppbt"><b>Your taste profile</b><small>Based on the notes of what you’ve tried · tap to <span class="vw">view</span><span class="hd">hide</span></small></span>${CHEV}</summary>
+   <p class="pphl">${head}</p>${tot?`<div class="ppfam">${FAM.map(f=>{const pc=tot?Math.round(F[f[0]]/tot*100):0;return `<div><span>${f[2]} ${esc(f[1])}</span><div class="ppbar sm"><i style="width:${pc}%"></i></div><small>${pc}%</small></div>`}).join('')}</div>`:''}
+   ${Object.keys(P).length?`<div class="ppchips">${Object.entries(P).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span>${esc(k)} · ${n}</span>`).join('')}</div>`:''}
+   ${V.length?`<small class="ppvar">Varietals: ${esc(V.join(', '))}</small>`:''}
+   <div class="ppnudge"><b>Try something different next</b><span>${nudge(L)}</span></div></details>`}
+/* Seasonal challenges: new ones each season, earned badges stay */
+function seasonOf(d){const [y,m]=String(d).split('-').map(Number);if(m===12)return {k:y+'-w',n:'Winter '+y+'/'+String(y+1).slice(2),ic:'❄️',end:(y+1)+'-02-'+(((y+1)%4===0)?'29':'28')};if(m<=2)return {k:(y-1)+'-w',n:'Winter '+(y-1)+'/'+String(y).slice(2),ic:'❄️',end:y+'-02-'+((y%4===0)?'29':'28')};
+  if(m<=5)return {k:y+'-sp',n:'Spring '+y,ic:'🌱',end:y+'-05-31'};if(m<=8)return {k:y+'-su',n:'Summer '+y,ic:'☀️',end:y+'-08-31'};return {k:y+'-au',n:'Autumn '+y,ic:'🍂',end:y+'-11-30'}}
+const SEAS_CH=[['3','Seasonal Sipper','Try 3 guest coffees in {s}',L=>[L.length,3]],['both','Both Sides','Try an espresso and a filter guest in {s}',L=>[(L.some(x=>x.b==='filter')?1:0)+(L.some(x=>x.b!=='filter')?1:0),2]]];
+function seasonalBadges(){const all=Object.values(PP.stamps),now=seasonOf(today()),by={};all.forEach(x=>{const s=seasonOf(x.d);(by[s.k]=by[s.k]||{s,L:[]}).L.push(x)});if(!by[now.k])by[now.k]={s:now,L:[]};
+  const out=[];Object.values(by).forEach(({s,L})=>SEAS_CH.forEach(([id,name,how,f])=>{const [n,of]=f(L);const got=n>=of;if(got||s.k===now.k)out.push({id:'S'+s.k+'-'+id,ic:s.ic,name:name+' · '+s.n,how:how.replace('{s}',s.n),n:Math.min(n,of),of,got,pts:15,seasonal:1,current:s.k===now.k,end:s.end})}));return out}
+function seasonCard(){const cur=seasonalBadges().filter(b=>b.current),s=seasonOf(today()),days=Math.max(0,Math.round((pdt(s.end)-pdt(today()))/864e5));
+  return `<div class="ppseason"><div class="ppsh"><span>${s.ic}</span><div><b>${esc(s.n)} challenges</b><small>${days?days+' day'+(days===1?'':'s')+' left':'Last day!'} · earn a seasonal badge that stays forever</small></div></div>${cur.map(b=>`<div class="ppch ${b.got?'got':''}"><span>${b.got?'✅':'⬜'}</span><div><b>${esc(b.how)}</b><div class="ppbar sm"><i style="width:${Math.round(b.n/b.of*100)}%"></i></div></div><small>${b.n}/${b.of}</small></div>`).join('')}</div>`}
+/* Taste test after voting */
+const TPOOL=['Strawberry','Blueberry','Raspberry','Cherry','Plum','Red apple','Green apple','Pear','Peach','Apricot','Mango','Pineapple','Passion fruit','Lemon','Lime','Orange','Grapefruit','Blackcurrant','Grape','Fig','Raisin','Jasmine','Rose','Hibiscus','Black tea','Bergamot','Milk chocolate','Dark chocolate','Cocoa','Caramel','Toffee','Honey','Brown sugar','Maple syrup','Vanilla','Almond','Hazelnut','Walnut','Praline','Cinnamon','Clove','Cedar','Tobacco','Red wine','Rum','Molasses','Cola','Watermelon','Lychee','Rhubarb'];
+const tasted=id=>{try{return JSON.parse(localStorage.getItem('sloth-taste-'+id)||'null')}catch(_){return null}};
+function tasteChoices(id,notes){const key='sloth-tchoice-'+id;try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c)return c}catch(_){}
+  const real=notesOf(notes).slice(0,4).map(n=>(window.menuClean||(v=>v))(n)).map(n=>n.charAt(0).toUpperCase()+n.slice(1)),rl=real.map(r=>r.toLowerCase()),fams=new Set(real.map(famOf));
+  const words=new Set(rl.join(' ').split(/\s+/));const dec=TPOOL.filter(p=>!rl.some(r=>r.includes(p.toLowerCase())||p.toLowerCase().includes(r))&&!p.toLowerCase().split(' ').some(w=>words.has(w)));
+  const far=dec.filter(p=>!fams.has(famOf(p))),near=dec.filter(p=>fams.has(famOf(p)));const pick=a=>a.splice(Math.floor(Math.random()*a.length),1)[0];const D=[];while(D.length<9-real.length&&(far.length||near.length))D.push(pick(D.length%3===2&&near.length?near:far.length?far:near));
+  const all=[...real,...D].sort(()=>Math.random()-.5),o={all,real};try{localStorage.setItem(key,JSON.stringify(o))}catch(_){}return o}
+function tasteBox(g){if(!g.notes||notesOf(g.notes).length<1||!voted(g.id))return '';const t=tasted(g.id);
+  if(t)return `<div class="ttest done"><b>🎯 Taste test: ${t.h} of ${t.of} matched</b><small>${t.h>=t.of?'Spot on. Supertaster!':t.h?'Nice palate.':'Tricky one! Tasting notes take practice.'}</small></div>`;
+  const C=tasteChoices(g.id,g.notes),need=Math.min(3,C.real.length);
+  const sel=TSEL[g.id]||[];return `<details class="ttest" data-id="${esc(g.id)}" data-need="${need}" ${TOPEN.has(g.id)?'open':''}><summary>🎯 Taste test: can you spot the ${need===1?'tasting note':need+' tasting notes'}?</summary><p>Pick ${need} you tasted, then check against the roaster’s notes.</p><div class="tchips">${C.all.map(n=>`<button type="button" data-tn="${esc(n)}" class="${sel.includes(n)?'on':''}">${esc(n)}</button>`).join('')}</div><button type="button" class="tcheck" ${sel.length===need?'':'disabled'}>Check</button></details>`}
+const TOPEN=new Set(),TSEL={};document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('ttest')&&d.dataset.id){d.open?TOPEN.add(d.dataset.id):TOPEN.delete(d.dataset.id)}},true);
+document.addEventListener('click',async e=>{const c=e.target.closest('.ttest [data-tn]');if(c){const box=c.closest('.ttest'),need=+box.dataset.need,on=box.querySelectorAll('[data-tn].on');if(!c.classList.contains('on')&&on.length>=need){on[0].classList.remove('on')}c.classList.toggle('on');TSEL[box.dataset.id]=[...box.querySelectorAll('[data-tn].on')].map(b=>b.dataset.tn);box.querySelector('.tcheck').disabled=box.querySelectorAll('[data-tn].on').length!==need;return}
+  const k=e.target.closest('.ttest .tcheck');if(!k)return;const box=k.closest('.ttest'),id=box.dataset.id,g=((snap&&snap.guests)||[]).find(x=>x.id===id);if(!g)return;const C=tasteChoices(id,g.notes),need=+box.dataset.need,picks=[...box.querySelectorAll('[data-tn].on')].map(b=>b.dataset.tn),real=new Set(C.real),h=picks.filter(p=>real.has(p)).length;
+  box.querySelectorAll('[data-tn]').forEach(b=>{b.disabled=true;if(real.has(b.dataset.tn))b.classList.add('real');if(b.classList.contains('on')&&!real.has(b.dataset.tn))b.classList.add('miss')});k.remove();
+  box.insertAdjacentHTML('beforeend',`<p class="tres"><b>${h} of ${need} matched.</b> ${h>=need?'Spot on. Supertaster! 🎉':h?'Nice palate. The roaster’s notes are highlighted.':'Tricky one! The roaster’s notes are highlighted.'}</p>`);
+  try{localStorage.setItem('sloth-taste-'+id,JSON.stringify({h,of:need}))}catch(_){}PP.flags=PP.flags||{};PP.flags.t=(Number(PP.flags.t)||0)+1;PP.flags.tb=Math.max(Number(PP.flags.tb)||0,h);if(h>=need)PP.flags.ts=(Number(PP.flags.ts)||0)+1;if(PP.stamps[id])PP.stamps[id].tg=h;ppSave();ppPush();sfx(h>=need?'up':h?'badge':'down');
+  let tok='';try{tok=localStorage.getItem('sloth-tok-'+id)||''}catch(_){}try{await sb.rpc('taste_guest',{gid:id,picks,hits:h,tok:tok||null})}catch(_){}badgeCheck(900)});
+/* "Coming up" reminders: a calendar file, no email needed */
+function icsFor(g){const d=String(g.start).replace(/-/g,''),e=new Date(pdt(g.start).getTime()+864e5).toISOString().slice(0,10).replace(/-/g,''),cafe=(snap&&snap.cafe)||'Sloth Coffee Co',url=location.href.split('#')[0];
+  const t=s=>String(s||'').replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,' ');return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sloth Coffee Co//Guest coffee//EN','BEGIN:VEVENT','UID:'+g.id+'-'+d+'@slothcoffee','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+e,'SUMMARY:'+t('New guest coffee at '+cafe+': '+g.coffee),'DESCRIPTION:'+t((g.roaster?g.roaster+'. ':'')+(g.origin?g.origin+'. ':'')+'See what’s on: '+url),'BEGIN:VALARM','TRIGGER:PT9H','ACTION:DISPLAY','DESCRIPTION:'+t(g.coffee+' is on today'),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')}
+function addReminders(next){const rows=document.querySelectorAll('#m .mnext > div:not(.mk)');rows.forEach((r,i)=>{const g=next[i];if(!g||!g.id)return;r.insertAdjacentHTML('beforeend',` <button class="remind" data-gid="${esc(g.id)}" aria-label="Remind me when ${esc(g.coffee)} is on">🔔 Remind me</button>`)})}
+document.addEventListener('click',e=>{const b=e.target.closest('.remind');if(!b)return;const g=((snap&&snap.guests)||[]).find(x=>x.id===b.dataset.gid);if(!g)return;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([icsFor(g)],{type:'text/calendar'}));a.download='sloth-'+String(g.coffee).toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);b.textContent='🔔 Added';PP.flags=PP.flags||{};PP.flags.r=(Number(PP.flags.r)||0)+1;ppSave();ppPush();badgeCheck(600)});
+/* Share card: an image for stories or a chat */
+function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+async function shareCard(){const L=Object.values(PP.stamps),W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');await (document.fonts&&document.fonts.ready);
+  const NV='#1d2740',CR='#f0e3d5',GD='#e9c98f',PK='#f3b7a4';x.fillStyle=NV;x.fillRect(0,0,W,H);
+  const g=x.createRadialGradient(W*.8,H*.1,40,W*.8,H*.1,900);g.addColorStop(0,'#2b3858');g.addColorStop(1,NV);x.fillStyle=g;x.fillRect(0,0,W,H);
+  const [logo,wm]=await Promise.all([loadImg('logo.png'),loadImg('wordmark-cream.png')]);let y=120;
+  if(logo){const h=150,w=logo.width/logo.height*h;x.drawImage(logo,W/2-w/2-(wm?180:0),y,w,h)}if(wm){const h=110,w=wm.width/wm.height*h;x.drawImage(wm,W/2-w/2+(logo?80:0),y+20,w,h)}y+=230;
+  const T=(s,yy,f,col,al)=>{x.font=f;x.fillStyle=col||CR;x.textAlign=al||'center';x.fillText(s,al==='left'?90:W/2,yy)};
+  T('GUEST PASSPORT',y,'600 34px Inter, sans-serif',CR+'b0');y+=90;if(PP.name){T(PP.name,y,'700 76px Outfit, sans-serif');y+=80}
+  const xp=xpNow(),R=rankOf(xp);T(R.name,y+10,'700 '+(PP.name?56:76)+'px Outfit, sans-serif',GD);y+=70;T(xp+' XP',y,'500 34px Inter, sans-serif',CR+'c0');y+=70;
+  const tc=countriesTried(L),B=badgeState().filter(b=>b.got),st=[[L.length,L.length===1?'coffee':'coffees'],[tc.size,tc.size===1?'country':'countries'],[L.filter(s=>s.vote==='up').length,'loved'],[B.length,'badges']];
+  st.forEach(([n,l],i)=>{const cx=W/2+(i-1.5)*230;x.strokeStyle=CR+'40';x.lineWidth=3;x.beginPath();x.roundRect?x.roundRect(cx-100,y,200,170,28):x.rect(cx-100,y,200,170);x.stroke();x.font='700 72px Outfit, sans-serif';x.fillStyle=CR;x.textAlign='center';x.fillText(String(n),cx,y+95);x.font='500 28px Inter, sans-serif';x.fillStyle=CR+'b0';x.fillText(l,cx,y+140)});y+=230;
+  if(!window.COFFEE_MAP){await new Promise(r=>{loadMap();const t0=Date.now(),iv=setInterval(()=>{if(window.COFFEE_MAP||Date.now()-t0>4000){clearInterval(iv);r()}},100)})}
+  const M=window.COFFEE_MAP;if(M&&window.Path2D){const s=(W-120)/M.w;x.save();x.translate(60,y);x.scale(s,s);x.beginPath();x.rect(0,0,M.w,M.h);x.clip();x.fillStyle=CR+'1c';x.fill(new Path2D(M.land));ALLC.forEach(cn=>{if(!M.c[cn])return;x.fillStyle=tc.has(cn)?GD:CR+'38';x.fill(new Path2D(M.c[cn]))});x.restore();y+=M.h*s+60}
+  const {F,tot}=profile(L);if(tot){const top=FAM.slice().sort((a,b)=>F[b[0]]-F[a[0]])[0];T('Leans '+top[1].toLowerCase()+' '+top[2],y,'600 46px Outfit, sans-serif',PK);y+=80}
+  const fav=L.filter(s=>s.vote==='up').sort((a,b)=>b.d.localeCompare(a.d))[0];if(fav){T('Latest love: '+fav.c+(fav.r?' · '+fav.r:''),y,'500 34px Inter, sans-serif',CR+'d0');y+=70}
+  const icons=B.slice(-6).map(b=>b.ic).join('  ');if(icons){T(icons,y+20,'64px sans-serif',CR);y+=110}
+  T('Collect yours at '+((snap&&snap.cafe)||'Sloth Coffee Co'),H-110,'600 34px Inter, sans-serif',CR+'b0');T('Scan the QR on the counter',H-60,'500 28px Inter, sans-serif',CR+'80');
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([blob],'sloth-passport.png',{type:'image/png'});PP.flags=PP.flags||{};PP.flags.sh=1;ppSave();ppPush();badgeCheck(500);
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'My guest passport'});return}}catch(err){if(err&&err.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sloth-passport.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+document.addEventListener('click',async e=>{const b=e.target.closest('#ppshare');if(!b)return;b.disabled=true;const t=b.innerHTML;b.textContent='Making your card…';try{await shareCard()}catch(_){b.textContent='Sorry, try again';await new Promise(r=>setTimeout(r,1800))}b.disabled=false;b.innerHTML=t});
+/* Sloth Sprint for customers: unlocks at Curious Sloth; own leaderboard, separate from the team's */
+const SPRINT_AT=30;
+const gameTok=()=>{let t='';try{t=localStorage.getItem('sloth-gtok')||''}catch(_){}if(!t){t=newCode();try{localStorage.setItem('sloth-gtok',t)}catch(_){}}return t};
+function sprintCard(){const xp=xpNow(),open=xp>=SPRINT_AT,best=Number(PP.flags&&PP.flags.gb)||0;
+  return open?`<button class="ppsprint" id="ppplay"><span>🎮</span><span><b>Play Sloth Sprint</b><small>${best?'Your best: '+best+' · ':''}Beat other customers on the leaderboard</small></span><em>Play</em></button>`
+   :`<div class="ppsprint locked"><span>🔒</span><span><b>Sloth Sprint</b><small>Our secret game unlocks at ${esc(rankOf(SPRINT_AT).name)} (${SPRINT_AT} XP). ${SPRINT_AT-xp} XP to go.</small></span></div>`}
+function openSprint(){if(document.getElementById('gameframe'))return;const f=document.createElement('iframe');f.id='gameframe';f.src='game.html?c=1&v='+Date.now();f.title='Sloth Sprint';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:100;background:#1d2740';document.body.append(f);f.focus();PP.flags=PP.flags||{};PP.flags.g=(Number(PP.flags.g)||0)+1;ppSave();ppPush()}
+async function sendBoard(f){try{const {data,error}=await sb.rpc('guest_board');if(error)throw error;const me=cleanName(PP.name)||'Mystery Sloth',mb=Number(PP.flags&&PP.flags.gb)||0;f.contentWindow.postMessage({type:'sloth-board',title:'Customer leaderboard',rows:(data||[]).map(r=>({name:r.name,best:r.score,me:r.name===me&&r.score===mb}))},'*')}catch(_){f.contentWindow.postMessage({type:'sloth-board',title:'Customer leaderboard',rows:null},'*')}}
+addEventListener('message',async e=>{const f=document.getElementById('gameframe');if(!f||e.source!==f.contentWindow)return;const d=e.data||{};
+  if(d==='sloth-game-close'){f.remove();render();badgeCheck(300);return}
+  if(d.type==='sloth-score'&&Number.isFinite(d.score)){const sc=Math.floor(d.score);PP.flags=PP.flags||{};PP.flags.gb=Math.max(Number(PP.flags.gb)||0,sc);ppSave();ppPush();try{await sb.rpc('submit_guest_score',{nm:cleanName(PP.name)||'Mystery Sloth',sc,tok:gameTok()})}catch(_){}}
+  if(d.type==='sloth-score'||d.type==='sloth-board-req')sendBoard(f)});
+document.addEventListener('click',e=>{if(e.target.closest('#ppplay'))openSprint()});
+
 ppPull();
 async function load(){const {data}=await sb.from('public_menu').select('data').eq('id',1).maybeSingle();if(data){snap=data.data;render()}}
 load();sb.channel('menu').on('postgres_changes',{event:'*',schema:'public',table:'public_menu'},p=>{if(p.new&&p.new.data){snap=p.new.data;render()}}).subscribe();

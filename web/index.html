@@ -976,7 +976,7 @@ function vToday(){loadCmts();
      <div class="gline"><span class="pill ${low}">${stockTxt}</span><span class="pill">${daysTxt}</span><span class="fbc">${ic('up')}${Number(n.up)||0} ${ic('down')}${Number(n.down)||0}</span></div></summary>
      <div class="gbody">${chips.length?`<div class="chips">${chips.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}${vr?`<div class="vr">${esc(vr)}</div>`:''}
      ${i.notes?`<div class="tn"><div class="k">Tasting notes</div><p>${esc((window.menuClean||(x=>x))(i.notes))}</p><button class="linkbtn" data-act="taste" data-id="${n.id}">Edit</button></div>`:`<button class="btn ghost sm tadd" data-act="taste" data-id="${n.id}">+ Add tasting notes</button>`}
-     ${cmtList(n.id)}
+     ${cmtList(n.id)}${tasteList(n.id)}
      ${recipeBox(recipeFor(n.roasterId,n.coffee))}
      <div class="gacts"><button class="btn ghost sm" data-act="fb" data-v="up" data-id="${n.id}" aria-label="Liked it">${ic('up')}<b>${Number(n.up)||0}</b></button><button class="btn ghost sm" data-act="fb" data-v="down" data-id="${n.id}" aria-label="Not keen">${ic('down')}<b>${Number(n.down)||0}</b></button><button class="btn ghost sm" data-act="recipe" data-rid="${esc(n.roasterId)}" data-c="${esc(n.coffee||'')}">${ic('coffee')}<span>Recipe</span></button><button class="btn ghost sm" data-act="shelf" data-col="rotation" data-id="${n.id}">${ic('tag')}<span>Shelf</span></button></div></div></details>`};
   const hs=S.settings.house,stale=hs&&hs.season&&!hs.season.startsWith(seasonNow());
@@ -1249,8 +1249,10 @@ async function saveHouse(e){const el=e.target.elements,v=k=>el['h-'+k].value.tri
   const log=[...(S.settings.houseLog||[])];if(old&&old.name&&(old.season!==n.season||old.name!==n.name))log.push(old);
   if(!await put('settings','main',{...S.settings,house:n,houseLog:log.slice(-12)}))return;S.settings.house=n;S.settings.houseLog=log.slice(-12);$('#dlg').close();toast('House coffee updated');body()}
 /* Customer comments from the QR page (staff-only table) */
-let CMT={},cmtAt=0;
+let CMT={},TST={},cmtAt=0;
+function tasteList(id){const t=TST[id];if(!t||!t.n)return '';const top=Object.entries(t.c).sort((a,b)=>b[1]-a[1]).slice(0,5);return `<div class="tn cmts"><div class="k">Customer taste tests · ${t.n}</div><p style="margin:2px 0">They tasted: ${top.map(([n,c])=>esc(n)+' ('+c+')').join(', ')}</p><small class="meta">On average ${(t.h/t.n).toFixed(1)} matched your notes</small></div>`}
 function loadCmts(){if(Date.now()-cmtAt<60000||!sbc)return;cmtAt=Date.now();
+  sbc.from('guest_tastes').select('guest_id,notes,hits').limit(5000).then(({data,error})=>{if(error||!data)return;const m={};data.forEach(t=>{const g=m[t.guest_id]=m[t.guest_id]||{n:0,h:0,c:{}};g.n++;g.h+=t.hits||0;(t.notes||[]).forEach(x=>g.c[x]=(g.c[x]||0)+1)});const ch=JSON.stringify(m)!==JSON.stringify(TST);TST=m;if(ch&&route==='today'&&!$('#dlg').open)body()});
   sbc.from('guest_comments').select('id,guest_id,body,vote,at').order('at',{ascending:false}).limit(1000).then(({data,error})=>{if(error||!data)return;const m={};data.forEach(c=>(m[c.guest_id]=m[c.guest_id]||[]).push(c));const ch=JSON.stringify(m)!==JSON.stringify(CMT);CMT=m;if(ch&&route==='today'&&!$('#dlg').open)body()})}
 const cmtWhen=t=>{const d=new Date(t);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})};
 const cmtRow=c=>`<div class="cmtr"><p>${esc(c.body)}</p><small>${c.vote==='up'?'👍 ':c.vote==='down'?'👎 ':''}${cmtWhen(c.at)}</small></div>`;

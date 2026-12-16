@@ -258,3 +258,76 @@ begin
 end $$;
 revoke all on function public.comment_guest(text, text, text) from public;
 grant execute on function public.comment_guest(text, text, text) to anon, authenticated;
+
+-- ===================== Customer extras (QR page) =====================
+-- Taste-note game: which notes customers picked for a guest coffee. Staff read only; customers add via taste_guest().
+create table if not exists public.guest_tastes (
+  id bigint generated always as identity primary key,
+  guest_id text not null,
+  notes text[] not null,
+  hits int not null default 0,
+  tok text,
+  at timestamptz default now()
+);
+alter table public.guest_tastes enable row level security;
+drop policy if exists "staff read tastes" on public.guest_tastes;
+create policy "staff read tastes" on public.guest_tastes for select using (public.is_staff());
+drop policy if exists "staff delete tastes" on public.guest_tastes;
+create policy "staff delete tastes" on public.guest_tastes for delete using (public.is_staff());
+
+create or replace function public.taste_guest(gid text, picks text[], hits int default 0, tok text default null) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare d text := to_char(now() at time zone 'Europe/London', 'YYYY-MM-DD'); n int; clean text[];
+begin
+  select array_agg(left(btrim(x), 40)) into clean from unnest(coalesce(picks, '{}')) x where char_length(btrim(x)) between 1 and 40;
+  if clean is null or array_length(clean, 1) > 5 then return false; end if;
+  if not exists (
+    select 1 from public_menu m, jsonb_array_elements(coalesce(m.data -> 'guests', '[]'::jsonb)) g
+    where m.id = 1 and g ->> 'id' = gid and g ->> 'start' <= d and g ->> 'end' >= d
+  ) then return false; end if;
+  select count(*) into n from guest_tastes where guest_id = gid and at > now() - interval '1 day';
+  if n >= 300 then return false; end if;
+  if coalesce(tok, '') <> '' then
+    select count(*) into n from guest_tastes where guest_tastes.tok = taste_guest.tok and guest_id = gid;
+    if n >= 1 then return false; end if;
+  end if;
+  insert into guest_tastes (guest_id, notes, hits, tok) values (gid, clean, greatest(0, least(coalesce(hits, 0), 5)), nullif(left(coalesce(tok, ''), 64), ''));
+  return true;
+end $$;
+revoke all on function public.taste_guest(text, text[], int, text) from public;
+grant execute on function public.taste_guest(text, text[], int, text) to anon, authenticated;
+
+-- Sloth Sprint customer leaderboard, kept apart from the team's game_scores.
+create table if not exists public.guest_scores (
+  id bigint generated always as identity primary key,
+  name text not null check (char_length(name) between 1 and 30),
+  score int not null check (score between 0 and 200000),
+  tok text not null,
+  at timestamptz default now()
+);
+create unique index if not exists guest_scores_tok on public.guest_scores (tok);
+alter table public.guest_scores enable row level security;
+drop policy if exists "staff delete guest scores" on public.guest_scores;
+create policy "staff delete guest scores" on public.guest_scores for delete using (public.is_staff());
+drop policy if exists "staff read guest scores" on public.guest_scores;
+create policy "staff read guest scores" on public.guest_scores for select using (public.is_staff());
+
+create or replace function public.submit_guest_score(nm text, sc int, tok text) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare n text := left(regexp_replace(btrim(coalesce(nm, '')), '[<>[:cntrl:]]', '', 'g'), 30);
+begin
+  if char_length(coalesce(tok, '')) < 16 or sc is null or sc < 0 or sc > 200000 then return false; end if;
+  if n = '' then n := 'Mystery Sloth'; end if;
+  insert into guest_scores (name, score, tok) values (n, sc, left(tok, 64))
+  on conflict (tok) do update set score = greatest(guest_scores.score, excluded.score), name = excluded.name, at = now();
+  return true;
+end $$;
+revoke all on function public.submit_guest_score(text, int, text) from public;
+grant execute on function public.submit_guest_score(text, int, text) to anon, authenticated;
+
+create or replace function public.guest_board() returns table (name text, score int)
+language sql security definer set search_path = public stable as $$
+  select name, score from guest_scores order by score desc, at asc limit 10
+$$;
+revoke all on function public.guest_board() from public;
+grant execute on function public.guest_board() to anon, authenticated;
