@@ -609,9 +609,9 @@ html.ppapp .menu{padding-top:max(20px,env(safe-area-inset-top))}
 .menu .wcard .rate{padding-top:22px;margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .menu .wcard .rate>span{grid-column:1/-1;font-size:13px;color:#f0e3d5a0;opacity:1;width:auto}
 .menu .wcard .rate>p,.menu .wcard .rate>details,.menu .wcard .rate>.cmtok,.menu .wcard .rate>div{grid-column:1/-1}
-.menu .wcard .rate button{min-height:50px;border-radius:14px;border:1px solid #f0e3d540;background:#f0e3d50d;font-size:15px;transition:background .2s,transform .12s var(--ease)}
-.menu .wcard .rate button:active{transform:scale(.97)}
-.menu .wcard .rate button[data-v="up"]{background:#f0e3d5;color:#1d2740;border-color:#f0e3d5}
+.menu .wcard .rate>button{min-height:50px;border-radius:14px;border:1px solid #f0e3d540;background:#f0e3d50d;font-size:15px;transition:background .2s,transform .12s var(--ease)}
+.menu .wcard .rate>button:active{transform:scale(.97)}
+.menu .wcard .rate>button[data-v="up"]{background:#f0e3d5;color:#1d2740;border-color:#f0e3d5}
 .menu .wcard .rate .ppjust,.menu .wcard .rate .pplink{grid-column:1/-1}
 .menu .wcard .rate .ppjust{border-style:dashed!important;background:transparent}
 .menu .wcard .rate .pplink{text-align:center;padding:6px}
@@ -645,7 +645,7 @@ html.ppapp .menu{padding-top:max(20px,env(safe-area-inset-top))}
  .menu .wspec{margin-top:clamp(8px,1.4vh,14px)}
  .menu .wmap{margin-top:clamp(8px,1.6vh,20px)}
  .menu .wfacts dd{font-size:clamp(13px,1.9vh,16px)}.menu .wfacts div{padding-top:clamp(6px,1.2vh,12px)}
- .menu .wcard .rate{padding-top:clamp(10px,1.8vh,20px)}.menu .wcard .rate button{min-height:clamp(40px,6vh,50px)}
+ .menu .wcard .rate{padding-top:clamp(10px,1.8vh,20px)}.menu .wcard .rate>button{min-height:clamp(40px,6vh,50px)}
  .menu .wask{margin-top:-4px}
  .menu .wfoot{grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,64px);padding-top:clamp(8px,1.4vh,16px);margin:0}
  .menu .wnext li{padding:4px 0}
