@@ -537,6 +537,10 @@ dialog[open]::backdrop{animation:fadeIn .2s ease}
 @media(max-width:600px){.mast{padding-top:88px}.mart{right:-4px;top:10px;width:60%}.mtxt{max-width:54%}.mast.t-morning .mcel{left:-58%;top:2%;width:26%}.mast.t-afternoon .mcel{left:-56%;top:-6%;width:24%}.mast.t-evening .mcel{left:-48%;top:-2%;width:15%}.mast h2{font-size:28px}.zz{left:16%;top:14%}}
 @media(prefers-reduced-motion:reduce){.msky *,.mcel,.mcel *,.zz i{animation:none!important}.zz i:first-child{opacity:.7}}
 .top h1 .hqt,.login h2{font-family:Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.025em}
+.msum{display:flex;flex-wrap:wrap;column-gap:0;row-gap:2px}
+.msum span{white-space:nowrap}
+.msum span+span::before{content:'·';margin:0 8px;opacity:.6}
+@media(max-width:600px){.mtxt{max-width:none}.mast h2{max-width:56%}}
 /* tablet portrait / small laptop: top bar with tabs */
 @media(min-width:601px) and (max-width:959px){
  header{padding-top:14px}
@@ -1257,7 +1261,7 @@ function vToday(){loadCmts();
      ${recipeBox(recipeFor(n.roasterId,n.coffee))}
      <div class="gacts"><button class="btn ghost sm" data-act="fb" data-v="up" data-id="${n.id}" aria-label="Liked it">${ic('up')}<b>${Number(n.up)||0}</b></button><button class="btn ghost sm" data-act="fb" data-v="down" data-id="${n.id}" aria-label="Not keen">${ic('down')}<b>${Number(n.down)||0}</b></button><button class="btn ghost sm" data-act="recipe" data-rid="${esc(n.roasterId)}" data-c="${esc(n.coffee||'')}">${ic('coffee')}<span>Recipe</span></button><button class="btn ghost sm" data-act="shelf" data-col="rotation" data-id="${n.id}">${ic('tag')}<span>Shelf</span></button></div></div></details>`};
   const hs=S.settings.house,stale=hs&&hs.season&&!hs.season.startsWith(seasonNow());
-  {const urg=A.filter(x=>x[0]==='r').length,todo=A.filter(x=>x[0]==='a').length,g=nowSlot.length,bits=[g?(g===1?'One guest':g===2?'Two guests':g+' guests')+' on the bar':'No guest on the bar',urg?urg+' urgent':'',todo?todo+' to do':''].filter(Boolean),txt=bits.join(' · ')+(urg||todo?'':'. All calm.');setTimeout(()=>{const m=$('#msum');if(m)m.textContent=txt},0)}
+  {const urg=A.filter(x=>x[0]==='r').length,todo=A.filter(x=>x[0]==='a').length,g=nowSlot.length,bits=[g?(g===1?'One guest':g===2?'Two guests':g+' guests')+' on the bar':'No guest on the bar',urg?urg+' urgent':'',todo?todo+' to do':''].filter(Boolean),html=bits.map(b=>`<span>${esc(b)}</span>`).join('')+(urg||todo?'':'<span>All calm</span>');setTimeout(()=>{const m=$('#msum');if(m)m.innerHTML=html},0)}
   const gl=glanceHTML(nowSlot,t);
   return `${gl}<h2 class="sec tsec">On the bar</h2><button type="button" class="house" data-act="house">${ic('coffee')}<span><small>House espresso</small>${hs&&hs.name?`<b>${esc([hs.roaster,hs.name].filter(Boolean).join(' '))}</b><i>${esc([hs.season,hs.origins].filter(Boolean).join(' · '))}</i>`:'<b>Set your house coffee</b>'}</span>${stale?'<em>New season? Update it</em>':''}</button><div class="guests">${usedBrews().map(gcard).join('')}</div><h2 class="sec tsec">What needs attention</h2>
   ${A.length?[['r','Urgent'],['a','To do'],['g','Good to know']].map(([c,l])=>{const L=A.filter(x=>x[0]===c);if(!L.length)return '';const op=c in AOPEN?AOPEN[c]:c==='r';
