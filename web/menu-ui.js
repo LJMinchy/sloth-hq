@@ -1,19 +1,61 @@
-/* Builds the customer page markup. Shared by menu.html and the in-app customer screen. */
+/* Customer page v2 ("Tasting room"). Builds the What's on markup. Shared by the QR page and the in-app customer screen. */
 (function(){
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const clean=v=>{let s=String(v??'').trim().replace(/[\s.,;:]+$/,'');if(/[A-Z]/.test(s)&&s===s.toUpperCase())s=s.replace(/[A-Za-z0-9-]+/g,w=>/\d/.test(w)||w.length<=2?w:w.toLowerCase()).replace(/^[a-z]/,c=>c.toUpperCase());return s};
 window.menuClean=clean;
 const BREWSVG={espresso:'<path d="M2.5 7.5h12v2.5a4.5 4.5 0 0 1-4.5 4.5H7a4.5 4.5 0 0 1-4.5-4.5z"/><path d="M14.5 8.5h6.2a1.2 1.2 0 0 1 0 2.4h-6.2"/><path d="M7 14.5v2M10 14.5v2"/><path d="M7 19.5v.5M10 19.5v1"/>',filter:'<path d="M4 6h16l-6 8h-4z"/><path d="M10 14v2h4v-2"/><path d="M6 19h12"/><path d="M8 21h8"/><path d="M12 2.5v1.5"/>'};
 window.brewIcon=(b,cls)=>{b=b==='filter'?'filter':'espresso';const n=b==='filter'?'Filter':'Espresso';return `<span class="${cls||'mbrew'}" title="${n}" role="img" aria-label="${n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${BREWSVG[b]}</svg></span>`};
+
+/* Flavour families, same colours as the passport's tasting wheel */
+const FAM=[
+ ['#e07070',/berr|strawb|raspb|blueb|blackb|currant|cranb|cherr|plum|apple|pear|grape|raisin|fig|date|peach|apricot|nectar|lemon|lime|orange|grapefruit|bergamot|mandarin|citrus|mango|pineapple|passion|lychee|papaya|guava|tropical|fruit|jam|grenadine|laces|melon|kiwi|pomegran/],
+ ['#c792d8',/jasmine|rose|hibiscus|blossom|lavender|elderflower|chamomile|floral|tea|violet|honeysuckle/],
+ ['#e8b551',/caramel|toffee|honey|sugar|maple|molasses|vanilla|marzipan|butterscotch|syrup|sweet|candy|treacle|panela/],
+ ['#b07f5c',/choc|cocoa|fudge|almond|hazel|walnut|pecan|peanut|praline|nut|brownie/],
+ ['#db8a55',/cinnamon|clove|nutmeg|cardamom|ginger|pepper|anise|spice|allspice/],
+ ['#9a8a7c',/toast|malt|cereal|biscuit|smok|tobacco|cedar|wood|roast|bread/],
+ ['#84b870',/herb|grass|green|cucumber|tomato|vegetal|savou?ry/],
+ ['#b0577f',/wine|rum|whisk|brandy|liquor|boozy|ferment|cola|kombucha/]];
+const famColor=n=>{const l=n.toLowerCase();for(const [c,re] of FAM)if(re.test(l))return c;return '#e9c98f'};
+const notesOf=s=>clean(s).split(/\s*(?:,|&|\+|\/|\band\b)\s*/i).map(x=>x.trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1));
+
+/* Origin → country on the coffee map */
+const ALIAS={sumatra:'Indonesia',java:'Indonesia',sulawesi:'Indonesia',flores:'Indonesia',bali:'Indonesia',aceh:'Indonesia',gayo:'Indonesia',toraja:'Indonesia',yirgacheffe:'Ethiopia',yirgachefe:'Ethiopia',sidama:'Ethiopia',sidamo:'Ethiopia',guji:'Ethiopia',limu:'Ethiopia',harrar:'Ethiopia',kaffa:'Ethiopia',huila:'Colombia',nariño:'Colombia',narino:'Colombia',cauca:'Colombia',tolima:'Colombia',antioquia:'Colombia',minas:'Brazil',cerrado:'Brazil',mogiana:'Brazil',kiambu:'Kenya',nyeri:'Kenya',kirinyaga:'Kenya',embu:'Kenya',congo:'Dem. Rep. Congo',drc:'Dem. Rep. Congo',kivu:'Dem. Rep. Congo',salvador:'El Salvador',dominican:'Dominican Rep.','costa rica':'Costa Rica',png:'Papua New Guinea',papua:'Papua New Guinea',kona:'Hawaii',yunnan:'China',antigua:'Guatemala',huehuetenango:'Guatemala',acatenango:'Guatemala',cajamarca:'Peru',chiapas:'Mexico',oaxaca:'Mexico',veracruz:'Mexico',tarrazu:'Costa Rica',boquete:'Panama',chikmagalur:'India',karnataka:'India'};
+function countryOf(s){const M=window.COFFEE_MAP;if(!M||!s)return '';const k=String(s).toLowerCase();
+  for(const c of Object.keys(M.c))if(!c.endsWith('@')&&k.includes(c.toLowerCase()))return c;
+  for(const [a,c] of Object.entries(ALIAS))if(k.includes(a)&&M.c[c])return c;return ''}
+let MID=0;
+function mapSvg(country){const M=window.COFFEE_MAP;if(!M)return '';const id='wm'+(++MID),at=country&&M.c[country+'@'];
+  const paths=Object.keys(M.c).filter(c=>!c.endsWith('@')).map(c=>`<path d="${M.c[c]}"${c===country?' class="on"':''}/>`).join('');
+  const lines=[0.25,0.5,0.75].map(f=>`<line x1="0" x2="${M.w}" y1="${(M.h*f).toFixed(0)}" y2="${(M.h*f).toFixed(0)}"/>`).join('');
+  return `<svg class="wmapsvg" viewBox="0 0 ${M.w} ${M.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><pattern id="${id}" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1"/></pattern></defs><g class="wgrid">${lines}</g>${M.land?`<path class="wworld" d="${M.land}"/>`:''}<g class="wland">${paths}</g>${at?`<g class="wpin" transform="translate(${at[0]} ${at[1]})"><circle class="wring" r="10"/><circle class="wring w2" r="10"/><circle class="wdot" r="7"/></g>`:''}</svg>`}
+
+const DAY=86400000,parse=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+function until(end){if(!end)return '';const t=new Date();t.setHours(0,0,0,0);const e=parse(end),n=Math.round((e-t)/DAY);
+  if(n<0)return '';if(n===0)return '<b>Last day</b> today';if(n===1)return 'Until <b>tomorrow</b>';
+  return 'Until <b>'+e.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+'</b>'}
+const WORDS=['No','One','Two','Three','Four','Five'];
+
 window.menuHTML=function(d){
-  const h=d.house,G=d.guests||[],N=d.next||[];
-  const brand=`<div class="mbrand${/^sloth coffee/i.test(d.cafe||'Sloth Coffee Co')?' haswm':''}"><img src="logo.png" alt="" width="120" height="97" ${d.logoId?`id="${d.logoId}" draggable="false"`:''}><div>${/^sloth coffee/i.test(d.cafe||'Sloth Coffee Co')?`<img class="mwm" src="wordmark-cream.png" alt="${esc(d.cafe||'Sloth Coffee Co')}" width="318" height="140" draggable="false">`:`<b>${esc(d.cafe)}</b>`}<span>What’s on today</span></div></div>`;
-  const house=h&&h.name?`<div class="mhouse"><div class="mk">House espresso${h.season?' · '+esc(h.season):''}</div><b>${esc([h.roaster,h.name].filter(Boolean).join(' '))}</b>${(x=>x?`<div class="md">${esc(x)}</div>`:'')([h.origins,h.varietal,h.process].map(clean).filter(Boolean).join(' · '))}${h.notes?`<em>${esc(clean(h.notes))}</em>`:''}</div>`:'';
-  const card=g=>{const det=[g.origin,g.varietal,g.process].map(clean).filter(Boolean).join(' · ');
-    return `<div class="mnow">${g.brew?window.brewIcon(g.brew):''}<div class="mk">${esc(g.label)}</div><h2>${esc(clean(g.coffee))}</h2><div class="mr">${esc(g.roaster)}${g.place?' · '+esc(g.place):''}</div>${det?`<div class="md">${esc(det)}</div>`:''}
-    ${g.notes?`<div class="mtaste"><div class="mk">Tasting notes</div><p>${esc(clean(g.notes))}</p></div>`:''}${g.bags&&g.bags.length?`<div class="mbag">Take some home · ${esc(g.bags.join(', '))}</div>`:''}${g.rate||''}</div>`};
-  const next=N.length?`<div class="mnext"><div class="mk">Coming up</div>${N.map(n=>`<div>${n.label?esc(n.label)+': ':''}<b>${esc(clean(n.coffee))}</b> <span>${esc(n.roaster)} · from ${esc(n.from)}</span></div>`).join('')}</div>`:'';
-  const fact=window.slothFact?`<p class="sfact"><b>Sloth fact of the day</b> ${esc(window.slothFact())}</p>`:'';
-  return `${brand}<hr class="mrule">${house}<div class="mgrid">${G.length?G.map(card).join(''):'<div class="mnow"><h2>New guest coming soon</h2></div>'}</div>
-   ${G.length?'<p class="mask">Want to know more about these coffees? Ask us at the counter.</p>':''}${next||fact?`<div class="mbot">${next}${fact}</div>`:''}`};
+  const h=d.house,G=d.guests||[],N=d.next||[],isSloth=/^sloth coffee/i.test(d.cafe||'Sloth Coffee Co');
+  const today=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  const top=`<div class="wbar"><div class="wbrand"><img class="wlogo" src="logo.png" alt="" width="120" height="97" ${d.logoId?`id="${d.logoId}" draggable="false"`:''}>${isSloth?`<img class="wwm" src="wordmark-cream.png" alt="${esc(d.cafe||'Sloth Coffee Co')}" width="318" height="140" draggable="false">`:`<b>${esc(d.cafe)}</b>`}</div><div class="wdate"><span class="wlive"></span>${esc(today)}</div></div>`;
+  const n=G.length;
+  const dots=list=>`<ul class="wnotes">${list.map(x=>`<li style="--c:${famColor(x)}"><i></i>${esc(x)}</li>`).join('')}</ul>`;
+  const house=h&&h.name?(()=>{const spec=[h.origins,h.varietal,h.process].map(clean).filter(Boolean).join(' · '),nl=notesOf(h.notes||'');
+    return `<div class="whouse"><div class="weye">House espresso${h.season?' · '+esc(h.season):''}</div><div class="whmain"><b>${esc([h.roaster,h.name].filter(Boolean).join(' '))}</b>${spec?`<span>${esc(spec)}</span>`:''}</div>${nl.length?dots(nl):''}</div>`})():'';
+  const card=(g,i)=>{const nl=notesOf(g.notes||''),cols=nl.map(famColor),co=countryOf(g.origin),u=until(g.end);
+    const grad=cols.length?cols.map((c,j)=>`${c} ${(j/cols.length*100).toFixed(0)}% ${((j+1)/cols.length*100).toFixed(0)}%`).join(','):'#e9c98f 0 100%';
+    const facts=[['Origin',g.origin],['Variety',g.varietal],['Process',g.process]].map(([k,v])=>[k,clean(v)]).filter(x=>x[1]);
+    return `<div class="wcard" style="--a:${cols[0]||'#e9c98f'};--b:${cols[1]||cols[0]||'#e9c98f'};--spec:linear-gradient(90deg,${grad});--i:${i}">
+     <div class="wtop">${g.brew?window.brewIcon(g.brew,'wbrew'):''}<span class="weye">${esc(g.label)}</span>${u?`<span class="wuntil">${u}</span>`:''}</div>
+     <h2>${esc(clean(g.coffee))}</h2><p class="wroast">${esc(g.roaster)}${g.place?`<span> · ${esc(g.place)}</span>`:''}</p>
+     ${nl.length?`<div class="wtaste"><div class="weye">Tastes like</div>${dots(nl)}<div class="wspec" aria-hidden="true"></div></div>`:''}
+     ${window.COFFEE_MAP?`<div class="wmap">${mapSvg(co)}${co?`<span class="wco">${esc(co)}</span>`:''}</div>`:''}
+     ${facts.length?`<dl class="wfacts">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`:''}
+     ${g.bags&&g.bags.length?`<div class="wbag">Take some home · ${esc(g.bags.join(', '))}</div>`:''}${g.rate||''}</div>`};
+  const next=N.length?`<div class="wnext"><div class="weye">Next on the bar</div><ol>${N.map(x=>`<li><time>${esc(x.from)}</time><span><b>${esc(clean(x.coffee))}</b> ${esc(x.roaster)}${x.label?' · '+esc(x.label):''}</span></li>`).join('')}</ol></div>`:'';
+  const fact=window.slothFact?`<p class="wfact"><span class="weye">Sloth fact of the day</span>${esc(window.slothFact())}</p>`:'';
+  return `<div class="wv2">${top}${house}<div class="mgrid wgrid2">${n?G.map(card).join(''):''}</div>
+   ${n?'<p class="wask">Want to know more? Ask us at the counter.</p>':''}${next||fact?`<div class="wfoot">${next}${fact}</div>`:''}</div>`};
 })();

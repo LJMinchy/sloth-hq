@@ -15,7 +15,7 @@
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
 <script src="facts.js"></script>
-<script src="menu-ui.js"></script>
+<script src="coffee-map.js"></script><script src="menu-ui.js"></script>
 <script src="report.js"></script>
 <script src="vendor/supabase-2.120.0.js"></script>
 <script src="vendor/qrcode-1.4.4.js"></script>
@@ -1298,7 +1298,7 @@ function vMenu(){const t=today(),now=usedBrews().map(bw=>S.rotation.filter(r=>br
   const next=S.rotation.filter(r=>r.start>t).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,3),two=usedBrews().length>1;
   const nm=x=>x.replace(/ \(example\)$/,'');
   return '<div class="menu">'+menuHTML({cafe:S.settings.cafe,house:S.settings.house,logoId:'klogo',
-    guests:now.map(r=>{const i=shelfInfo('rotation',r.id);return {brew:r.brew||'espresso',label:two?brewL(r)+' guest':'On guest now',coffee:i.coffee,roaster:nm(i.roaster),place:i.place,origin:i.origin,varietal:i.varietal,process:i.process,notes:i.notes,
+    guests:now.map(r=>{const i=shelfInfo('rotation',r.id);return {brew:r.brew||'espresso',label:two?brewL(r)+' guest':'On guest now',coffee:i.coffee,roaster:nm(i.roaster),place:i.place,origin:i.origin,varietal:i.varietal,process:i.process,notes:i.notes,end:r.end,
       bags:S.retail.filter(x=>Number(x.qty)>0&&x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee)).map(x=>(x.size||'bag')+(Number(x.price)?' '+money(x.price):''))}}),
     next:next.map(r=>({label:two?brewL(r):'',coffee:r.coffee||'Guest coffee',roaster:nm(rname(r.roasterId)),from:nice(r.start)}))})+'</div>'}
 const pl=x=>/s$/i.test(x)?x:/(ch|sh|x|z)$/i.test(x)?x+'es':/[^aeiou]y$/i.test(x)?x.slice(0,-1)+'ies':x+'s';

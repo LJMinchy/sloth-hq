@@ -11,10 +11,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sloth Passport">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <script src="facts.js"></script>
-<script src="menu-ui.js"></script>
+<script src="coffee-map.js"></script><script src="menu-ui.js"></script>
 <script src="vendor/supabase-2.120.0.js"></script>
 <link rel="stylesheet" href="menu.css">
 <style>html,body{margin:0;background:#1d2740}</style>
@@ -35,7 +35,7 @@ function render(){if(APPMODE&&location.hash!=='#passport'&&!/^#p=/.test(location
   const now=brews.map(b=>G.filter(g=>g.brew===b&&g.start<=t&&g.end>=t).sort((a,c)=>c.start.localeCompare(a.start))[0]).filter(Boolean);
   const next=G.filter(g=>g.start>t).sort((a,c)=>a.start.localeCompare(c.start)).slice(0,3);
   document.getElementById('m').innerHTML=menuHTML({cafe:snap.cafe,house:snap.house,
-    guests:now.map(g=>({brew:g.brew||'espresso',label:snap.filter?lab(g.brew)+' guest':'On guest now',coffee:g.coffee,roaster:g.roaster,place:g.place,origin:g.origin,varietal:g.varietal,process:g.process,notes:g.notes,bags:(g.bags||[]).map(x=>[x.size||'bag',x.price].filter(Boolean).join(' ')),rate:rateBox(g)})),
+    guests:now.map(g=>({brew:g.brew||'espresso',label:snap.filter?lab(g.brew)+' guest':'On guest now',coffee:g.coffee,roaster:g.roaster,place:g.place,origin:g.origin,varietal:g.varietal,process:g.process,notes:g.notes,end:g.end,bags:(g.bags||[]).map(x=>[x.size||'bag',x.price].filter(Boolean).join(' ')),rate:rateBox(g)})),
     next:next.map(g=>({label:snap.filter?lab(g.brew):'',coffee:g.coffee,roaster:g.roaster,from:nice(g.start)}))});addReminders(next);
   const n=Object.keys(PP.stamps).length,grid=document.querySelector('#m .mgrid');
   if(grid)grid.insertAdjacentHTML('afterend',`<a class="ppbtn" href="#passport">${PPLOGO}<span><b>${PP.name?'Welcome back, '+esc(PP.name):'Your guest passport'}</b><small>${PP.name?'Your guest passport · ':''}${n?esc(rankOf(xpNow()).name)+' · '+n+(n===1?' coffee':' coffees')+' stamped so far':'Collect a stamp for every guest you try'}</small></span></a>`)}
