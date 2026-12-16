@@ -66,7 +66,7 @@ main{padding:20px 0 60px}
 .tiles .card h3{font-size:15px;line-height:1.25;cursor:pointer;overflow-wrap:anywhere}
 .tiles .card h3 .meta{display:block;font-size:12px;font-weight:500}
 .tiles .tx,.tiles .card .thumb,.tiles .card .who,.tiles .card [data-act=edit]:not(h3):not(.tedit){display:none}
-.tiles .card .tag.bad{display:none}.tiles .lowq{color:var(--cherry)}.tiles .lowq::after{content:' · low';font:600 12px Inter,system-ui,sans-serif;vertical-align:middle}.tiles .kick{display:block}.kick{display:none;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;font-weight:600;margin-bottom:2px}
+.tiles .card .tag.bad{display:none}.tiles .lowq{color:var(--cherry)}.tiles .lowq::after{content:' · low';font:600 12px Inter,system-ui,sans-serif;vertical-align:middle}.kick{display:none;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;font-weight:600;margin-bottom:2px}
 .tedit{display:none}.tiles .card{position:relative}.tiles .tedit{display:flex;position:absolute;top:6px;right:6px;width:30px;height:30px;align-items:center;justify-content:center;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;z-index:1;padding:0}
 .tiles .card>.row:first-of-type{padding-right:30px}.tiles .card.hasband .tedit{top:22px}
 .tiles .card .big{font-size:22px!important}
@@ -1023,7 +1023,7 @@ function vMerch(col='merch'){const L0=S[col],TY=col==='gear'?GEART:MERCHT,what=c
    ${m.notes?`<p class="meta tx" style="margin:6px 0 0">${esc(m.notes)}</p>`:''}
    <div class="acts"><button class="btn sm" data-act="msold" data-col="${col}" data-id="${m.id}">Sold<span class="tx"> one</span></button><button class="btn ghost sm" data-act="madd" data-col="${col}" data-id="${m.id}">+1</button><button class="btn ghost sm" data-act="edit" data-col="${col}" data-id="${m.id}">Edit</button></div>${who(m)}</div>`};
   return `<div class="hero">${types.map(x=>{const L=L0.filter(m=>(m.type||'Other')===x);return `<div class="stat"><b>${L.reduce((a,m)=>a+(Number(m.qty)||0),0)}</b>${esc(/^[A-Z0-9]+\d/.test(x)?pl(x):pl(x).toLowerCase())} in stock<small>${L.reduce((a,m)=>a+sold(m),0)} sold in 30 days</small></div>`}).join('')}${tot?`<div class="stat"><b>${money(tot)}</b>${what} sales in 30 days</div>`:''}</div>`+
-  (TILES?`<div class="${gcls()}">${types.flatMap(x=>L0.filter(m=>(m.type||'Other')===x).sort((a,b)=>String(a.name).localeCompare(String(b.name)))).map(MC).join('')}</div>`:types.map(x=>`<h2 class="sec">${esc(pl(x))}</h2><div class="${gcls()}" style="margin-bottom:22px">${L0.filter(m=>(m.type||'Other')===x).sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(MC).join('')}</div>`).join(''));
+  (false?`<div class="${gcls()}">${types.flatMap(x=>L0.filter(m=>(m.type||'Other')===x).sort((a,b)=>String(a.name).localeCompare(String(b.name)))).map(MC).join('')}</div>`:types.map(x=>`<h2 class="sec">${esc(pl(x))}</h2><div class="${gcls()}" style="margin-bottom:22px">${L0.filter(m=>(m.type||'Other')===x).sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(MC).join('')}</div>`).join(''));
 }
 function vGear(){return vMerch('gear')}
 function vSupplies(){
@@ -1155,7 +1155,7 @@ function vCups(){
    ${c.notes?`<p class="meta tx" style="margin:6px 0 0">${esc(c.notes)}</p>`:''}
    <div class="acts"><button class="btn ghost sm" data-act="broke" data-id="${c.id}"><span class="tx">One </span>broke</button><button class="btn ghost sm" data-act="addset" data-id="${c.id}">+1 set<span class="tx"> of 4</span></button><button class="btn ghost sm" data-act="edit" data-col="cups" data-id="${c.id}">Edit</button></div>${who(c)}</div>`};
   return `<div class="hero">${types.map(t=>{const n=tot(t),s=Math.floor(n/4),l=n%4;return `<div class="stat"><b>${s}</b>${s===1?'set':'sets'} of ${esc(t.toLowerCase())}s${l?' + '+l+' spare':''}</div>`}).join('')}</div>`+
-  (TILES?`<div class="${gcls()}">${types.flatMap(t=>S.cups.filter(c=>c.type===t).sort((a,b)=>String(a.colourway).localeCompare(String(b.colourway)))).map(CC).join('')}</div>`:types.map(t=>`<h2 class="sec">${esc(pl(t))}</h2><div class="${gcls()}" style="margin-bottom:22px">${S.cups.filter(c=>c.type===t).sort((a,b)=>String(a.colourway).localeCompare(String(b.colourway))).map(CC).join('')}</div>`).join(''));
+  (false?`<div class="${gcls()}">${types.flatMap(t=>S.cups.filter(c=>c.type===t).sort((a,b)=>String(a.colourway).localeCompare(String(b.colourway)))).map(CC).join('')}</div>`:types.map(t=>`<h2 class="sec">${esc(pl(t))}</h2><div class="${gcls()}" style="margin-bottom:22px">${S.cups.filter(c=>c.type===t).sort((a,b)=>String(a.colourway).localeCompare(String(b.colourway))).map(CC).join('')}</div>`).join(''));
 }
 function vStock(){return vStock1()+vRetail()}
 function vStock1(){
