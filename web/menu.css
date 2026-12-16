@@ -401,3 +401,48 @@ html.pi-lock,html.pi-lock body{overflow:hidden}
 @keyframes piFlip{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
 @keyframes piWobble{0%,100%{transform:rotate(0)}10%{transform:rotate(-6deg)}20%{transform:rotate(5deg)}30%{transform:rotate(0)}}
 .menu .ppfoot .ppreplay{font-weight:500;border:0;opacity:.7;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#f0e3d540;margin:0}
+
+/* ===== Stamp detail card ===== */
+.menu .ppstamp[data-sid]{cursor:pointer;transition:transform .2s ease,border-color .2s}.menu .ppstamp[data-sid]:active{transform:scale(.97)}
+.sdwrap{--g:#e9c98f;--cr:#f0e3d5;--nv:#1d2740;position:fixed;inset:0;z-index:210;display:flex;align-items:center;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));font:16px/1.5 Inter,system-ui,sans-serif;color:var(--cr)}
+.sdwrap .sd-back{position:absolute;inset:0;background:#0b1020b8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .35s ease}
+.sdwrap.in .sd-back{opacity:1}.sdwrap.out .sd-back{opacity:0;transition-duration:.3s}
+.sdcard{position:relative;width:100%;max-width:420px;max-height:100%;overflow:auto;border-radius:26px;outline:none;background:#1b2340;border:1px solid #e9c98f59;box-shadow:0 40px 80px -30px #000,inset 0 1px 0 #f0e3d51f;overscroll-behavior:contain;scrollbar-width:none}
+.sdcard::-webkit-scrollbar{display:none}
+.sd-x{position:absolute;top:12px;right:12px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid #f0e3d533;background:#0003;color:var(--cr);font:400 22px/1 Inter,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0 0 2px}
+.sd-head{position:relative;overflow:hidden;padding:22px 22px 22px;text-align:left;background:repeating-radial-gradient(circle at 85% 40%,#e9c98f0e 0 1px,transparent 1px 9px),radial-gradient(130% 90% at 80% 0%,#3a4a75,#222c4b 55%,#1b2340);border-bottom:1px solid #e9c98f33}
+.sd-top{display:flex;align-items:center;gap:10px;font:600 10.5px Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--g);opacity:.85}
+.sd-top svg{width:22px;height:22px;opacity:.85}
+.sd-head h3{margin:12px 0 2px;font:700 30px/1.08 Outfit,sans-serif;max-width:80%;background:linear-gradient(180deg,#fbf0d8 15%,#d9ae63 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sd-rost{font-size:15px;opacity:.8}
+.sd-v{display:inline-block;margin-top:14px;font:600 12px Inter,sans-serif;letter-spacing:.06em;padding:5px 12px;border-radius:99px;border:1px solid #f0e3d540}
+.sd-v.love{color:#f3b7a4;border-color:#f3b7a477;background:#f3b7a414}
+.sd-seal{position:absolute;right:-14px;bottom:-18px;width:118px;height:118px;border-radius:50%;border:2px dashed #e9c98f55;display:grid;place-items:center;color:#e9c98f66;transform:rotate(-14deg)}
+.sd-seal .pplogo{width:58px;height:58px}
+.sd-body{padding:6px 22px 24px}
+.sd-body section{margin-top:18px}.sd-body h4{margin:0 0 10px;font:600 10.5px Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--g);opacity:.85}
+.sd-info{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:16px 0 0;border:1px solid #f0e3d51f;border-radius:16px;overflow:hidden}
+.sd-info div{padding:10px 14px}.sd-info div:nth-child(even){border-left:1px solid #f0e3d51f}.sd-info div:nth-child(n+3){border-top:1px solid #f0e3d51f}
+.sd-info dt{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.55}.sd-info dd{margin:2px 0 0;font:600 15px/1.3 Outfit,sans-serif}
+.sd-chips{display:flex;flex-wrap:wrap;gap:6px}.sd-chips span{font-size:13.5px;padding:5px 12px;border-radius:99px;border:1px solid #f0e3d533;font-style:italic}
+.sd-taste{display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:center}
+.sd-wheel .twsvg{width:132px;pointer-events:none}.sd-wheel .twseg text{font-size:0}.sd-wheel .twseg text.twn{font-size:12px}
+.sd-wheel .twseg:not(:has(.twdot)){opacity:.35}
+.sd-mine{display:flex;flex-direction:column;gap:7px}.sd-mine span{display:flex;align-items:center;gap:9px;font:600 15px Outfit,sans-serif}
+.sd-mine span i{width:10px;height:10px;border-radius:50%;background:var(--fc);box-shadow:0 0 0 3px color-mix(in srgb,var(--fc) 25%,transparent)}
+.sd-mine small{font-size:12px;opacity:.55;margin-top:2px}
+.sd-none{margin:0;font-size:14px;opacity:.7}
+.sd-crowd{margin-top:18px;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}.sd-crowd.in{opacity:1;transform:none}.sd-crowd:empty{display:none}
+.sd-crowd .tsub{font-size:12.5px;opacity:.65;margin:0 0 4px}.sd-crowd .tline{font-size:13.5px;margin:8px 0 0}
+.sd-crowd .tbars{display:flex;flex-direction:column;gap:7px;margin:8px 0}
+.sd-crowd .tbar{display:grid;grid-template-columns:1fr auto;column-gap:8px;row-gap:4px;font-size:13.5px}.sd-crowd .tbar em{font-style:normal;font-size:12px;opacity:.7;grid-row:1;grid-column:2}
+.sd-crowd .tbar b{grid-column:1/-1;height:6px;border-radius:9px;background:linear-gradient(90deg,#e9c98f,#f3b7a4) 0/var(--w) 100% no-repeat,#f0e3d522}
+.sd-crowd .tbar.me span{font-weight:700}.sd-crowd .tyou,.sd-crowd .troast{font-style:normal;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:9px;margin-left:4px}
+.sd-crowd .tyou{background:var(--cr);color:var(--nv)}.sd-crowd .troast{border:1px solid #f0e3d566}
+.sd-body>*{opacity:0;transform:translateY(10px)}.sdwrap.in .sd-body>*{animation:piUp .55s cubic-bezier(.2,.8,.2,1) forwards}
+.sdwrap.in .sd-body>*:nth-child(2){animation-delay:.08s}.sdwrap.in .sd-body>*:nth-child(3){animation-delay:.16s}.sdwrap.in .sd-body>*:nth-child(1){animation-delay:.02s}
+.sdwrap.calm *{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}
+@media (prefers-reduced-motion:reduce){.sdwrap *{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}
+.sd-wheel .twseg path{stroke:#1b2340;stroke-width:2}.sd-wheel .twmid{fill:#1b2340}.sd-wheel .twc,.sd-wheel .twcs{display:none}
+.sd-wheel .twdot{fill:#1b2340}.sd-wheel .twseg text.twn{fill:#f0e3d5;font:700 12px Inter,sans-serif}
+.sd-wheel .twseg:not(:has(.twdot)){opacity:.28}.sd-wheel .twseg:has(.twdot){filter:drop-shadow(0 0 6px #0006)}
