@@ -560,18 +560,13 @@ html.ppapp .menu{padding-top:max(20px,env(safe-area-inset-top))}
 .menu .wdate{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:500;color:#f0e3d5bb;text-align:right}
 .menu .wlive{width:7px;height:7px;border-radius:50%;background:#8fd19e;box-shadow:0 0 0 0 #8fd19e88;animation:wlive 2.4s ease-out infinite;flex:none}
 @keyframes wlive{0%{box-shadow:0 0 0 0 #8fd19e77}70%,100%{box-shadow:0 0 0 9px #8fd19e00}}
-/* hero */
-.menu .whero{position:relative;padding:clamp(6px,3vw,24px) 0 0}
-.menu .whero h1{font:800 clamp(46px,13.5vw,104px)/.9 var(--d);letter-spacing:-.035em;margin:10px 0 0;max-width:11ch;position:relative;z-index:1;font-variation-settings:'opsz' 96}
-.menu .whero h1 em{font-style:normal;display:block;color:transparent;-webkit-text-stroke:1.4px #f0e3d5;letter-spacing:-.02em}
-.menu .whero p{margin:16px 0 0;max-width:30ch;font-size:15px;line-height:1.5;color:#f0e3d5c4;position:relative;z-index:1}
-.menu .wsloth{position:absolute;right:-4%;top:-2px;width:min(50%,340px);height:auto;opacity:.95;pointer-events:none;transform-origin:62% 8%;animation:wsway 7s ease-in-out infinite}
-@keyframes wsway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
-/* house */
-.menu .whouse{display:flex;flex-direction:column;gap:6px;padding:14px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
-.menu .whrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
-.menu .whrow b{font:700 20px/1.2 var(--d);letter-spacing:-.01em}.menu .whrow span{font-size:14px;color:#f0e3d5b0}
-.menu .whouse .wnotes li{font-size:14px}
+/* house: its own framed label, centred */
+.menu .whouse{align-self:center;width:min(100%,520px);text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 22px 20px;border-radius:20px;position:relative;
+  background:linear-gradient(180deg,#f0e3d50d,#f0e3d505);border:1px solid #e9c98f59;box-shadow:inset 0 0 0 4px #172036,inset 0 0 0 5px #e9c98f26}
+.menu .whouse .wk{color:#e9c98f}
+.menu .whmain{display:flex;flex-direction:column;align-items:center;gap:2px}
+.menu .whmain b{font:800 26px/1.1 var(--d);letter-spacing:-.02em}.menu .whmain span{font-size:14px;color:#f0e3d5b0}
+.menu .whouse .wnotes{justify-content:center}.menu .whouse .wnotes li{font-size:14px}
 /* tasting-note dots */
 .menu .wnotes{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px}
 .menu .wnotes li{display:flex;align-items:center;gap:8px;font-weight:500}
@@ -633,17 +628,16 @@ html.ppapp .menu{padding-top:max(20px,env(safe-area-inset-top))}
 /* landscape tablet (in-café screen): one screen, no scrolling */
 @media (orientation:landscape) and (min-width:900px){
  .menu .wv2{height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:clamp(16px,2.8vh,30px) clamp(28px,3.6vw,56px);gap:clamp(10px,1.8vh,20px);
-   display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,2fr);grid-template-rows:auto auto 1fr auto auto;column-gap:clamp(24px,3vw,48px)}
- .menu .wbar{grid-column:1/-1;padding-bottom:clamp(8px,1.4vh,14px)}
+   display:flex;flex-direction:column}
+ .menu .wbar{padding-bottom:clamp(8px,1.4vh,14px)}
  .menu .wlogo{height:clamp(30px,5vh,46px)}.menu .wwm{height:clamp(28px,4.4vh,42px)}
  .menu .wdate{font-size:clamp(12px,1.7vh,15px)}
- .menu .whero{grid-column:1;grid-row:2;padding:0}
- .menu .whero h1{font-size:clamp(44px,min(5.6vw,10vh),96px);max-width:none}
- .menu .whero p{font-size:clamp(13px,1.9vh,16px)}
- .menu .wsloth{position:relative;right:auto;top:auto;display:block;width:auto;max-width:80%;height:clamp(90px,19vh,200px);margin:clamp(6px,1.6vh,20px) 0 0 auto}
- .menu .wmapsvg{max-height:13vh}
- .menu .whouse{grid-column:1;grid-row:3;align-self:end;border-bottom:0}
- .menu .wgrid2{grid-column:2;grid-row:2/4;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);min-height:0}
+ .menu .wmapsvg{max-height:12vh}
+ .menu .wcard .rate>span{display:none}
+ .menu .whouse{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;width:auto;max-width:100%;gap:6px 18px;padding:10px 26px;border-radius:99px}
+ .menu .whmain{flex-direction:row;align-items:baseline;gap:10px}.menu .whmain b{font-size:clamp(17px,2.6vh,22px)}.menu .whmain span{font-size:clamp(12px,1.8vh,14px)}
+ .menu .whouse .wnotes li{font-size:clamp(12px,1.8vh,14px)}
+ .menu .wgrid2{flex:1;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);min-height:0}
  .menu .wcard{padding:clamp(16px,2.8vh,30px) clamp(20px,2.2vw,32px);min-height:0}
  .menu .wcard h2{font-size:clamp(34px,min(4vw,7vh),68px);margin-top:clamp(8px,1.6vh,16px)}
  .menu .wroast{font-size:clamp(14px,2.1vh,18px);margin-top:clamp(4px,1vh,10px)}
@@ -652,9 +646,8 @@ html.ppapp .menu{padding-top:max(20px,env(safe-area-inset-top))}
  .menu .wmap{margin-top:clamp(8px,1.6vh,20px)}
  .menu .wfacts dd{font-size:clamp(13px,1.9vh,16px)}.menu .wfacts div{padding-top:clamp(6px,1.2vh,12px)}
  .menu .wcard .rate{padding-top:clamp(10px,1.8vh,20px)}.menu .wcard .rate button{min-height:clamp(40px,6vh,50px)}
- .menu .wask{grid-column:2;grid-row:4;text-align:left;align-self:center}
- .menu .wfoot{grid-column:1/-1;grid-row:5;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,64px);padding-top:clamp(8px,1.4vh,16px);margin:0}
+ .menu .wask{margin-top:-4px}
+ .menu .wfoot{grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,64px);padding-top:clamp(8px,1.4vh,16px);margin:0}
  .menu .wnext li{padding:4px 0}
 }
 @media (prefers-reduced-motion:reduce){.menu .wcard,.menu .wspec,.menu .wsloth,.menu .wlive,.menu .wmapsvg .wring{animation:none}}
-@media (max-width:899px),(orientation:portrait){.menu .whero{padding-top:0}.menu .whero h1{margin-top:clamp(96px,27vw,190px)}.menu .wsloth{top:-6px}}

@@ -40,11 +40,10 @@ window.menuHTML=function(d){
   const h=d.house,G=d.guests||[],N=d.next||[],isSloth=/^sloth coffee/i.test(d.cafe||'Sloth Coffee Co');
   const today=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   const top=`<header class="wbar"><div class="wbrand"><img class="wlogo" src="logo.png" alt="" width="120" height="97" ${d.logoId?`id="${d.logoId}" draggable="false"`:''}>${isSloth?`<img class="wwm" src="wordmark-cream.png" alt="${esc(d.cafe||'Sloth Coffee Co')}" width="318" height="140" draggable="false">`:`<b>${esc(d.cafe)}</b>`}</div><div class="wdate"><span class="wlive"></span>${esc(today)}</div></header>`;
-  const n=G.length,word=WORDS[n]||String(n);
-  const hero=`<section class="whero"><div class="wk">What’s on today</div><h1>${n?`${word} guest${n>1?'s':''} <em>on the bar</em>`:'New guests <em>landing soon</em>'}</h1><p>${n>1?'Small-batch coffees from roasters we love, here for a few days only.':n?'A small-batch coffee from a roaster we love, here for a few days only.':'Ask at the counter what’s coming next.'}</p><img class="wsloth" src="sloth-sleeping.svg" alt="" width="1662" height="1164" draggable="false"></section>`;
+  const n=G.length;
   const dots=list=>`<ul class="wnotes">${list.map(x=>`<li style="--c:${famColor(x)}"><i></i>${esc(x)}</li>`).join('')}</ul>`;
   const house=h&&h.name?(()=>{const spec=[h.origins,h.varietal,h.process].map(clean).filter(Boolean).join(' · '),nl=notesOf(h.notes||'');
-    return `<section class="whouse"><div class="wk">Always on · House espresso${h.season?' · '+esc(h.season):''}</div><div class="whrow"><b>${esc([h.roaster,h.name].filter(Boolean).join(' '))}</b>${spec?`<span>${esc(spec)}</span>`:''}</div>${nl.length?dots(nl):''}</section>`})():'';
+    return `<section class="whouse"><div class="wk">House espresso${h.season?' · '+esc(h.season):''}</div><div class="whmain"><b>${esc([h.roaster,h.name].filter(Boolean).join(' '))}</b>${spec?`<span>${esc(spec)}</span>`:''}</div>${nl.length?dots(nl):''}</section>`})():'';
   const card=(g,i)=>{const nl=notesOf(g.notes||''),cols=nl.map(famColor),co=countryOf(g.origin),u=until(g.end);
     const grad=cols.length?cols.map((c,j)=>`${c} ${(j/cols.length*100).toFixed(0)}% ${((j+1)/cols.length*100).toFixed(0)}%`).join(','):'#e9c98f 0 100%';
     const facts=[['Origin',g.origin],['Variety',g.varietal],['Process',g.process]].map(([k,v])=>[k,clean(v)]).filter(x=>x[1]);
@@ -57,6 +56,6 @@ window.menuHTML=function(d){
      ${g.bags&&g.bags.length?`<div class="wbag">Take some home · ${esc(g.bags.join(', '))}</div>`:''}${g.rate||''}</article>`};
   const next=N.length?`<div class="wnext"><div class="wk">Next on the bar</div><ol>${N.map(x=>`<li><time>${esc(x.from)}</time><span><b>${esc(clean(x.coffee))}</b> ${esc(x.roaster)}${x.label?' · '+esc(x.label):''}</span></li>`).join('')}</ol></div>`:'';
   const fact=window.slothFact?`<p class="wfact"><span class="wk">Sloth fact of the day</span>${esc(window.slothFact())}</p>`:'';
-  return `<div class="wv2">${top}${hero}${house}<div class="mgrid wgrid2">${n?G.map(card).join(''):''}</div>
+  return `<div class="wv2">${top}${house}<div class="mgrid wgrid2">${n?G.map(card).join(''):''}</div>
    ${n?'<p class="wask">Want to know more? Ask us at the counter.</p>':''}${next||fact?`<footer class="wfoot">${next}${fact}</footer>`:''}</div>`};
 })();
