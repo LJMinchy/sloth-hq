@@ -55,6 +55,31 @@ const famColor0=n=>{const G=window.FLAVOUR_WHEEL,l=String(n).toLowerCase();for(c
 /* smooth, loopable gradient through the note colours (for the animated colour bars) */
 window.flavourGrad=cols=>{const C=cols&&cols.length?cols:['#e9c98f'],L=C.length>1?[...C,...[...C].reverse().slice(1)]:[C[0],'#f0e3d5',C[0]];return L.map((c,i)=>`${c} ${(i/(L.length-1)*100).toFixed(1)}%`).join(',')};
 window.flavourNotes=s=>notesOf(s||'');
+/* Pourover menu (?pour): a short list of hand-brewed coffees, numbered so it's easy to order by number */
+const famOfNote=n=>{const c=window.flavourColor(n);const w=window.FLAVOUR_WHEEL.find(x=>x[2]===c);return w?w[0]:''};
+window.pourFamilies=items=>{const have=new Set();items.forEach(g=>notesOf(g.notes||'').forEach(n=>{const f=famOfNote(n);if(f)have.add(f)}));return window.FLAVOUR_WHEEL.filter(w=>have.has(w[0]))};
+window.pourMatch=(g,fam)=>!fam||notesOf(g.notes||'').some(n=>famOfNote(n)===fam);
+window.pourHTML=function(d){
+  const I=d.items||[],isSloth=/^sloth coffee/i.test(d.cafe||'Sloth Coffee Co'),fams=window.pourFamilies(I),fam=fams.some(w=>w[0]===d.fam)?d.fam:'';
+  const today=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  const top=`<div class="wbar"><div class="wbrand"><img class="wlogo" src="logo.png" alt="" width="120" height="97">${isSloth?`<img class="wwm" src="wordmark-cream.png" alt="${esc(d.cafe||'Sloth Coffee Co')}" width="318" height="140" draggable="false">`:`<b>${esc(d.cafe)}</b>`}</div><div class="wdate"><span class="wlive"></span>${esc(today)}</div></div>`;
+  const head=`<div class="phead"><div class="weye">Brewed by hand, one cup at a time</div><h1>Pourover menu</h1>${I.length?`<p>${I.length===1?'One coffee':(['','','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'][I.length]||I.length)+' coffees'} on the bar. Order by number, or ask us to pick one for you.</p>`:''}</div>`;
+  const mood=fams.length>1?`<div class="pmood"><div class="weye">In the mood for</div><div class="pchips" role="group" aria-label="Filter by flavour"><button type="button" data-pf="" class="${fam?'':'on'}" aria-pressed="${!fam}">Anything</button>${fams.map(w=>`<button type="button" data-pf="${w[0]}" style="--c:${w[2]}" class="${fam===w[0]?'on':''}" aria-pressed="${fam===w[0]}"><i></i>${esc(w[1])}</button>`).join('')}</div></div>`:'';
+  const card=(g,i)=>{const nl=notesOf(g.notes||''),cols=nl.map(window.flavourColor),co=countryOf(g.origin),hit=window.pourMatch(g,fam);
+    const grad=cols.length?cols.map((c,j)=>`${c} ${(j/cols.length*100).toFixed(0)}% ${((j+1)/cols.length*100).toFixed(0)}%`).join(','):'#e9c98f 0 100%';
+    const facts=[g.origin,g.varietal,g.process].map(clean).filter(Boolean);
+    return `<li class="pcard${hit?'':' dim'}${g.stamped?' got':''}" style="--a:${cols[0]||'#e9c98f'};--spec:linear-gradient(90deg,${grad});--i:${i}" data-pid="${esc(g.id)}">
+     <div class="pnum" aria-hidden="true">${String(i+1).padStart(2,'0')}</div>
+     <div class="pmain"><div class="ptitle"><h2><span class="sr">Number ${i+1}: </span>${esc(clean(g.coffee))}</h2>${g.price?`<span class="pprice">${esc(g.price)}</span>`:''}</div>
+      <p class="wroast">${esc(g.roaster)}${g.place?`<span> · ${esc(g.place)}</span>`:''}</p>
+      ${nl.length?`<ul class="wnotes">${nl.map(x=>`<li style="--c:${window.flavourColor(x)}"><i></i>${esc(x)}</li>`).join('')}</ul><div class="wspec" aria-hidden="true"></div>`:''}
+      ${facts.length?`<p class="pfacts">${facts.map(esc).join('<span aria-hidden="true"> · </span>')}</p>`:''}
+      <details class="pfold"${g.open?' open':''}><summary>${g.stamped?`<span class="pgot">${g.vote==='up'?'♥ Loved it · ':''}In your coffee passport</span>`:'Tried it? Stamp your passport'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+       <div class="pin">${window.COFFEE_MAP&&co?`<div class="wmap pmap">${mapSvg(co)}<span class="wco">${esc(co)}</span></div>`:''}${g.rate||''}</div></details></div></li>`};
+  const fact=window.slothFact?`<p class="wfact"><span class="weye">Sloth fact of the day</span>${esc(window.slothFact())}</p>`:'';
+  return `<div class="wv2 pv">${top}${head}${mood}${I.length?`<ol class="plist">${I.map(card).join('')}</ol>`:'<p class="pempty">The pourover menu is being brewed. Ask us at the counter what’s on.</p>'}
+   <div class="pnav"><a class="pswap" href="menu.html">Today’s guest coffees<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div>${fact?`<div class="wfoot">${fact}</div>`:''}</div>`};
+
 window.menuHTML=function(d){
   const h=d.house,G=d.guests||[],N=d.next||[],isSloth=/^sloth coffee/i.test(d.cafe||'Sloth Coffee Co');
   const today=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});

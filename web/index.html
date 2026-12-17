@@ -665,6 +665,8 @@ const F={
  stock:{title:'stock item',f:[
   {k:'roasterId',l:'Roaster',t:'select',o:rOpts,req:1,all:1},{k:'coffee',l:'Coffee',req:1,dl:'coffees'},
   {k:'origin',l:'Origin',dl:'origins'},{k:'varietal',l:'Varietal',dl:'varietals',ph:'e.g. Gesha, SL28'},{k:'process',l:'Process',t:'select',o:()=>PROC},
+  {k:'pour',l:'Pourover menu',t:'select',o:()=>[['','Not on it'],['1','On the pourover menu']]},{k:'pourPrice',l:'Pourover price',t:'number',ph:'e.g. 4.2'},
+  {k:'taste',l:'Tasting notes for customers',w:1,ph:'e.g. Peach, jasmine, honey (shown on the pourover menu)'},
   {k:'kg',l:'Kg left',t:'number',req:1},{k:'lowAt',l:'Warn me below (kg)',t:'number',d:'2'},
   {k:'roastDate',l:'Roast date',t:'date'},{k:'notes',l:'Notes',t:'textarea',w:1},{k:'photo',l:'Photo',t:'photo',w:1}]},
  cups:{title:'cups',f:[
@@ -1492,15 +1494,15 @@ function vStock1(){
   const fin=done.length?`<details class="fin" style="margin-top:18px" ${L.length?'':'open'}><summary><b>Finished (${done.length})</b> <span class="meta">bags all used up</span></summary><div class="list" style="margin-top:10px">${done.map(s=>`<div class="att"><div><b>${esc(s.coffee)}</b><div class="meta">${esc(rname(s.roasterId))}${s.changedOn?' · finished '+nice(s.changedOn):''}</div></div><div class="row" style="gap:6px"><button class="btn ghost sm" data-act="kg" data-v="1" data-id="${s.id}">Restock +1 kg</button><button class="btn ghost sm" data-act="edit" data-col="stock" data-id="${s.id}">Edit</button><button class="btn ghost sm" data-act="stockrm" data-id="${s.id}">Remove</button></div></div>`).join('')}</div></details>`:'';
   if(!L.length)return `<div class="empty">No guest coffee open right now. Stock fills in by itself when you mark an order as arrived.</div>${fin}`;
   return `<div class="grid">${L.map(s=>{const kg=Number(s.kg)||0,lo=Number(s.lowAt)||0,low=kg<=lo,pct=Math.min(100,kg/Math.max(lo*4,1)*100);
-   return `<details class="card sfold" data-sid="${s.id}" ${SOPEN.has(s.id)?'open':''}><summary><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>${esc(s.coffee)}</h3><span class="row" style="gap:8px;flex:none">${low?'<span class="tag bad">Low</span>':''}<svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-   <div class="meta">${esc(rname(s.roasterId))}${s.roastDate?' · roasted '+nice(s.roastDate):''}</div>
+   return `<details class="card sfold" data-sid="${s.id}" ${SOPEN.has(s.id)?'open':''}><summary><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>${esc(s.coffee)}</h3><span class="row" style="gap:8px;flex:none">${s.pour?'<span class="tag">Pourover</span>':''}${low?'<span class="tag bad">Low</span>':''}<svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+   <div class="meta">${esc(rname(s.roasterId))}${s.roastDate?' · roasted '+nice(s.roastDate):''}${s.pour&&(Number(s.up)||Number(s.down))?` · customers: ${Number(s.up)||0} loved, ${Number(s.down)||0} not for me`:''}</div>
    <div class="meter"><i class="${low?'low':''}" style="width:${pct}%"></i></div>
    <div class="row" style="justify-content:space-between"><b class="kgbig">${+kg.toFixed(2)}<small>kg</small></b><span class="meta">warns below ${esc(lo)} kg</span></div>${freshTrack(s)}</summary>
    ${[s.origin,s.varietal,s.process&&PLAB(s.process)].filter(Boolean).length?`<div class="meta">${esc([s.origin,s.varietal,s.process&&PLAB(s.process)].filter(Boolean).join(' · '))}</div>`:''}
    ${pic(s)}
    ${(r=>r?`<div class="fc ${r.by<=addDays(today(),2)?'hot':''}">Using about ${+(r.rate*7).toFixed(1)} kg a week. Runs out around <b>${nice(r.on)}</b>${r.lead?`, so order by <b>${nice(r.by)}</b> (${r.lead}-day lead time)`:''}.</div>`:'<div class="meta" style="margin-top:6px">Tap −1 kg as you open bags and I’ll forecast when it runs out.</div>')(runout(s))}
    ${recipeBox(recipeFor(s.roasterId,s.coffee))}${priceLine(s.roasterId,s.coffee)}
-   <div class="acts"><button class="btn ghost sm" data-act="kg" data-v="-1" data-id="${s.id}" aria-label="Used 1 kg">−1 kg</button><button class="btn ghost sm" data-act="kg" data-v="-0.25" data-id="${s.id}">−250 g</button><button class="btn ghost sm" data-act="kg" data-v="1" data-id="${s.id}">+1 kg</button><button class="btn ghost sm" data-act="recipe" data-rid="${esc(s.roasterId)}" data-c="${esc(s.coffee)}">${recipeFor(s.roasterId,s.coffee)?'Edit recipe':'Add recipe'}</button><button class="btn ghost sm" data-act="shelf" data-col="stock" data-id="${s.id}">Shelf card</button><button class="btn ghost sm" data-act="edit" data-col="stock" data-id="${s.id}">Edit</button>${kg<=0.3?`<button class="btn ghost sm" data-act="kg" data-v="${-kg}" data-id="${s.id}">Mark finished</button>`:''}</div>${who(s)}</details>`}).join('')}</div>${fin}`;
+   <div class="acts"><button class="btn ghost sm" data-act="kg" data-v="-1" data-id="${s.id}" aria-label="Used 1 kg">−1 kg</button><button class="btn ghost sm" data-act="kg" data-v="-0.25" data-id="${s.id}">−250 g</button><button class="btn ghost sm" data-act="kg" data-v="1" data-id="${s.id}">+1 kg</button><button class="btn ghost sm" data-act="recipe" data-rid="${esc(s.roasterId)}" data-c="${esc(s.coffee)}">${recipeFor(s.roasterId,s.coffee)?'Edit recipe':'Add recipe'}</button><button class="btn ghost sm" data-act="shelf" data-col="stock" data-id="${s.id}">Shelf card</button><button class="btn ghost sm" data-act="pourtog" data-id="${s.id}">${s.pour?'Take off pourover menu':'Add to pourover menu'}</button><button class="btn ghost sm" data-act="edit" data-col="stock" data-id="${s.id}">Edit</button>${kg<=0.3?`<button class="btn ghost sm" data-act="kg" data-v="${-kg}" data-id="${s.id}">Mark finished</button>`:''}</div>${who(s)}</details>`}).join('')}</div>${fin}`;
 }
 
 function vRotation(){
@@ -1646,6 +1648,7 @@ document.addEventListener('click',async e=>{
   else if(act==='broke'||act==='addset'){const c=find('cups',id);let s=Number(c.sets)||0,l=Number(c.loose)||0;
     if(act==='addset')s++;else if(l>0)l--;else if(s>0){s--;l=3}else return;
     const prev=strip(c);if(await put('cups',id,{...strip(c),sets:s,loose:l,log:[...(c.log||[]),{d:today(),n:act==='addset'?4:-1}].slice(-200)}))toastUndo(act==='addset'?'Added a set of 4':'Sold one. '+(s*4+l)+' left',async()=>put('cups',id,prev))}
+  else if(act==='pourtog'){const s=find('stock',id);if(!s)return;const on=!s.pour;await put('stock',id,{...strip(s),pour:on?'1':''});toast(on?(s.taste||shelfInfo('stock',id).notes?'On the pourover menu':'On the pourover menu. Add customer tasting notes with Edit'):'Taken off the pourover menu');return}
   else if(act==='kg'){const s=find('stock',id);const old=Number(s.kg||0),n=Math.max(0,+(old+Number(v)).toFixed(2));await put('stock',id,{...strip(s),kg:n,log:addLog(s,n-old)})}
   else if(act==='qty'){const s=find('supplies',id);const n=Math.max(0,(Number(s.qty)||0)+Number(v));await put('supplies',id,{...strip(s),qty:n})}
   else if(act==='signout'){await sbc.auth.signOut();location.reload();return}
@@ -1686,7 +1689,7 @@ document.addEventListener('click',async e=>{
     const col={};let settings=null;rows.forEach(r=>{if(r.collection==='settings'){if(r.id==='main')settings=r.data;return}if(!COLS.includes(r.collection))return;(col[r.collection]=col[r.collection]||[]).push({id:r.id,data:r.data})});
     const blob=new Blob([JSON.stringify({app:'sloth-hq',version:2,exportedAt:new Date().toISOString(),collections:col,settings},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`sloth-hq-backup-${today()}.json`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
     m.textContent=`Saved ${rows.length} items to sloth-hq-backup-${today()}.json in your Downloads.`;if(await put('settings','main',{...S.settings,lastBackup:today()})){}}catch(e){m.textContent='Backup failed: '+(e.message||e)}b.disabled=false;return}
-  else if(act==='qrprint'){qrPrint();return}
+  else if(act==='qrprint'){qrPrint(v);return}
   else if(act==='qrsave'){const u=$('#frm [name=q-url]').value.trim();if(u&&!/^https:\/\/\S+$/.test(u)){toast('Use a full https:// address');return}if(await put('settings','main',{...S.settings,siteUrl:u}))toast('Saved. Print the new code');qrDlg();return}
   else if(act==='setup'){setupDlg();return}
   else if(act==='pushon'){b.disabled=true;const m=await pushOn();toast(m);setupDlg();return}
@@ -1840,17 +1843,18 @@ function siteBase(){let u=S.settings.siteUrl||window.SLOTH_CONFIG.site||'';if(!u
 function menuLink(){return siteBase()+'menu/'}
 function qrSvg(text,px){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),m=4,t=n+m*2;let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+m},${r+m}h1v1h-1z`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}" width="${px}" height="${px}" shape-rendering="crispEdges"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#1d2740"/></svg>`}
-function qrDlg(){formCtx=null;const u=menuLink(),svg=qrSvg(u,240),png='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(qrSvg(u,1200));
-  $('#frm').innerHTML=`<h2>QR code for customers</h2><p class="meta">Scanning it opens the guest coffee page: what’s on now, what’s coming up, and a “Loved it / Not for me” vote. It never shows HQ.</p>
-   <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin:10px 0 14px"><div style="background:#fff;padding:8px;border-radius:12px;line-height:0">${svg}</div>
-   <div style="flex:1;min-width:200px"><div class="meta">It opens</div><a href="${esc(u)}?from=hq" target="_blank" rel="noopener" style="word-break:break-all;font-weight:600">${esc(u)}</a>
-   <div class="row" style="gap:8px;margin-top:12px"><button type="button" class="btn" data-act="qrprint">Print</button><a class="btn ghost" href="${png}" download="sloth-guest-qr.svg">Download</a></div>
-   <p class="meta" style="margin-top:10px">The code stays the same as long as this address does. Once your own domain is set up, put it below and print the new code once.</p></div></div>
+function pourLink(){return siteBase()+'pour/'}
+function qrDlg(){formCtx=null;const one=(u,name,file,what)=>`<div style="flex:1;min-width:220px"><h3 style="margin:0 0 6px">${name}</h3><div style="background:#fff;padding:8px;border-radius:12px;line-height:0;display:inline-block">${qrSvg(u,200)}</div>
+    <p class="meta" style="margin:8px 0 2px">${what}</p><a href="${esc(u)}?from=hq" target="_blank" rel="noopener" style="word-break:break-all;font-weight:600">${esc(u)}</a>
+    <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn sm" data-act="qrprint" data-v="${file}">Print</button><a class="btn ghost sm" href="${'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(qrSvg(u,1200))}" download="sloth-${file}-qr.svg">Download</a></div></div>`;
+  $('#frm').innerHTML=`<h2>QR codes for customers</h2><p class="meta">Each one opens a customer page with the coffee passport. They never show HQ.</p>
+   <div style="display:flex;flex-wrap:wrap;gap:22px;margin:12px 0 14px">${one(menuLink(),'Guest coffee','guest','What’s on now, what’s coming up, and “Loved it / Not for me”.')}${one(pourLink(),'Pourover menu','pour','Every coffee marked “On the pourover menu” in Stock, with stamps and votes.')}</div>
+   <p class="meta">The codes stay the same as long as this address does. Once your own domain is set up, put it below and print the new codes once.</p>
    <label><span>Address of this app</span><input name="q-url" value="${esc(S.settings.siteUrl||'')}" placeholder="${esc(siteBase())}"></label>
    <div class="acts"><button type="button" class="btn ghost" id="fcancel">Close</button><button type="button" class="btn" data-act="qrsave">Save address</button></div>`;if(!$('#dlg').open)$('#dlg').showModal()}
-function qrPrint(){const u=menuLink(),w=window.open('','_blank');if(!w){toast('Allow pop-ups to print, or use Download');return}
-  w.document.write(`<!DOCTYPE html><title>Guest coffee QR</title><style>body{font:18px/1.4 Inter,system-ui,sans-serif;color:#1d2740;text-align:center;margin:40px}h1{font-size:34px;margin:0 0 6px}p{margin:0 0 24px}small{display:block;margin-top:16px;opacity:.6}</style>
-   <h1>What’s our guest coffee?</h1><p>Scan to see what’s on, and tell us what you think.</p>${qrSvg(u,360)}<small>${esc(u.replace(/^https:\/\//,''))}</small><script>onload=()=>setTimeout(()=>print(),300)<\/script>`);w.document.close()}
+function qrPrint(which){const pour=which==='pour',u=pour?pourLink():menuLink(),w=window.open('','_blank');if(!w){toast('Allow pop-ups to print, or use Download');return}
+  w.document.write(`<!DOCTYPE html><title>${pour?'Pourover menu':'Guest coffee'} QR</title><style>body{font:18px/1.4 Inter,system-ui,sans-serif;color:#1d2740;text-align:center;margin:40px}h1{font-size:34px;margin:0 0 6px}p{margin:0 0 24px}small{display:block;margin-top:16px;opacity:.6}</style>
+   <h1>${pour?'Our pourover menu':'What’s our guest coffee?'}</h1><p>${pour?'Scan to see every pourover coffee, and stamp your coffee passport.':'Scan to see what’s on, and tell us what you think.'}</p>${qrSvg(u,360)}<small>${esc(u.replace(/^https:\/\//,''))}</small><script>onload=()=>setTimeout(()=>print(),300)<\/script>`);w.document.close()}
 /* Alerts (push + morning email) and Square, run by the scheduled job in .github/workflows/jobs.yml */
 let SYNC={};
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
@@ -1892,7 +1896,8 @@ let menuWas='';
 function menuSnapshot(){if(!COLS.every(c=>got[c]))return;const t=today(),until=addDays(t,90);
   const guests=S.rotation.filter(r=>r.end>=t&&r.start<=until).map(r=>{const i=shelfInfo('rotation',r.id);return {id:r.id,brew:brewOf(r),start:r.start,end:r.end,coffee:tidy(i.coffee),roaster:i.roaster,place:i.place,origin:tidy(i.origin),varietal:tidy(i.varietal),process:tidy(i.process),notes:i.notes,
     bags:S.retail.filter(x=>Number(x.qty)>0&&x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee)).map(x=>({size:x.size||'',price:Number(x.price)?money(x.price):''}))}});
-  const hs=S.settings.house,snap={cafe:S.settings.cafe||'Sloth Coffee Co',filter:usedBrews().length>1,guests,house:hs&&hs.name?{roaster:hs.roaster||'',name:hs.name,season:hs.season||'',origins:hs.origins||'',varietal:hs.varietal||'',process:hs.process||'',notes:hs.notes||''}:null};const j=JSON.stringify(snap);if(j===menuWas)return;menuWas=j;
+  const pour=S.stock.filter(x=>x.pour&&Number(x.kg)>0).sort((a,b)=>(Number(a.pourOrder)||0)-(Number(b.pourOrder)||0)||String(a.coffee).localeCompare(b.coffee)).map(x=>{const i=shelfInfo('stock',x.id);return {id:x.id,coffee:tidy(i.coffee),roaster:i.roaster,place:i.place,origin:tidy(i.origin),varietal:tidy(i.varietal),process:tidy(i.process),notes:i.notes,price:Number(x.pourPrice)?money(x.pourPrice):''}});
+  const hs=S.settings.house,snap={cafe:S.settings.cafe||'Sloth Coffee Co',filter:usedBrews().length>1,guests,pour,house:hs&&hs.name?{roaster:hs.roaster||'',name:hs.name,season:hs.season||'',origins:hs.origins||'',varietal:hs.varietal||'',process:hs.process||'',notes:hs.notes||''}:null};const j=JSON.stringify(snap);if(j===menuWas)return;menuWas=j;
   clearTimeout(menuSnapshot.t);menuSnapshot.t=setTimeout(()=>sbc.from('public_menu').update({data:snap,updated_at:new Date().toISOString()}).eq('id',1).then(({error})=>{if(error)menuWas=''}),1500)}
 let started=false,keepMsg=false;
 async function startApp(session){if(started)return;started=true;myUid=myId=session.user.id;

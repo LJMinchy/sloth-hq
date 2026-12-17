@@ -28,10 +28,14 @@ const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return d.ge
 const nice=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
 const sb=window.supabase.createClient(window.SLOTH_CONFIG.url,window.SLOTH_CONFIG.key,{auth:{persistSession:false}});
 let snap=null;
+/* Pourover menu mode: the pour/ QR opens menu.html?pour. Remembered for this tab while the passport is open, so a reload of the passport still comes back here. */
+const POUR=(()=>{const q=/[?&]pour\b/.test(location.search);try{if(q)sessionStorage.setItem('sloth-pour','1');else if(/[?&]p=/.test(location.search)||location.hash==='#passport')return sessionStorage.getItem('sloth-pour')==='1';else sessionStorage.removeItem('sloth-pour')}catch(_){}return q})();
+const withPour=d=>{if(d&&Array.isArray(d.pour)){const ids=new Set((d.guests||[]).map(g=>g.id));d.guests=(d.guests||[]).concat(d.pour.filter(p=>p&&p.id&&!ids.has(p.id)).map(p=>({...p,brew:'filter',pour:1})))}return d};
+const isPour=id=>!!(((snap&&snap.guests)||[]).find(g=>g.id===id)||{}).pour;
 const FROMHQ=(()=>{try{if(/[?&]from=hq\b/.test(location.search))sessionStorage.setItem('sloth-fromhq','1');return sessionStorage.getItem('sloth-fromhq')==='1'}catch(_){return /[?&]from=hq\b/.test(location.search)}})();
 const APPMODE=/[?&]app=1\b/.test(location.search)||(!FROMHQ&&(navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)));
 if(APPMODE){document.documentElement.classList.add('ppapp');document.title='Sloth Passport';document.addEventListener('visibilitychange',()=>{if(!document.hidden)ppPull()})}
-function render(){if(APPMODE&&location.hash!=='#passport'&&!/^#p=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search+'#passport');{const a=document.activeElement;if(a&&a.matches&&a.matches('.cmt textarea')&&a.value.trim()){clearTimeout(render.t);render.t=setTimeout(render,30000);return}}if(location.hash==='#passport'){passportView();return}if(!APPMODE&&/[?&]p=/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);if(!snap)return;const t=today(),G=snap.guests||[],brews=snap.filter?['espresso','filter']:['espresso'],lab=b=>b==='filter'?'Filter':'Espresso';
+function render(){if(APPMODE&&location.hash!=='#passport'&&!/^#p=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search+'#passport');{const a=document.activeElement;if(a&&a.matches&&a.matches('.cmt textarea')&&a.value.trim()){clearTimeout(render.t);render.t=setTimeout(render,30000);return}}if(location.hash==='#passport'){passportView();return}if(!APPMODE&&/[?&]p=/.test(location.search))history.replaceState(null,'',location.pathname+(POUR?'?pour':'')+location.hash);if(!snap)return;if(POUR&&!APPMODE){pourView();return}const t=today(),G=snap.guests||[],brews=snap.filter?['espresso','filter']:['espresso'],lab=b=>b==='filter'?'Filter':'Espresso';
   const now=brews.map(b=>G.filter(g=>g.brew===b&&g.start<=t&&g.end>=t).sort((a,c)=>c.start.localeCompare(a.start))[0]).filter(Boolean);
   const next=G.filter(g=>g.start>t).sort((a,c)=>a.start.localeCompare(c.start)).slice(0,3);
   document.getElementById('m').innerHTML=menuHTML({cafe:snap.cafe,house:snap.house,
@@ -59,7 +63,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('.rate butt
     try{localStorage.removeItem('sloth-undo-'+id)}catch(_){}JUST='';render();badgeCheck(400);return}
   burst(b,v);box.querySelectorAll('button').forEach(x=>x.disabled=true);let tok=newCode().slice(0,24),{data,error}=await sb.rpc('rate_guest',{gid:id,vote:v,tok});
   if(error){tok='';({data,error}=await sb.rpc('rate_guest',{gid:id,vote:v}))}
-  if(error||!data){box.innerHTML='<p>Sorry, that didn’t go through. Try again in a bit.</p>';return}try{localStorage.setItem('sloth-vote-'+id,v)}catch(_){}const fresh=!PP.stamps[id];try{localStorage.setItem('sloth-undo-'+id,JSON.stringify({at:Date.now(),tok,fresh}));if(tok)localStorage.setItem('sloth-tok-'+id,tok)}catch(_){}stamp(id,v);JUST=id;render();if(fresh)setTimeout(()=>showStamp(id),350);else badgeCheck(700)});
+  if(error||!data){if(!isPour(id)){box.innerHTML='<p>Sorry, that didn’t go through. Try again in a bit.</p>';return}tok=''}try{localStorage.setItem('sloth-vote-'+id,v)}catch(_){}const fresh=!PP.stamps[id];try{localStorage.setItem('sloth-undo-'+id,JSON.stringify({at:Date.now(),tok,fresh}));if(tok)localStorage.setItem('sloth-tok-'+id,tok)}catch(_){}stamp(id,v);JUST=id;render();if(fresh)setTimeout(()=>showStamp(id),350);else badgeCheck(700)});
 /* ---------- little animations ---------- */
 /* Little sounds, made on the fly (no audio files). Loved it = bright two-note chime, Not for me = soft flat tone, stamp = low thunk. */
 let AC=null;const sfxOn=()=>{try{return localStorage.getItem('sloth-sound')!=='off'}catch(_){return true}};
@@ -121,6 +125,8 @@ const BADGES=[
  ['r10','🔥','Roast Royalty','Try coffees from 10 roasters',L=>[uniq(L,'r').length,10]],
  ['esp5','⚡','Espresso Express','Try 5 espresso guests',L=>[L.filter(x=>x.b!=='filter').length,5]],
  ['fil5','🫖','Filter Fanatic','Try 5 filter guests',L=>[L.filter(x=>x.b==='filter').length,5]],
+ ['pour1','🫗','Pour Decisions','Stamp a coffee from the pourover menu',L=>[L.some(x=>x.po)?1:0,1]],
+ ['pour6','🎼','Full Flight','Try 6 coffees from the pourover menu',L=>[L.filter(x=>x.po).length,6]],
  ['double','🎯','Double Shot','Stamp an espresso and a filter guest on the same day',L=>{const d={};L.forEach(x=>{(d[x.d]=d[x.d]||new Set).add(x.b==='filter'?'f':'e')});return [Object.values(d).some(z=>z.size>1)?1:0,1]}],
  ['love5','😍','Heart Eyes','Love 5 guest coffees',L=>[L.filter(x=>x.vote==='up').length,5]],
  ['critic','🧐','Honest Critic','Tell us a coffee wasn’t for you',L=>[L.some(x=>x.vote==='down')?1:0,1]],
@@ -228,7 +234,7 @@ function ppMerge(o){if(o&&o.flags){PP.flags=PP.flags||{};for(const k in o.flags)
 async function ppPush(){if(!PP.code)return;try{await sb.rpc('save_passport',{c:PP.code,d:{stamps:PP.stamps,name:PP.name||'',seen:PP.seen||[],flags:PP.flags||{}}})}catch(_){}}
 async function ppPull(){if(!PP.code)return;try{const {data}=await sb.rpc('get_passport',{c:PP.code});if(data){ppMerge(data);ppSave();render()}}catch(_){}}
 function stamp(id,vote){const g=((snap&&snap.guests)||[]).find(x=>x.id===id);if(!g)return;const old=PP.stamps[id]||{};
-  PP.stamps[id]={c:g.coffee||'',r:g.roaster||'',pl:g.place||'',o:g.origin||'',v:g.varietal||'',p:g.process||'',b:g.brew||'espresso',n:g.notes||'',d:old.d||today(),h:old.h!=null?old.h:new Date().getHours(),vote:vote||old.vote||''};ppSave();ppPush()}
+  PP.stamps[id]={c:g.coffee||'',r:g.roaster||'',pl:g.place||'',o:g.origin||'',v:g.varietal||'',p:g.process||'',b:g.brew||'espresso',n:g.notes||'',po:g.pour?1:(old.po||0),d:old.d||today(),h:old.h!=null?old.h:new Date().getHours(),vote:vote||old.vote||''};ppSave();ppPush()}
 const brewIcon=b=>window.brewIcon(b,'ppbrew');
 function newCode(){const a=new Uint8Array(24);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%55]).join('')}
 const ppLink=()=>location.href.split('#')[0].replace(/menu\/?(index\.html)?$/,'menu.html')+'#p='+PP.code;
@@ -337,7 +343,7 @@ function passportView(){const L=Object.entries(PP.stamps).map(([id,x])=>({id,...
   const split=a=>[...new Map(a.flatMap(x=>String(x||'').split(/,| & | and /)).map(x=>cl(x)).filter(Boolean).map(x=>[x.toLowerCase(),x])).values()];
   const O=split(L.map(x=>x.o)),R=split(L.map(x=>x.r)),loved=L.filter(x=>x.vote==='up'),xp=xpNow();
   const st=L.length?[[L.length,L.length===1?'coffee':'coffees'],[O.length,O.length===1?'origin':'origins'],[R.length,R.length===1?'roaster':'roasters'],[loved.length,'loved']]:null;
-  document.getElementById('m').innerHTML=`<div class="pp2">${APPMODE?'':'<div class="pphead"><a href="#" class="ppback">‹ What’s on</a></div>'}
+  document.getElementById('m').innerHTML=`<div class="pp2">${APPMODE?'':`<div class="pphead"><a href="#" class="ppback">‹ ${POUR?'Pourover menu':'What’s on'}</a></div>`}
    ${rankCard(st)}
    <div class="ppacts2">${L.length?`<button class="ppa" id="ppshare">${ppIc('share')}<span>Share card</span></button>`:''}${sprintCard()}</div>
    ${L.length?'':`<p class="ppempty">No stamps yet. Each time you try one of our guest coffees, ${APPMODE?'scan the QR code in the café and tap':'tap'} <b>Loved it</b>, <b>Not for me</b> or <b>Stamp my passport</b> on the menu and it lands here.</p>`}
@@ -518,9 +524,18 @@ addEventListener('message',async e=>{const f=document.getElementById('gameframe'
   if(d.type==='sloth-score'||d.type==='sloth-board-req')sendBoard(f)});
 document.addEventListener('click',e=>{if(e.target.closest('#ppplay'))openSprint()});
 
+/* ---------- Pourover menu ---------- */
+let PFAM='';const POPEN=new Set();
+function pourView(){const items=((snap&&snap.guests)||[]).filter(g=>g.pour).map(g=>{const st=PP.stamps[g.id];return {...g,stamped:!!st,vote:st&&st.vote||voted(g.id)||'',open:POPEN.has(g.id),rate:rateBox(g)}});
+  document.title='Pourover menu · '+((snap&&snap.cafe)||'Sloth Coffee Co');
+  const sy=scrollY,first=!document.querySelector('#m .pv');document.getElementById('m').innerHTML=pourHTML({cafe:snap.cafe,items,fam:PFAM});if(!first)scrollTo(0,sy);
+  const n=Object.keys(PP.stamps).length,list=document.querySelector('#m .plist')||document.querySelector('#m .pempty');
+  if(list)list.insertAdjacentHTML('afterend',`<a class="ppbtn" href="#passport">${PPLOGO}<span><b>${PP.name?'Welcome back, '+esc(PP.name):'Your coffee passport'}</b><small>${n?esc(rankOf(xpNow()).name)+' · '+n+(n===1?' coffee':' coffees')+' stamped so far':'Collect a stamp for every coffee you try'}</small></span></a>`)}
+document.addEventListener('click',e=>{const b=e.target.closest('.pmood [data-pf]');if(!b)return;PFAM=b.dataset.pf;render();const l=document.querySelector('#m .pcard:not(.dim)');if(PFAM&&l&&l.getBoundingClientRect().top>innerHeight*.7)l.scrollIntoView({behavior:calm()?'auto':'smooth',block:'center'})});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('pfold')){const id=d.closest('[data-pid]').dataset.pid;d.open?POPEN.add(id):POPEN.delete(id)}},true);
 ppPull();
-async function load(){const {data}=await sb.from('public_menu').select('data').eq('id',1).maybeSingle();if(data){snap=data.data;render()}}
-load();sb.channel('menu').on('postgres_changes',{event:'*',schema:'public',table:'public_menu'},p=>{if(p.new&&p.new.data){snap=p.new.data;render()}}).subscribe();
+async function load(){const {data}=await sb.from('public_menu').select('data').eq('id',1).maybeSingle();if(data){snap=withPour(data.data);render()}}
+load();sb.channel('menu').on('postgres_changes',{event:'*',schema:'public',table:'public_menu'},p=>{if(p.new&&p.new.data){snap=withPour(p.new.data);render()}}).subscribe();
 setInterval(()=>{load()},10*60*1000);
 }
 </script>
