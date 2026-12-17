@@ -599,6 +599,7 @@ dialog[open]::backdrop{animation:fadeIn .2s ease}
 .cwadd{display:flex;gap:6px;margin-top:10px}.cwadd input{flex:1;min-width:0;min-height:36px;border-radius:99px;padding:6px 14px;font-size:14px}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .gname .gloc{display:inline-block;max-width:100%}
+.ssw{margin-bottom:6px}.ssw .ssq{width:100%}.ssl{max-height:260px;overflow-y:auto}.ssl button{align-items:baseline}.ssl small{flex:none;font-size:12px}
 </style>
 </head>
 <body>
@@ -732,6 +733,22 @@ function runout(s){const from=addDays(today(),-28),L=(s.log||[]).filter(x=>x.kg<
   const days=Math.floor((Number(s.kg)||0)/rate),lead=Number((find('roasters',s.roasterId)||{}).lead)||0;return {rate,days,lead,on:addDays(today(),days),by:addDays(today(),days-lead)}}
 function gStamp(bw,left){const id='gsp'+bw,lab=(bw==='filter'?'FILTER':'ESPRESSO')+' GUEST · SLOTH COFFEE CO · ';
   return `<svg class="gstamp" viewBox="0 0 100 100" role="img" aria-label="${left>0?left+(left===1?' day':' days')+' left':'Last day'}"><defs><path id="${id}" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><circle cx="50" cy="50" r="48" class="sr1"/><circle cx="50" cy="50" r="30" class="sr2"/><text class="st"><textPath href="#${id}" textLength="236" lengthAdjust="spacing">${lab}</textPath></text>${left>0?`<text x="50" y="57" text-anchor="middle" class="sn">${left}</text><text x="50" y="68" text-anchor="middle" class="sl">${left===1?'DAY LEFT':'DAYS LEFT'}</text>`:`<text x="50" y="55" text-anchor="middle" class="sn sn2">LAST</text><text x="50" y="66" text-anchor="middle" class="sl">DAY</text>`}</svg>`}
+/* Type-to-search for long dropdowns (e.g. the roaster list): a search box above the select; picking sets the select and fires change */
+function selSearchAll(root){(root||document).querySelectorAll('select:not([data-ss])').forEach(sel=>{if(sel.options.length<40)return;sel.dataset.ss=1;
+  const w=document.createElement('div');w.className='sw ssw';w.innerHTML=`<input type="search" class="ssq" autocomplete="off" enterkeyhint="search" placeholder="Type to search ${sel.name==='f-roasterId'||/roaster/i.test(sel.name)?'roasters':'the list'}…" aria-label="Search the list"><div class="sugg ssl" role="listbox"></div>`;sel.before(w)})}
+function ssShow(q){const w=q.closest('.ssw'),sel=w&&w.nextElementSibling;if(!sel)return;const box=w.querySelector('.ssl'),t=q.value.trim().toLowerCase();
+  if(!t){box.style.display='none';box.innerHTML='';return}
+  const ops=[...sel.options].filter(o=>!o.disabled&&o.value!==''&&o.value!=='__sep');const st=ops.filter(o=>o.text.toLowerCase().startsWith(t)),inc=ops.filter(o=>!o.text.toLowerCase().startsWith(t)&&(o.text.toLowerCase().includes(t)||(o.parentElement.label||'').toLowerCase().includes(t)));
+  const hit=[...st,...inc].slice(0,30);
+  box.innerHTML=hit.length?hit.map(o=>`<button type="button" role="option" data-ssv="${esc(o.value)}"><span>${esc(o.text)}</span>${o.parentElement.label?`<small class="meta">${esc(o.parentElement.label)}</small>`:''}</button>`).join(''):`<button type="button" data-ssv="${[...sel.options].some(o=>o.value==='new:')?'new:':''}"><span>${[...sel.options].some(o=>o.value==='new:')?'Not listed: add “'+esc(q.value.trim())+'” as a new roaster':'No matches'}</span></button>`;
+  box.style.display='block'}
+document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('ssq'))ssShow(e.target)});
+document.addEventListener('click',e=>{const b=e.target.closest('.ssl [data-ssv]');if(!b)return;const w=b.closest('.ssw'),sel=w.nextElementSibling,q=w.querySelector('.ssq'),v=b.dataset.ssv;if(!v){return}
+  sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}));sel.dispatchEvent(new Event('input',{bubbles:true}));
+  if(v==='new:'){const n=$('#frm [name=ri-name]');if(n&&!n.value)n.value=q.value.trim()}
+  q.value='';const box=w.querySelector('.ssl');box.style.display='none';box.innerHTML='';sel.classList.add('filled');setTimeout(()=>sel.classList.remove('filled'),1200)});
+document.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('ssq'))setTimeout(()=>{const w=e.target.closest('.ssw');if(w&&!w.contains(document.activeElement)){const b=w.querySelector('.ssl');b.style.display='none'}},200)});
+new MutationObserver(()=>selSearchAll($('#frm'))).observe(document.getElementById('frm')||document.body,{childList:true,subtree:true});
 /* Masthead sloth: inlined once (no repeat image loads, no broken-image box if the network blips) */
 let SLOTHART=(()=>{try{const t=localStorage.getItem('sloth-art-1')||'';return t.startsWith('<svg')?t:''}catch(_){return ''}})();
 function slothArt(){if(!SLOTHART)loadSlothArt();return SLOTHART?SLOTHART.replace('<svg ','<svg class="msloth" aria-hidden="true" focusable="false" '):'<span class="msloth msph" aria-hidden="true"></span>'}
