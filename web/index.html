@@ -598,6 +598,7 @@ dialog[open]::backdrop{animation:fadeIn .2s ease}
 .srow output{white-space:nowrap;flex:none}.srow.sov{padding-bottom:10px;margin-bottom:6px;border-bottom:1px solid var(--rule)}.srow.sov>span{font-weight:700}
 .cwadd{display:flex;gap:6px;margin-top:10px}.cwadd input{flex:1;min-width:0;min-height:36px;border-radius:99px;padding:6px 14px;font-size:14px}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.gname .r{display:flex;align-items:center;gap:10px}.gname .r .bw{flex:none}.gname .gloc{flex:1;min-width:0;line-height:1.25}.gname .gloc>span{white-space:nowrap}.gname .gloc.two{text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}.gname .gloc.two>span{white-space:normal}.gname .gloc.two .gdot{display:none}.gname .gdot{font-style:normal}
 </style>
 </head>
 <body>
@@ -731,6 +732,9 @@ function runout(s){const from=addDays(today(),-28),L=(s.log||[]).filter(x=>x.kg<
   const days=Math.floor((Number(s.kg)||0)/rate),lead=Number((find('roasters',s.roasterId)||{}).lead)||0;return {rate,days,lead,on:addDays(today(),days),by:addDays(today(),days-lead)}}
 function gStamp(bw,left){const id='gsp'+bw,lab=(bw==='filter'?'FILTER':'ESPRESSO')+' GUEST · SLOTH COFFEE CO · ';
   return `<svg class="gstamp" viewBox="0 0 100 100" role="img" aria-label="${left>0?left+(left===1?' day':' days')+' left':'Last day'}"><defs><path id="${id}" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><circle cx="50" cy="50" r="48" class="sr1"/><circle cx="50" cy="50" r="30" class="sr2"/><text class="st"><textPath href="#${id}" textLength="236" lengthAdjust="spacing">${lab}</textPath></text>${left>0?`<text x="50" y="57" text-anchor="middle" class="sn">${left}</text><text x="50" y="68" text-anchor="middle" class="sl">${left===1?'DAY LEFT':'DAYS LEFT'}</text>`:`<text x="50" y="55" text-anchor="middle" class="sn sn2">LAST</text><text x="50" y="66" text-anchor="middle" class="sl">DAY</text>`}</svg>`}
+/* Guest card roaster line: centre it only when it wraps onto two lines */
+function glocFit(){document.querySelectorAll('.gname .gloc').forEach(el=>{el.classList.remove('two');const lh=parseFloat(getComputedStyle(el).lineHeight)||20;if(el.getBoundingClientRect().height>lh*1.5)el.classList.add('two')})}
+new MutationObserver(()=>{cancelAnimationFrame(glocFit.r);glocFit.r=requestAnimationFrame(glocFit)}).observe(document.documentElement,{childList:true,subtree:true});addEventListener('resize',()=>requestAnimationFrame(glocFit));
 /* Masthead sloth: inlined once (no repeat image loads, no broken-image box if the network blips) */
 let SLOTHART=(()=>{try{const t=localStorage.getItem('sloth-art-1')||'';return t.startsWith('<svg')?t:''}catch(_){return ''}})();
 function slothArt(){if(!SLOTHART)loadSlothArt();return SLOTHART?SLOTHART.replace('<svg ','<svg class="msloth" aria-hidden="true" focusable="false" '):'<span class="msloth msph" aria-hidden="true"></span>'}
@@ -1274,7 +1278,7 @@ function vToday(){loadCmts();
     const i=shelfInfo('rotation',n.id),bits=[i.origin,i.varietal,i.process].filter(Boolean),st=guestStock(n).reduce((a,x)=>a+(Number(x.kg)||0),0),left=daysBetween(t,n.end);
     const chips=[tidy(i.origin),tidy(i.process)].filter(Boolean),vr=tidy(i.varietal),lowAt=Math.max(0,...guestStock(n).map(x=>Number(x.lowAt)||0)),low=st<=0?'out':st<lowAt?'low':'';
     const stockTxt=st<=0?'None in stock':+st.toFixed(2)+' kg left',daysTxt=left>0?left+(left===1?' day':' days')+' to go':'Last day';const runN=Math.max(1,daysBetween(n.start,n.end)+1),runD=Math.min(runN,Math.max(1,daysBetween(n.start,t)+1));
-    return `<details class="gcard" data-bw="${bw}" ${GOPEN[bw]?'open':''}><summary><div class="gtop"><div class="gname"><h3>${esc(tidy(n.coffee)||'Guest coffee')}</h3><div class="r"><b class="bw">${window.brewIcon?window.brewIcon(bw,'gbi'):''}${bw==='filter'?'Filter':'Espresso'}</b> ${esc(rname(n.roasterId))}${i.place?' · '+esc(i.place):''}</div></div>${gStamp(bw,left)}</div>
+    return `<details class="gcard" data-bw="${bw}" ${GOPEN[bw]?'open':''}><summary><div class="gtop"><div class="gname"><h3>${esc(tidy(n.coffee)||'Guest coffee')}</h3><div class="r"><b class="bw">${window.brewIcon?window.brewIcon(bw,'gbi'):''}${bw==='filter'?'Filter':'Espresso'}</b><span class="gloc"><span>${esc(rname(n.roasterId))}</span>${i.place?` <span><i class="gdot">· </i>${esc(i.place)}</span>`:''}</span></div></div>${gStamp(bw,left)}</div>
      <div class="track run" style="--p:${(runD/runN*100).toFixed(1)}%" role="img" aria-label="Day ${runD} of ${runN}, ${daysTxt}"><i></i></div><div class="tlab"><span>Day ${runD} of ${runN}</span><span>${daysTxt} · swap ${nice(addDays(n.end,1))}</span></div>
      <div class="gline"><span class="pill ${low}">${stockTxt}</span><span class="fbc">${ic('up')}${Number(n.up)||0} ${ic('down')}${Number(n.down)||0}</span><span class="gchev">${ic('chev')}</span></div></summary>
      <div class="gbody">${chips.length?`<div class="chips">${chips.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}${vr?`<div class="vr">${esc(vr)}</div>`:''}

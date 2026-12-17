@@ -52,6 +52,8 @@ window.flavourWheelSvg=(act,sel,cf)=>{const G=window.FLAVOUR_WHEEL,R=118,r=46,c=
    return `<g class="fwseg${on?' on':''}${act&&!on?' dim':''}" data-wf="${w[0]}" transform="translate(${dx.toFixed(1)} ${dy.toFixed(1)})" role="button" tabindex="0" aria-label="${w[1]}"><path d="M${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}A${r} ${r} 0 0 0 ${x3.toFixed(1)} ${y3.toFixed(1)}Z" fill="${w[2]}"/><text x="${tx.toFixed(1)}" y="${(ty+4).toFixed(1)}" text-anchor="middle">${w[1]}</text>${cnt[w[0]]?`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="9" class="fwdot"/><text class="fwn" x="${bx.toFixed(1)}" y="${(by+4).toFixed(1)}" text-anchor="middle">${cnt[w[0]]}</text>`:''}</g>`}).join('')}<text x="130" y="134" text-anchor="middle" class="fwc">${act?G.find(w=>w[0]===act)[1]:'Tap a slice'}</text></svg>`};
 const famColor0=n=>{const G=window.FLAVOUR_WHEEL,l=String(n).toLowerCase();for(const w of G)if(w[3].some(g=>g[1].some(x=>x.toLowerCase()===l)))return w[2];return ''};
 
+/* smooth, loopable gradient through the note colours (for the animated colour bars) */
+window.flavourGrad=cols=>{const C=cols&&cols.length?cols:['#e9c98f'],L=C.length>1?[...C,...[...C].reverse().slice(1)]:[C[0],'#f0e3d5',C[0]];return L.map((c,i)=>`${c} ${(i/(L.length-1)*100).toFixed(1)}%`).join(',')};
 window.flavourNotes=s=>notesOf(s||'');
 window.menuHTML=function(d){
   const h=d.house,G=d.guests||[],N=d.next||[],isSloth=/^sloth coffee/i.test(d.cafe||'Sloth Coffee Co');
@@ -62,7 +64,7 @@ window.menuHTML=function(d){
   const house=h&&h.name?(()=>{const spec=[h.origins,h.varietal,h.process].map(clean).filter(Boolean).join(' · '),nl=notesOf(h.notes||'');
     return `<div class="whouse"><div class="weye">House espresso${h.season?' · '+esc(h.season):''}</div><div class="whmain"><b>${esc([h.roaster,h.name].filter(Boolean).join(' '))}</b>${spec?`<span>${esc(spec)}</span>`:''}</div>${nl.length?dots(nl):''}</div>`})():'';
   const card=(g,i)=>{const nl=notesOf(g.notes||''),cols=nl.map(window.flavourColor),co=countryOf(g.origin),u=until(g.end);
-    const grad=cols.length?cols.map((c,j)=>`${c} ${(j/cols.length*100).toFixed(0)}% ${((j+1)/cols.length*100).toFixed(0)}%`).join(','):'#e9c98f 0 100%';
+    const grad=window.flavourGrad(cols);
     const facts=[['Origin',g.origin],['Variety',g.varietal],['Process',g.process]].map(([k,v])=>[k,clean(v)]).filter(x=>x[1]);
     return `<div class="wcard" style="--a:${cols[0]||'#e9c98f'};--b:${cols[1]||cols[0]||'#e9c98f'};--spec:linear-gradient(90deg,${grad});--i:${i}">
      <div class="wtop">${g.brew?window.brewIcon(g.brew,'wbrew'):''}<span class="weye">${esc(g.label)}</span>${u?`<span class="wuntil">${u}</span>`:''}</div>
