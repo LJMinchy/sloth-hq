@@ -725,6 +725,7 @@ label.ekours{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:w
 .rcrow{justify-content:space-between}.rcrow>div:first-child{flex:1}.rcbar{height:5px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}.rcbar i{display:block;height:100%;background:var(--leaf)}
 .rcn{text-align:right}.rcn b{display:block;font:800 24px var(--disp)}.rcn small{color:var(--mute)}
 .rchours{display:flex;align-items:flex-end;gap:6px;height:120px;padding:8px 0}.rchours div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}.rchours i{display:block;width:100%;max-width:38px;background:var(--navy);border-radius:6px 6px 2px 2px;min-height:3px}.rchours span{font-size:12px;color:var(--mute)}
+#blview{position:fixed;inset:0;z-index:200;background:#0f1626;display:flex;flex-direction:column}#blview .blbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#1d2740;color:#f0e3d5}#blview iframe{flex:1;border:0;width:100%;background:#ddd}
 </style>
 </head>
 <body>
@@ -776,7 +777,7 @@ const F={
   {k:'lead',l:'Lead time (days)',t:'number'},{k:'notes',l:'Notes',t:'textarea',w:1}]},
  samples:{title:'sample',f:[
   {k:'roasterId',l:'Roaster',t:'select',o:rOpts,req:1,all:1},{k:'coffee',l:'Coffee name',ph:'Leave blank if they’re choosing',dl:'coffees'},
-  {k:'origin',l:'Origin',dl:'origins'},{k:'varietal',l:'Varietal',dl:'varietals',ph:'e.g. Gesha, SL28'},{k:'process',l:'Process',t:'select',o:()=>PROC},{k:'altitude',l:'Altitude (masl)',ph:'e.g. 1950 or 1800–2100'},
+  {k:'origin',l:'Origin',dl:'origins'},{k:'varietal',l:'Varietal',dl:'varietals',ph:'e.g. Gesha, SL28'},{k:'process',l:'Process',dl:'processes',ph:'Pick or type your own'},{k:'altitude',l:'Altitude (masl)',ph:'e.g. 1950 or 1800–2100'},
   {k:'link',l:'Link (shop page, Instagram…)',t:'url',ph:'https://'},
   {k:'status',l:'Stage',t:'select',o:()=>SST,d:'requested',later:1},
   {k:'requestedOn',l:'Requested on',t:'date',d:today},{k:'arrivedOn',l:'Arrived on',t:'date',later:1},
@@ -790,7 +791,7 @@ const F={
   {k:'notes',l:'Notes',t:'textarea',w:1}]},
  stock:{title:'stock item',f:[
   {k:'roasterId',l:'Roaster',t:'select',o:rOpts,req:1,all:1},{k:'coffee',l:'Coffee',req:1,dl:'coffees'},
-  {k:'origin',l:'Origin',dl:'origins'},{k:'varietal',l:'Varietal',dl:'varietals',ph:'e.g. Gesha, SL28'},{k:'process',l:'Process',t:'select',o:()=>PROC},{k:'altitude',l:'Altitude (masl)',ph:'e.g. 1950 or 1800–2100'},
+  {k:'origin',l:'Origin',dl:'origins'},{k:'varietal',l:'Varietal',dl:'varietals',ph:'e.g. Gesha, SL28'},{k:'process',l:'Process',dl:'processes',ph:'Pick or type your own'},{k:'altitude',l:'Altitude (masl)',ph:'e.g. 1950 or 1800–2100'},
   {k:'pour',l:'Pourover menu',t:'select',o:()=>[['','Not on it'],['1','On the pourover menu']]},{k:'pourPrice',l:'Pourover price',t:'number',ph:'e.g. 4.2'},
   {k:'taste',l:'Tasting notes for customers',w:1,ph:'e.g. Peach, jasmine, honey (shown on the pourover menu)'},
   {k:'kg',l:'Kg left',t:'number',req:1},{k:'lowAt',l:'Warn me below (kg)',t:'number',d:'2'},
@@ -823,7 +824,7 @@ const F={
   {k:'qty',l:'How many we have',t:'number',d:'0'},{k:'lowAt',l:'Warn me below',t:'number'},
   {k:'supplier',l:'Supplier'},{k:'notes',l:'Notes',t:'textarea',w:1}]},
  rotation:{title:'guest slot',f:[
-  {k:'brew',l:'Served as',t:'select',o:()=>BREWS,d:'espresso'},{k:'roasterId',l:'Roaster',t:'select',o:rOpts,req:1},{k:'coffee',l:'Coffee',dl:'coffees'},{k:'origin',l:'Origin',dl:'origins'},{k:'varietal',l:'Varietal',dl:'varietals'},{k:'process',l:'Process',t:'select',o:()=>PROC},{k:'altitude',l:'Altitude (masl)',ph:'e.g. 1950 or 1800–2100'},
+  {k:'brew',l:'Served as',t:'select',o:()=>BREWS,d:'espresso'},{k:'roasterId',l:'Roaster',t:'select',o:rOpts,req:1},{k:'coffee',l:'Coffee',dl:'coffees'},{k:'origin',l:'Origin',dl:'origins'},{k:'varietal',l:'Varietal',dl:'varietals'},{k:'process',l:'Process',dl:'processes',ph:'Pick or type your own'},{k:'altitude',l:'Altitude (masl)',ph:'e.g. 1950 or 1800–2100'},
   {k:'taste',l:'Tasting notes (shown to customers)',w:1,ph:'e.g. strawberry jam, milk chocolate, jasmine'},
   {k:'start',l:'On from',t:'date',req:1},{k:'end',l:'Until',t:'date',req:1},
   {k:'notes',l:'Notes (staff only)',t:'textarea',w:1}]}
@@ -935,7 +936,7 @@ function openForm(col,id,preset){
   const v=k=>{if(preset&&k in preset)return preset[k];if(item)return item[k]??'';const f=def.f.find(x=>x.k===k);return typeof f.d==='function'?f.d():(f.d??'')};
   const quick=col==='samples'&&(!item||item.status==='requested'||item.status==='wish');formCtx.quick=quick&&!item;const wish=col==='samples'&&!item&&preset&&preset.status==='wish';
   const fld0=f=>{const x=fld(f);return quick&&f.later?x.replace(/^<(label|div)/,'<$1 hidden'):x};
-  const fld=f=>{const val=v(f.k);let inp;
+  const fld=f=>{const val=f.k==='process'?PLAB(v(f.k)||''):v(f.k);let inp;
     if(f.t==='stars'){const sv=sc5(val)||0;inp=`<div class="srow" style="grid-template-columns:auto 1fr;margin:0">${starPick(f.k,f.l,sv,'f-'+f.k)}<output id="o-${f.k}" class="meta">${sv?sv+' / 5':'tap a star'}</output></div>`;return `<div ${f.w?'style="grid-column:1/-1;margin-bottom:12px"':''}><span style="display:block;font-weight:600;font-size:14px;margin-bottom:4px">${esc(f.l)}</span>${inp}</div>`}
     if(f.t==='colours'){const C=Array.isArray(val)?val:[];return `<div style="grid-column:1/-1;margin-bottom:12px"><span style="display:block;font-weight:600;font-size:14px;margin-bottom:4px">${esc(f.l)} <small class="meta" style="font-weight:400">up to 2, so the tile is easy to spot</small></span><div class="colslots">${[0,1].map(i=>`<div class="cslot" data-on="${C[i]?1:0}"><input type="color" name="col-${i}" value="${esc(C[i]||(i?'#f0e3d5':'#1d2740'))}" aria-label="Colour ${i+1}"><button type="button" class="linkbtn" data-coldel="${i}">Remove</button><button type="button" class="btn ghost sm" data-coladd="${i}">+ ${i?'Second colour':'Colour'}</button></div>`).join('')}</div></div>`}
     if(f.t==='sizes'){const SZ=Array.isArray(val)?val:[];return `<div style="grid-column:1/-1;margin-bottom:12px"><span style="display:block;font-weight:600;font-size:14px;margin-bottom:4px">Sizes <small class="meta" style="font-weight:400">for clothes. Leave empty for one-size items</small></span><div id="szrows">${SZ.map(([a,b])=>szrow(a,b)).join('')}</div><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="btn ghost sm" data-sz="clothes">+ XS–XXL</button><button type="button" class="btn ghost sm" data-sz="one">+ Add a size</button></div></div>`}
@@ -991,7 +992,7 @@ function fillLists(col){
   const el=FE(),rid=el.roasterId?el.roasterId.value:'';
   document.querySelectorAll('#frm datalist').forEach(d=>{const k=d.id.slice(3);
     const have=new Set(S.roasters.map(r=>r.name.toLowerCase()));
-    const vals=k==='type'&&formCtx?uniq([...({merch:MERCHT,gear:GEART,cups:CUPT}[formCtx.col]||[]),...(S[formCtx.col]||[]).map(x=>x.type)].filter(Boolean)):k==='name'&&formCtx&&formCtx.col==='supplies'?uniq([...SUP_COMMON,...S.supplies.map(x=>x.name)]):k==='name'?KNOWN.filter(([n])=>!have.has(n.toLowerCase())).map(([n])=>n):k==='coffee'?DL.coffees(rid).concat(rid?DL.coffees().filter(c=>!DL.coffees(rid).includes(c)):[]):k==='location'?DL.locations():k==='varietal'?uniq([...S.samples.map(x=>x.varietal),...S.rotation.map(x=>x.varietal),...VARIETALS]):uniq([...DL.origins(),...COMMON_ORIGINS]);
+    const vals=k==='type'&&formCtx?uniq([...({merch:MERCHT,gear:GEART,cups:CUPT}[formCtx.col]||[]),...(S[formCtx.col]||[]).map(x=>x.type)].filter(Boolean)):k==='name'&&formCtx&&formCtx.col==='supplies'?uniq([...SUP_COMMON,...S.supplies.map(x=>x.name)]):k==='name'?KNOWN.filter(([n])=>!have.has(n.toLowerCase())).map(([n])=>n):k==='coffee'?DL.coffees(rid).concat(rid?DL.coffees().filter(c=>!DL.coffees(rid).includes(c)):[]):k==='location'?DL.locations():k==='process'?uniq([...PROC.map(x=>x[1]).filter(x=>x&&x!=='Other'),...[...S.samples,...S.stock,...S.rotation].map(x=>PLAB(x.process||'')).filter(Boolean)]):k==='varietal'?uniq([...S.samples.map(x=>x.varietal),...S.rotation.map(x=>x.varietal),...VARIETALS]):uniq([...DL.origins(),...COMMON_ORIGINS]);
     d.innerHTML=vals.slice(0,160).map(v=>{const kn=k==='name'&&KNOWN.find(x=>x[0]===v);return `<option value="${esc(v)}">${kn?esc(kn[1]):''}</option>`}).join('')});
 }
 function setAuto(el,v){if(!el||v===''||v==null)return false;if(el.value!==''&&!el.dataset.auto)return false;if(String(el.value)===String(v))return false;el.value=v;el.dataset.auto=1;el.classList.add('filled');setTimeout(()=>el.classList.remove('filled'),1200);return true}
@@ -1048,7 +1049,7 @@ function autoFill(col,changed,quiet){
   }
   if(changed==='coffee'&&match&&match.length){const m=match.find(x=>x.roasterId)||match[0];
     if(el.roasterId&&!el.roasterId.value)el.roasterId.value=m.roasterId;
-    const s=match.find(x=>x.origin)||{};set('origin',s.origin&&menuClean(s.origin),'origin');{const sv=match.find(x=>x.varietal);if(sv)set('varietal',sv.varietal,'varietal')}{const sa=match.find(x=>x.altitude);if(sa)set('altitude',sa.altitude,'altitude')}if(el.process&&!el.process.value&&s.process){const pv=String(s.process).trim().toLowerCase(),po=PROC.find(p=>p[0]===pv||p[1].toLowerCase()===pv);if(po){el.process.value=po[0];el.process.dataset.auto=1;el.process.classList.add('filled');setTimeout(()=>el.process.classList.remove('filled'),1200);done.push('process')}}
+    const s=match.find(x=>x.origin)||{};set('origin',s.origin&&menuClean(s.origin),'origin');{const sv=match.find(x=>x.varietal);if(sv)set('varietal',sv.varietal,'varietal')}{const sa=match.find(x=>x.altitude);if(sa)set('altitude',sa.altitude,'altitude')}if(el.process&&!el.process.value&&s.process){const pv=String(s.process).trim().toLowerCase(),po=PROC.find(p=>p[0]===pv||p[1].toLowerCase()===pv);if(po||pv){el.process.value=po?po[1]:String(s.process).trim();el.process.dataset.auto=1;el.process.classList.add('filled');setTimeout(()=>el.process.classList.remove('filled'),1200);done.push('process')}}
     if(col==='stock'){const o=match.find(x=>x.kg);if(o)set('kg',o.kg,'kg')}}
   if(col==='rotation'&&el.taste&&(changed==='coffee'||changed==='roasterId')){const cf=el.coffee.value.trim().toLowerCase();if(cf){const tp=S.rotation.find(x=>x.taste&&String(x.coffee||'').trim().toLowerCase()===cf),sp=S.samples.find(x=>x.notes&&String(x.coffee||'').trim().toLowerCase()===cf);set('taste',(tp&&tp.taste)||(sp&&sp.notes),'tasting notes')}}
   if(col==='orders'&&(changed==='kg'||changed==='roasterId'||changed==='coffee')){const kg=Number(el.kg.value);const pr=(match&&match.find(x=>x.price)||{}).price||(r&&r.price);if(kg&&pr)set('cost',+(kg*pr).toFixed(2),'cost')}
@@ -2294,8 +2295,12 @@ h1{font:800 25pt/1 'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-.03em;
 dl{display:grid;grid-template-columns:1fr 1fr;gap:3mm 4mm;margin:6mm 0 0;padding-top:4mm;border-top:.3mm solid #f0e3d533}dt{font-size:6.5pt;letter-spacing:.18em;text-transform:uppercase;color:#f0e3d58c;font-weight:600}dd{margin:.8mm 0 0;font-size:10pt;font-weight:500}
 .blft{margin-top:auto;display:flex;gap:4mm;align-items:center;padding-top:4mm;border-top:.3mm solid #f0e3d533}.blqr{background:#fff;border-radius:2mm;padding:1.2mm;line-height:0}.blqr svg{width:22mm;height:22mm}.blft p{margin:0;font-size:8pt;line-height:1.4;color:#f0e3d5c0}.blft b{color:#f0e3d5;font-size:9pt}.blp{display:inline-block;margin-top:1.5mm;font:800 13pt 'Bricolage Grotesque',Inter,sans-serif;color:#e9c98f}
 @media print{body{background:none}.bl{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}}`;
-function beanLabels(){const L=pourList();if(!L.length){toast('Nothing on the pourover menu yet');return}const w=window.open('','_blank');if(!w){toast('Allow pop-ups to open the labels');return}
-  w.document.write(`<!DOCTYPE html><meta charset="utf-8"><title>Bean labels</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>${BLCSS}</style>${L.map((x,k)=>beanLabelHTML(x,k+1)).join('')}`);w.document.close()}
+function beanLabels(){const L=pourList();if(!L.length){toast('Nothing on the pourover menu yet');return}
+  const doc=`<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bean labels</title><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>${BLCSS}</style>${L.map((x,k)=>beanLabelHTML(x,k+1)).join('')}`;
+  const o=document.createElement('div');o.id='blview';o.innerHTML='<div class="blbar"><button type="button" class="btn ghost" data-bl="x">Close</button><b>Bean labels</b><button type="button" class="btn" data-bl="p">Print</button></div><iframe title="Bean labels"></iframe>';
+  document.body.appendChild(o);o.querySelector('iframe').srcdoc=doc;document.body.style.overflow='hidden';
+  const close=()=>{o.remove();document.body.style.overflow='';document.removeEventListener('keydown',esc_)},esc_=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc_);
+  o.addEventListener('click',e=>{const t=e.target.closest('[data-bl]');if(!t)return;if(t.dataset.bl==='x')close();else{const f=o.querySelector('iframe').contentWindow;f.focus();f.print()}})}
 /* public menu snapshot for the customer page */
 let menuWas='';
 function menuSnapshot(){if(!COLS.every(c=>got[c]))return;const t=today(),until=addDays(t,90);
