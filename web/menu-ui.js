@@ -3,6 +3,8 @@
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const clean=v=>{let s=String(v??'').trim().replace(/[\s.,;:]+$/,'');if(/[A-Z]/.test(s)&&s===s.toUpperCase())s=s.replace(/[A-Za-z0-9-]+/g,w=>/\d/.test(w)||w.length<=2?w:w.toLowerCase()).replace(/^[a-z]/,c=>c.toUpperCase());return s};
 window.menuClean=clean;
+/* altitude: "1950", "1,800-2,000", "1800 masl" -> "1,950 masl" */
+window.mASL=v=>{const t=String(v??'').trim();if(!t)return '';const nums=t.match(/\d[\d,.]*/g);if(!nums)return t;const f=x=>Number(x.replace(/[,.]/g,'')).toLocaleString('en-GB');return nums.slice(0,2).map(f).join('–')+' masl'};
 const BREWSVG={espresso:'<path d="M2.5 7.5h12v2.5a4.5 4.5 0 0 1-4.5 4.5H7a4.5 4.5 0 0 1-4.5-4.5z"/><path d="M14.5 8.5h6.2a1.2 1.2 0 0 1 0 2.4h-6.2"/><path d="M7 14.5v2M10 14.5v2"/><path d="M7 19.5v.5M10 19.5v1"/>',filter:'<path d="M4 6h16l-6 8h-4z"/><path d="M10 14v2h4v-2"/><path d="M6 19h12"/><path d="M8 21h8"/><path d="M12 2.5v1.5"/>'};
 window.brewIcon=(b,cls)=>{b=b==='filter'?'filter':'espresso';const n=b==='filter'?'Filter':'Espresso';return `<span class="${cls||'mbrew'}" title="${n}" role="img" aria-label="${n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${BREWSVG[b]}</svg></span>`};
 
@@ -69,7 +71,7 @@ window.pourHTML=function(d){
   const mood=fams.length>1?`<div class="pmood"><div class="weye">In the mood for</div><div class="pchips" role="group" aria-label="Filter by flavour"><button type="button" data-pf="" class="${fam?'':'on'}" aria-pressed="${!fam}">Anything</button>${fams.map(w=>`<button type="button" data-pf="${w[0]}" style="--c:${w[2]}" class="${fam===w[0]?'on':''}" aria-pressed="${fam===w[0]}"><i></i>${esc(w[1])}</button>`).join('')}</div></div>`:'';
   const card=(g,i)=>{const nl=notesOf(g.notes||''),cols=nl.map(window.flavourColor),co=countryOf(g.origin),hit=window.pourMatch(g,fam);
     const grad=window.flavourGrad(cols);
-    const facts=[g.origin,g.varietal,g.process].map(clean).filter(Boolean);
+    const facts=[...[g.origin,g.varietal,g.process].map(clean),window.mASL(g.altitude)].filter(Boolean);
     return `<li class="pcard${hit?'':' dim'}${g.out?' sold':''}${g.stamped?' got':''}" style="--a:${cols[0]||'#e9c98f'};--b:${cols[1]||cols[0]||'#e9c98f'};--spec:linear-gradient(90deg,${grad});--i:${i}" data-pid="${esc(g.id)}">
      <div class="pnum" aria-hidden="true">${String(i+1).padStart(2,'0')}</div>
      <div class="pmain"><div class="ptitle"><h2><span class="sr">Number ${i+1}: </span>${esc(clean(g.coffee))}</h2>${g.price?`<span class="pprice">${esc(g.price)}</span>`:''}</div>
@@ -92,7 +94,7 @@ window.menuHTML=function(d){
     return `<div class="whouse"><div class="weye">House espresso${h.season?' · '+esc(h.season):''}</div><div class="whmain"><b>${esc([h.roaster,h.name].filter(Boolean).join(' '))}</b>${spec?`<span>${esc(spec)}</span>`:''}</div>${nl.length?dots(nl):''}</div>`})():'';
   const card=(g,i)=>{const nl=notesOf(g.notes||''),cols=nl.map(window.flavourColor),co=countryOf(g.origin),u=until(g.end);
     const grad=window.flavourGrad(cols);
-    const facts=[['Origin',g.origin],['Variety',g.varietal],['Process',g.process]].map(([k,v])=>[k,clean(v)]).filter(x=>x[1]);
+    const facts=[['Origin',clean(g.origin)],['Variety',clean(g.varietal)],['Process',clean(g.process)],['Altitude',window.mASL(g.altitude)]].filter(x=>x[1]);
     return `<div class="wcard" style="--a:${cols[0]||'#e9c98f'};--b:${cols[1]||cols[0]||'#e9c98f'};--spec:linear-gradient(90deg,${grad});--i:${i}">
      <div class="wtop">${g.brew?window.brewIcon(g.brew,'wbrew'):''}<span class="weye">${esc(g.label)}</span>${u?`<span class="wuntil">${u}</span>`:''}</div>
      <h2>${esc(clean(g.coffee))}</h2><p class="wroast">${esc(g.roaster)}${g.place?`<span> · ${esc(g.place)}</span>`:''}</p>
@@ -102,6 +104,10 @@ window.menuHTML=function(d){
      ${g.bags&&g.bags.length?`<div class="wbag">Take some home · ${esc(g.bags.join(', '))}</div>`:''}${g.rate||''}</div>`};
   const next=N.length?`<div class="wnext"><div class="weye">Next on the bar</div><ol>${N.map(x=>`<li><time>${esc(x.from)}</time><span><b>${esc(clean(x.coffee))}</b> ${esc(x.roaster)}${x.label?' · '+esc(x.label):''}</span></li>`).join('')}</ol></div>`:'';
   const fact=window.slothFact?`<p class="wfact"><span class="weye">Sloth fact of the day</span>${esc(window.slothFact())}</p>`:'';
-  return `<div class="wv2">${top}${house}<div class="mgrid wgrid2">${n?G.map(card).join(''):''}</div>
-   ${n?'<p class="wask">Want to know more? Ask us at the counter.</p>':''}${next||fact?`<div class="wfoot">${next}${fact}</div>`:''}</div>`};
+  /* pourover strip (customer screen): a QR to the pourover menu + the selection drifting past in a loop */
+  const P=d.pour||[];const pcard=(g,i)=>{const nl=notesOf(g.notes||''),cols=nl.map(window.flavourColor),meta=[clean(g.origin),g.altitude?window.mASL(g.altitude):'',clean(g.process)].filter(Boolean);
+    return `<div class="wpc${g.out?' out':''}" style="--spec:linear-gradient(90deg,${window.flavourGrad(cols)});--a:${cols[0]||'#e9c98f'}"><span class="wpn">${String(g.n||i+1).padStart(2,'0')}</span><div class="wpm"><b>${esc(clean(g.coffee))}</b><small>${esc(g.roaster)}${g.price?` · <em>${esc(g.price)}</em>`:''}</small>${nl.length?`<ul class="wnotes">${nl.slice(0,3).map(x=>`<li style="--c:${window.flavourColor(x)}"><i></i>${esc(x)}</li>`).join('')}</ul>`:''}${meta.length?`<p>${meta.map(esc).join(' · ')}</p>`:''}${g.out?'<span class="wpout">Sold out</span>':''}</div></div>`};
+  const pour=P.length?`<div class="wpour"${d.pourQr?'':' data-noqr'}>${d.pourQr?`<div class="wpqr"><div class="wpqrc">${d.pourQr}</div><div><span class="weye">Pourover menu</span><b>Scan to see every coffee</b><small>Order by number at the counter</small></div></div>`:''}<div class="wptrack" style="--n:${P.length}"><div class="wpbelt">${P.map(pcard).join('')}${P.length>2?`<span aria-hidden="true" style="display:contents">${P.map(pcard).join('')}</span>`:''}</div></div></div>`:'';
+  return `<div class="wv2${P.length?' haspour':''}">${top}${house}<div class="mgrid wgrid2">${n?G.map(card).join(''):''}</div>
+   ${n&&!P.length?'<p class="wask">Want to know more? Ask us at the counter.</p>':''}${pour}${next||fact?`<div class="wfoot">${next}${fact}</div>`:''}</div>`};
 })();

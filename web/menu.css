@@ -728,3 +728,45 @@ html.ppapp .menu{padding-top:max(20px,env(safe-area-inset-top))}
 @media (orientation:landscape) and (min-width:900px){.menu .wv2.pv{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}.menu .pv .wfoot{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.menu .pcard,.menu .pin,.menu .pcard::before{animation:none}.menu .pcard{transition:none}.menu .pcard::before{background-size:100% 100%}}
 @media (orientation:landscape) and (min-width:900px){.menu .pv .ppbtn{display:flex}.menu .pv .rate .ppjust{display:block}.menu .pv .rate .pplink{display:inline}.menu .pv .cmt,.menu .pv .ttest,.menu .pv .cmtok{display:block}.menu .pv .rate>span{display:block}}
+/* altitude makes a 4th fact */
+.menu .wfacts:has(div:nth-child(4)){grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.1fr)}
+/* ===== customer screen: pourover strip (QR + drifting selection) ===== */
+.menu .wpour{display:flex;align-items:stretch;gap:clamp(12px,1.6vw,20px);min-width:0}
+.menu .wpqr{flex:none;display:flex;align-items:center;gap:14px;padding:12px 18px 12px 12px;border-radius:20px;border:1px solid #e9c98f59;background:linear-gradient(120deg,#e9c98f1c,#f0e3d505 70%);box-shadow:inset 0 0 0 3px #172036,inset 0 0 0 4px #e9c98f1f}
+.menu .wpqrc{background:#fff;border-radius:12px;padding:6px;line-height:0}.menu .wpqrc svg{width:clamp(78px,11vh,104px);height:auto;display:block}
+.menu .wpqr b{display:block;font:800 clamp(17px,2.4vh,21px)/1.1 var(--d);letter-spacing:-.02em;margin-top:4px}.menu .wpqr small{display:block;font-size:12.5px;color:#f0e3d5a8;margin-top:3px}.menu .wpqr .weye{color:#e9c98f}
+.menu .wptrack{position:relative;flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.menu .wpbelt{display:flex;gap:14px;width:max-content;height:100%;padding:2px 0;animation:wbelt calc(var(--n) * 9s) linear infinite}
+.menu .wptrack:not(:has(span[aria-hidden])) .wpbelt{animation:none}
+@keyframes wbelt{to{transform:translateX(calc(-50% - 7px))}}
+.menu .wpc{position:relative;overflow:hidden;display:flex;gap:12px;align-items:flex-start;width:clamp(250px,26vw,320px);padding:14px 16px 12px;border-radius:18px;border:1px solid #f0e3d524;
+  background:radial-gradient(140% 90% at 100% 0%,color-mix(in srgb,var(--a) 20%,transparent),transparent 62%),linear-gradient(180deg,#22304f,#1b2741);box-shadow:inset 0 1px 0 #f0e3d51f}
+.menu .wpc::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--spec);background-size:200% 100%;animation:wdrift 9s ease-in-out infinite alternate}
+.menu .wpn{font:800 30px/1 var(--d);letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.1px #e9c98f;font-variant-numeric:tabular-nums;flex:none;padding-top:2px}
+.menu .wpm{min-width:0}.menu .wpm b{display:block;font:800 19px/1.1 var(--d);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu .wpm small{display:block;font-size:13px;color:#f0e3d5b0;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.menu .wpm small em{font-style:normal;color:#e9c98f;font-weight:700}
+.menu .wpm .wnotes{margin-top:7px;gap:2px 12px}.menu .wpm .wnotes li{font-size:13.5px}.menu .wpm .wnotes i{width:7px;height:7px}
+.menu .wpm p{margin:6px 0 0;font-size:12px;color:#f0e3d58c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu .wpc.out{opacity:.5;filter:saturate(.3)}.menu .wpout{display:inline-block;margin-top:6px;font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;border:1px solid #f0e3d540;border-radius:99px;padding:2px 8px}
+@media (prefers-reduced-motion:reduce){.menu .wpbelt,.menu .wpc::before{animation:none}.menu .wptrack{overflow-x:auto}}
+@media (max-width:760px){.menu .wpour{flex-direction:column}}
+/* landscape customer screen: compact two-column guest tiles so the pourover strip fits underneath */
+@media (orientation:landscape) and (min-width:900px){
+ .menu .wv2.haspour .wgrid2{flex:none}
+ .menu .wv2.haspour .wcard{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:clamp(14px,1.8vw,26px);padding:clamp(14px,2.2vh,24px) clamp(18px,2vw,28px)}
+ .menu .wv2.haspour .wcard>*{grid-column:1}
+ .menu .wv2.haspour .wcard>.wtop{grid-column:1/-1}
+ .menu .wv2.haspour .wcard>.wmap{grid-column:2;grid-row:2/5;margin:0;align-self:center}
+ .menu .wv2.haspour .wcard>.wfacts,.menu .wv2.haspour .wcard>.wbag,.menu .wv2.haspour .wcard>.rate{grid-column:1/-1}
+ .menu .wv2.haspour .wcard>.wtaste{align-self:start}
+ .menu .wv2.haspour .wcard h2{font-size:clamp(30px,min(3.4vw,6vh),56px)}
+ .menu .wv2.haspour .wtaste{margin-top:clamp(8px,1.4vh,14px)}.menu .wv2.haspour .wtaste .wnotes li{font-size:clamp(15px,min(1.6vw,2.6vh),21px)}
+ .menu .wv2.haspour .wmapsvg{max-height:none}
+ .menu .wv2.haspour .wfacts{margin-top:10px}.menu .wv2.haspour .wfacts dd{font-size:clamp(12px,1.7vh,14.5px)}
+ .menu .wv2.haspour .wpour{flex:1 1 auto;min-height:0;max-height:30vh}
+ .menu .wv2.haspour .wpqrc svg{width:clamp(96px,16vh,150px)}
+ .menu .wv2.haspour .wpc{align-items:center;width:clamp(270px,28vw,360px);padding:16px 20px}
+ .menu .wv2.haspour .wpn{font-size:clamp(30px,5vh,44px)}.menu .wv2.haspour .wpm b{font-size:clamp(19px,2.8vh,24px)}
+ .menu .wv2.haspour .wpm .wnotes li{font-size:clamp(13px,1.9vh,16px)}.menu .wv2.haspour .wpm small{font-size:clamp(13px,1.8vh,15px)}
+ .menu .wv2.haspour .wfoot{margin-top:auto}
+}
