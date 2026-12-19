@@ -740,6 +740,11 @@ label.ekours{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:w
 #obq{position:fixed;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));z-index:90;background:#5a3f12;color:#ffe2a8;border:1px solid #e9c98f66;font-size:13px;font-weight:600;border-radius:99px;padding:6px 14px;box-shadow:0 8px 24px -10px #000a}
 .poticket.slow{border-left-color:var(--amber)}.poticket.slow time{color:var(--amber);font-weight:700}.poticket.slow2{border-left-color:var(--cherry,#d9534f)}.poticket.slow2 time{color:var(--cherry,#d9534f);font-weight:700}
 .poek{display:inline-block;vertical-align:middle;font:700 12px Inter,sans-serif;background:var(--leafbg);color:var(--leaf);border-radius:6px;padding:2px 7px;margin-left:4px}.poek.add{background:none;border:1px dashed var(--line);color:var(--muted,inherit);cursor:pointer;min-height:0}
+.poinl{grid-column:1/-1;margin:-6px 0 4px;padding:14px;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;background:var(--card);display:grid;gap:10px;animation:poinl .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes poinl{from{opacity:0;transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){.poinl{animation:none}}
+.potile.open{border-radius:16px 16px 0 0;border-color:var(--ink)}.potile.open+.poinl{border-color:var(--ink)}
+.poinr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.poinl .poqty{margin:0}.poinl .podz{margin:0}.poinl .poqty .btn{min-width:48px;min-height:46px}.poinl .poqty input{width:64px;min-height:46px;font-size:22px}
+.poinl input[name=ps-name],.poinl input[name=ps-note]{flex:1 1 140px;min-width:0;min-height:44px}.poina{justify-content:flex-end}.poina .btn{min-height:48px}.poina #psgo{flex:1 1 auto;max-width:360px}
 </style>
 </head>
 <body>
@@ -2126,8 +2131,8 @@ function vPour(){
 function pourLive(){return POMODE==='sell'?pourSellView():pourBrewLive()}
 function pourSellView(){const L=pourList(),A=pourActive();
   const tile=x=>{const c=cupsLeft(x),i=shelfInfo('stock',x.id),nl=window.flavourNotes(i.notes),cols=nl.map(window.flavourColor),sold=pourToday().filter(o=>o.stockId===x.id&&o.status!=='void').reduce((a,o)=>a+(Number(o.qty)||1),0),start=c+sold;
-    return `<button type="button" class="potile ${c?c<=5?'low':'':'out'}" data-po="sell" data-id="${x.id}" ${c?'':'disabled'} style="--spec:linear-gradient(90deg,${window.flavourGrad(cols)})"><span class="ponum">${pourNum(x.id)}</span><span class="potx"><b>${esc(tidy(i.coffee))}</b><small>${esc(i.roaster)}</small>${nl.length?`<span class="podots">${nl.slice(0,4).map(n=>`<i style="--c:${window.flavourColor(n)}"></i>${esc(n)}`).join(' ')}</span>`:''}</span><span class="poleft"><b>${c||'Sold out'}</b>${c?`<small>${c===1?'cup':'cups'} left</small>`:''}${Number(x.pourPrice)?`<em>${money(x.pourPrice)}</em>`:''}</span><span class="pobar"><i style="width:${start?Math.round(c/start*100):0}%"></i></span></button>`};
-  return `${pourStats()}<h2 class="sec">Tap a coffee to sell a cup</h2><div class="potiles">${L.map(tile).join('')||'<div class="empty">Nothing left on the pourover menu.</div>'}</div>
+    return `<button type="button" class="potile ${c?c<=5?'low':'':'out'}${PSO&&PSO.id===x.id?' open':''}" data-po="sell" data-id="${x.id}" aria-expanded="${!!(PSO&&PSO.id===x.id)}" ${c?'':'disabled'} style="--spec:linear-gradient(90deg,${window.flavourGrad(cols)})"><span class="ponum">${pourNum(x.id)}</span><span class="potx"><b>${esc(tidy(i.coffee))}</b><small>${esc(i.roaster)}</small>${nl.length?`<span class="podots">${nl.slice(0,4).map(n=>`<i style="--c:${window.flavourColor(n)}"></i>${esc(n)}`).join(' ')}</span>`:''}</span><span class="poleft"><b>${c||'Sold out'}</b>${c?`<small>${c===1?'cup':'cups'} left</small>`:''}${Number(x.pourPrice)?`<em>${money(x.pourPrice)}</em>`:''}</span><span class="pobar"><i style="width:${start?Math.round(c/start*100):0}%"></i></span></button>`};
+  return `${pourStats()}<h2 class="sec">Tap a coffee to sell a cup</h2><div class="potiles">${L.map(x=>tile(x)+(PSO&&PSO.id===x.id&&cupsLeft(x)?pourInline(x):'')).join('')||'<div class="empty">Nothing left on the pourover menu.</div>'}</div>
    <h2 class="sec tsec">Tickets</h2>${A.length?`<div class="potix">${A.map(o=>pourTicket(o,'sell')).join('')}</div>`:'<p class="meta">No tickets waiting. Sold cups show here until they’re collected.</p>'}${pourDone()}`}
 const oDose=o=>Number(o.dose)||POURG;
 const poSlow=o=>{if(o.status!=='new'&&o.status!=='brewing')return '';const m=(Date.now()-new Date(o.at))/6e4;return m>=10?' slow2':m>=6?' slow':''};
@@ -2203,7 +2208,8 @@ function pourReadyAlert(o){pourBeep(3);setTimeout(()=>pourBeep(2),700);if(naviga
   try{if(document.hidden&&'Notification' in window&&Notification.permission==='granted')new Notification(`Pourover #${o.n} is ready`,{body:o.coffee+(o.name?' for '+o.name:''),tag:'pour'+o.id})}catch(_){}}
 function pourPatch(b){const live=b.querySelector('#polive');if(!live||!POMODE)return false;const A=pourActive();if(POMODE==='sell')pourReadyCheck();
   if(POMODE==='brew'){if(PSEEN){const nw=A.filter(o=>o.status==='new'&&!PSEEN.has(o.id));if(nw.length){nw.forEach(o=>{PFRESH.add(o.id);setTimeout(()=>{PFRESH.delete(o.id);const el=document.querySelector(`[data-tid="${o.id}"]`);if(el)el.classList.remove('fresh')},6000)});pourBeep(3);if(navigator.vibrate)navigator.vibrate([90,60,90])}}PSEEN=new Set(pourToday().map(o=>o.id))}
-  live.innerHTML=pourLive();const rc=b.querySelector('#porecs');if(rc)rc.innerHTML=pourRecs();return true}
+  const ae=document.activeElement,fn=ae&&ae.closest&&ae.closest('#poinl')&&ae.name,ss=fn&&ae.selectionStart;
+  live.innerHTML=pourLive();if(fn){const n=$('#poinl')&&$('#poinl').elements[fn];if(n){n.focus({preventScroll:true});try{n.setSelectionRange(ss,ss)}catch(_){}}}const rc=b.querySelector('#porecs');if(rc)rc.innerHTML=pourRecs();return true}
 /* Keep the screen awake on the pourover pages (brewing/selling tablets during the event) */
 let WL=null,WLbusy=false;async function poWake(){const want=(route==='pour'||route==='ek43')&&document.visibilityState==='visible';
   if(want&&!WL&&!WLbusy&&navigator.wakeLock){WLbusy=true;try{WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}catch(_){}WLbusy=false}
@@ -2214,37 +2220,46 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-po]'
   if(a==='mode'){POMODE=b.dataset.v;try{localStorage.setItem('sloth-pourmode',POMODE)}catch(_){}PSEEN=POMODE==='brew'?new Set(pourToday().map(o=>o.id)):null;PRDY=null;pourBeep(0);if(POMODE==='sell'){pourReadyCheck();try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(_){}}shell();return}
   if(a==='sound'){PSOUND=!PSOUND;try{localStorage.setItem('sloth-poursound',PSOUND?'1':'0')}catch(_){}b.textContent=PSOUND?'Sound on':'Sound off';b.setAttribute('aria-pressed',PSOUND);if(PSOUND)pourBeep(1);return}
   if(a==='sell'){pourSellDlg(id);return}
-  if(a==='qty'){const f=$('#frm'),i=f.elements['ps-qty'],mx=Number(i.max)||1;i.value=Math.min(mx,Math.max(1,(Number(i.value)||1)+Number(b.dataset.v)));pourSellSum();return}
-  if(a==='note'){const i=$('#frm').elements['ps-note'];const v=b.dataset.v;i.value=i.value.includes(v)?i.value.replace(new RegExp('(, )?'+v),'').replace(/^, /,''):(i.value?i.value+', ':'')+v;b.classList.toggle('on',i.value.includes(v));return}
+  if(a==='qty'){const f=psRoot(),i=f.elements['ps-qty'],mx=Number(i.max)||1;i.value=Math.min(mx,Math.max(1,(Number(i.value)||1)+Number(b.dataset.v)));PSO.q=Number(i.value);pourSellSum();return}
+  if(a==='sellx'){PSO=null;const l=$('#polive');if(l)l.innerHTML=pourLive();return}
+  if(a==='note'){const i=psRoot().elements['ps-note'];const v=b.dataset.v;i.value=i.value.includes(v)?i.value.replace(new RegExp('(, )?'+v),'').replace(/^, /,''):(i.value?i.value+', ':'')+v;b.classList.toggle('on',i.value.includes(v));PSO.note=i.value;return}
   if(a==='st'){pourStatus(id,b.dataset.v);return}
   if(a==='void'){pourVoid(id);return}
   if(a==='load'){const o=find('pourorders',id);if(!o)return;const s=find('stock',o.stockId),r=pourRecipe(s);pcLoad(r&&r.p,oDose(o),`#${o.n} ${o.coffee}${r?'':' (no saved recipe)'}`);return}
   if(a==='use'){const r=find('recipes',id);if(r)pcLoad(r.p,POURG,tidy(r.coffee));return}
   if(a==='cups'){PC.dose=POURG;pcSync('');return}
-  if(a==='dz'){const f=$('#frm'),cu=b.dataset.v==='custom';f.querySelectorAll('[data-po="dz"]').forEach(x=>x.classList.toggle('on',x===b));f.querySelector('.podzc').hidden=!cu;const i=f.elements['ps-dose'];if(cu){i.focus();i.select()}else i.value=POURG;pourSellSum();return}
+  if(a==='dz'){const f=psRoot(),cu=b.dataset.v==='custom';f.querySelectorAll('[data-po="dz"]').forEach(x=>x.classList.toggle('on',x===b));f.querySelector('.podzc').hidden=!cu;const i=f.elements['ps-dose'];PSO.cu=cu;if(cu){i.focus();i.select()}else{i.value=POURG;PSO.dz=POURG}pourSellSum();return}
   if(a==='ek'){openForm('stock',b.dataset.id);setTimeout(()=>{const i=FE().ek;if(i){i.scrollIntoView({block:'center'});i.focus()}},60);return}
   if(a==='lock'){PC.lock=!PC.lock;const t=$('#potools');if(t){const sc=scrollY;t.innerHTML=pourTools();ptDraw();scrollTo(0,sc)}return}
   if(a==='tgo'){if(PT.run){PT.acc=ptNow();PT.run=false}else{PT.start=Date.now();PT.run=true;if(!PT.acc){PT.step=-1;pourBeep(0)}}ptDraw();return}
   if(a==='treset'){PT={start:0,run:false,acc:0,step:-1};ptDraw();return}});
-function pourSellDlg(id){const s=find('stock',id);if(!s)return;const c=cupsLeft(s),i=shelfInfo('stock',id);if(!c){toast('That one’s sold out');return}formCtx={col:'poursell',id};
-  $('#frm').innerHTML=`<h2><span class="pon">${pourNum(id)}</span>${esc(tidy(i.coffee))}</h2><p class="meta" style="margin:-4px 0 12px">${esc(i.roaster)} · ${c} ${c===1?'cup':'cups'} left</p>
-   <div class="lbl">Cups</div><div class="poqty"><button type="button" class="btn ghost" data-po="qty" data-v="-1" aria-label="One fewer">−</button><input name="ps-qty" type="number" inputmode="numeric" min="1" max="${c}" value="1" aria-label="Cups"><button type="button" class="btn ghost" data-po="qty" data-v="1" aria-label="One more">+</button></div>
-   <div class="lbl">Dose per cup</div><div class="podz"><button type="button" class="chip on" data-po="dz" data-v="std">Standard · ${POURG} g</button><button type="button" class="chip" data-po="dz" data-v="custom">Custom</button><span class="podzc" hidden><input name="ps-dose" type="number" inputmode="decimal" min="5" max="60" step="0.5" value="${POURG}" aria-label="Custom dose in grams"> g</span></div>
-   <label><span>Name for the ticket <small class="meta">optional</small></span><input name="ps-name" autocomplete="off" maxlength="30" placeholder="e.g. Sam"></label>
-   <label><span>Note <small class="meta">optional</small></span><input name="ps-note" autocomplete="off" maxlength="80" placeholder="e.g. extra hot"></label><div class="pocups" style="margin:-4px 0 12px">${['Sit in'].map(v=>`<button type="button" class="chip" data-po="note" data-v="${v}">${v}</button>`).join('')}</div>
-   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">Send to brewer</button></div>`;
-  $('#dlg').showModal();pourSellSum()}
-const psDose=()=>{const f=$('#frm'),c=f.querySelector('[data-po="dz"][data-v="custom"].on');const v=Number(f.elements['ps-dose']&&f.elements['ps-dose'].value);return c&&v>=5&&v<=60?Math.round(v*10)/10:POURG};
-function pourSellSum(){const f=$('#frm'),s=find('stock',formCtx&&formCtx.id),q=Number(f.elements['ps-qty'].value)||1,p=Number(s&&s.pourPrice),dz=psDose();$('#fsave').textContent=`Send to brewer${q>1?' · '+q+' cups':''}${dz!==POURG?' · '+dz+' g':''}${p?' · '+money(p*q):''}`}
-document.addEventListener('input',e=>{if(e.target.name==='ps-qty'||e.target.name==='ps-dose')pourSellSum()});
-async function pourSell(e){const el=e.target.elements,id=formCtx.id,s=find('stock',id);if(!s||e.target.dataset.busy)return;const q=Math.max(1,Math.round(Number(el['ps-qty'].value)||1)),dz=psDose(),c=cupsLeft(s),gl=Math.round((Number(s.kg)||0)*1000);
+/* Sell options open inline under the tapped coffee (Luca: no separate screen, fast for service). State in PSO survives live re-renders. */
+let PSO=null;
+function pourSellDlg(id){const s=find('stock',id);if(!s)return;if(!cupsLeft(s)){toast('That one’s sold out');return}
+  PSO=PSO&&PSO.id===id?null:{id,q:1,cu:false,dz:POURG,name:'',note:''};const live=$('#polive');if(live)live.innerHTML=pourLive();
+  const f=$('#poinl');if(f){const r=f.getBoundingClientRect();if(r.bottom>innerHeight-110)f.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}}
+function pourInline(x){const c=cupsLeft(x),o=PSO;o.q=Math.min(o.q,c);
+  return `<form class="poinl" id="poinl" autocomplete="off" data-id="${x.id}">
+   <div class="poinr"><div class="poqty"><button type="button" class="btn ghost" data-po="qty" data-v="-1" aria-label="One fewer">−</button><input name="ps-qty" type="number" inputmode="numeric" min="1" max="${c}" value="${o.q}" aria-label="Cups"><button type="button" class="btn ghost" data-po="qty" data-v="1" aria-label="One more">+</button></div>
+    <div class="podz"><button type="button" class="chip ${o.cu?'':'on'}" data-po="dz" data-v="std">${POURG} g</button><button type="button" class="chip ${o.cu?'on':''}" data-po="dz" data-v="custom">Custom</button><span class="podzc" ${o.cu?'':'hidden'}><input name="ps-dose" type="number" inputmode="decimal" min="5" max="60" step="0.5" value="${o.dz}" aria-label="Custom dose in grams"> g</span></div></div>
+   <div class="poinr"><input name="ps-name" maxlength="30" placeholder="Name (optional)" value="${esc(o.name)}" aria-label="Name for the ticket"><input name="ps-note" maxlength="80" placeholder="Note (optional)" value="${esc(o.note)}" aria-label="Note"><button type="button" class="chip ${o.note.includes('Sit in')?'on':''}" data-po="note" data-v="Sit in">Sit in</button></div>
+   <div class="poinr poina"><button type="button" class="btn ghost" data-po="sellx">Cancel</button><button class="btn" id="psgo">${psLabel(x)}</button></div></form>`}
+const psRoot=()=>$('#poinl');
+const psDose=()=>{const o=PSO;return o&&o.cu&&o.dz>=5&&o.dz<=60?Math.round(o.dz*10)/10:POURG};
+const psLabel=x=>{const q=PSO.q,p=Number(x&&x.pourPrice),dz=psDose();return `Send to brewer${q>1?' · '+q+' cups':''}${dz!==POURG?' · '+dz+' g':''}${p?' · '+money(p*q):''}`};
+function pourSellSum(){const b=$('#psgo');if(b&&PSO)b.textContent=psLabel(find('stock',PSO.id))}
+document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('#poinl');if(!f||!PSO)return;const n=e.target.name,v=e.target.value;
+  if(n==='ps-qty')PSO.q=Math.max(1,Math.round(Number(v)||1));if(n==='ps-dose')PSO.dz=Number(v)||POURG;if(n==='ps-name')PSO.name=v;if(n==='ps-note')PSO.note=v;pourSellSum()});
+document.addEventListener('submit',e=>{if(e.target.id!=='poinl')return;e.preventDefault();pourSell(e)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PSO&&route==='pour'){PSO=null;const l=$('#polive');if(l)l.innerHTML=pourLive()}});
+async function pourSell(e){const el=e.target.elements,id=PSO&&PSO.id,s=find('stock',id);if(!s||e.target.dataset.busy)return;const q=Math.max(1,Math.round(Number(el['ps-qty'].value)||1)),dz=psDose(),c=cupsLeft(s),gl=Math.round((Number(s.kg)||0)*1000);
   if(q*dz>gl+1e-6){toast(gl>=POURG?`Only ${gl} g left`:'That one’s sold out');return}e.target.dataset.busy=1;
   try{const i=shelfInfo('stock',id),n=Math.max(0,...pourToday().map(o=>Number(o.n)||0))+1,oid=uid(),g=q*dz/1000,kg=+Math.max(0,(Number(s.kg)||0)-g).toFixed(3);
     const so={...strip(s),kg,log:[...(s.log||[]),{d:today(),kg:-+g.toFixed(3)}].slice(-60)};if(cupsLeft({kg})===0)so.pourOut=today();
     if(!await put('stock',id,so))return;
-    const o={day:today(),n,at:new Date().toISOString(),stockId:id,coffee:tidy(i.coffee),roaster:i.roaster,qty:q,dose:dz,name:el['ps-name'].value.trim(),note:el['ps-note'].value.trim(),status:'new',price:Number(s.pourPrice)||''};
+    const o={day:today(),n,at:new Date().toISOString(),stockId:id,coffee:tidy(i.coffee),roaster:i.roaster,qty:q,dose:dz,name:el['ps-name'].value.trim(),note:el['ps-note'].value.trim(),status:'new',price:Number(s.pourPrice)||''};PSO=null;
     if(!await put('pourorders',oid,o)){const s2=find('stock',id)||s;await put('stock',id,{...strip(s2),kg:+((Number(s2.kg)||0)+g).toFixed(3),log:[...(s2.log||[]),{d:today(),kg:+g.toFixed(3)}].slice(-60)});return}
-    $('#dlg').close();toastUndo(`Ticket #${n} sent${cupsLeft({kg})<=5?`. ${cupsLeft({kg})||'No'} ${cupsLeft({kg})===1?'cup':'cups'} of it left`:''}`,()=>pourVoid(oid,true))}finally{delete e.target.dataset.busy}}
+    {const l=$('#polive');if(l)l.innerHTML=pourLive()}toastUndo(`Ticket #${n} sent${cupsLeft({kg})<=5?`. ${cupsLeft({kg})||'No'} ${cupsLeft({kg})===1?'cup':'cups'} of it left`:''}`,()=>pourVoid(oid,true))}finally{delete e.target.dataset.busy}}
 async function pourStatus(id,st){const o=find('pourorders',id);if(!o)return;const x={...strip(o),status:st};if(st==='brewing')x.brewAt=new Date().toISOString();if(st==='ready')x.readyAt=new Date().toISOString();if(st==='done')x.doneAt=new Date().toISOString();
   if(await put('pourorders',id,x)&&st==='done')toastUndo(`#${o.n} collected`,async()=>{const y=find('pourorders',id);if(y)await put('pourorders',id,{...strip(y),status:'ready'})})}
 async function pourVoid(id,quiet){const o=find('pourorders',id);if(!o||o.status==='void')return;if(!quiet&&o.status!=='new'&&!confirm('The brewer has started this one. Cancel it anyway?'))return;
