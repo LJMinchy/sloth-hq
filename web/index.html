@@ -1158,7 +1158,7 @@ function recipeDlg(rid,coffee,pick){if(!coffee&&!pick){toast('Add the coffee’s
    <h3 class="rh">Filter</h3><div class="f2"><label><span>Grind size</span><input name="r-fgrind" autocomplete="off" value="${esc(f.grind??'')}" placeholder="e.g. 22 clicks"></label>${num('r-ftemp','Water temp (°C)',f.temp,'e.g. 94')}</div>
    <div class="f2"><div><div class="lbl">Bloom</div>${seg('r-fbloom',LMH,f.bloom)}</div><div><div class="lbl">Flow rate</div>${seg('r-fflow',LMH,f.flow)}</div></div>
    <h3 class="rh">Pourover</h3><div class="f2"><label><span>Method</span><select name="r-pmethod"><option value="">Choose…</option>${PMETHODS.map(m=>`<option ${m===pp.method?'selected':''}>${m}</option>`).join('')}</select></label><label><span>Grind size</span><input name="r-pgrind" autocomplete="off" value="${esc(pp.grind??'')}" placeholder="e.g. 24 clicks"></label>
-   ${num('r-pdose','Dose (g)',pp.dose,'16')}${num('r-pwater','Water (g)',pp.water,'e.g. 256')}${num('r-ptemp','Water temp (°C)',pp.temp,'e.g. 94')}${num('r-pbloomg','Bloom water (g)',pp.bloomg,'e.g. 45')}${num('r-pbloomt','Bloom time (seconds)',pp.bloomt,'e.g. 45')}${num('r-ppours','Pours after the bloom',pp.pours,'e.g. 3')}
+   ${num('r-pdose','Dose (g)',pp.dose,'16')}${num('r-pwater','Water (g)',pp.water,'e.g. 256')}${num('r-ptemp','Water temp (°C)',pp.temp,'e.g. 94')}${num('r-pbloomg','Bloom water (g)',pp.bloomg,'blank = 3× the dose')}${num('r-pbloomt','Bloom time (seconds)',pp.bloomt,'e.g. 45')}${num('r-ppours','Pours after the bloom',pp.pours,'e.g. 3')}
    <label><span>Done by (m:ss)</span><input name="r-ptime" autocomplete="off" inputmode="numeric" value="${esc(pp.time??'')}" placeholder="e.g. 3:00"></label></div>
    <p class="meta" id="pratio" style="margin:-4px 0 10px"></p>
    <label><span>Notes</span><textarea name="r-notes" placeholder="e.g. tastes best a touch coarser in the afternoon">${esc(r.notes||'')}</textarea></label>
@@ -2013,7 +2013,7 @@ async function setupDlg(prefill){formCtx=null;const {data}=await sbc.from('docs'
   if(!$('#dlg').open)$('#dlg').showModal();if(prefill)$('#frm [name=q-match]').focus()}
 /* ---------- Pourover portal (event bar): Selling + Brewing modes, live tickets, ratio calculator, brew timer ---------- */
 const POURG=16,PABS=1.8;/* every pourover uses 16 g; ~1.8 g of water stays in the grounds per gram of coffee */
-const PMETHODS=['V60','Kalita Wave','Chemex','Origami','Orea','April','AeroPress','Clever','Other'];
+const PMETHODS=['V60 Switch','V60','Kalita Wave','Chemex','Origami','Orea','April','AeroPress','Clever','Other'];
 const PSTR=[['light','Light',17],['normal','Normal',16],['strong','Strong',15]];
 let POMODE=(()=>{try{return localStorage.getItem('sloth-pourmode')||''}catch(_){return ''}})();
 const cupsLeft=x=>Math.max(0,Math.floor((Number(x.kg)||0)*1000/POURG+1e-6));
@@ -2053,7 +2053,7 @@ function pourBrewLive(){const A=pourActive(),Q=A.filter(o=>o.status!=='ready'),R
 const pourSoundBtn=()=>`<button type="button" class="btn ghost sm" data-po="sound" aria-pressed="${PSOUND}">${PSOUND?'Sound on':'Sound off'}</button>`;
 let PSOUND=(()=>{try{return localStorage.getItem('sloth-poursound')!=='0'}catch(_){return true}})();
 /* brew tools: calculator + timer + saved recipes. Rendered once; live data never rebuilds it, so typing and the timer carry on. */
-const PC={dose:POURG,ratio:16,method:'V60',lock:true,bloomg:'',bloomt:45,pours:3,time:180,label:''};
+const PC={dose:POURG,ratio:16,method:'V60 Switch',lock:true,bloomg:'',bloomt:45,pours:3,time:180,label:''};
 const pWater=()=>PC.dose*PC.ratio,pBrew=()=>Math.max(0,pWater()-PABS*PC.dose),pStr=()=>PC.ratio>=16.75?'light':PC.ratio<15.5?'strong':'normal';
 const r1=n=>String(Math.round(n*10)/10);
 function pourTools(){return `<section class="pocalc" aria-label="Brew ratio calculator"><div class="poeye">Overview${PC.label?` · <span id="pclabel">${esc(PC.label)}</span>`:''}</div>
@@ -2072,7 +2072,11 @@ const mss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60)}
 const pss=v=>{v=String(v||'').trim();if(!v)return 0;const m=v.match(/^(\d+):(\d{1,2})$/);return m?+m[1]*60+ +m[2]:Number(v)>20?Number(v):Number(v)*60};
 function pourLine(p,q){q=q||1;const pd=Number(p.dose)||POURG,rt=Number(p.water)?Number(p.water)/pd:0,d=POURG*q,w=rt*d;
   return [p.method,`${r1(d)} g${w?' : '+Math.round(w)+' g (1:'+r1(rt)+')':''}`,p.grind&&'grind '+p.grind,Number(p.temp)&&p.temp+'°C',Number(p.bloomg)&&'bloom '+Math.round(p.bloomg*d/pd)+' g'+(Number(p.bloomt)?' for '+p.bloomt+' s':''),Number(p.pours)&&p.pours+' pours',p.time&&'done by '+p.time].filter(Boolean).join(' · ')}
-function pourSteps(){const W=pWater(),bg=Math.round(Number(PC.bloomg)||PC.dose*3),bt=Number(PC.bloomt)||45,P=Math.max(1,Math.round(Number(PC.pours)||3)),T=Math.max(bt+60,Number(PC.time)||180),gap=(T-bt-50)/P,S0=[{t:0,w:bg,l:`Bloom to ${bg} g`}];
+/* Luca's V60 Switch method (a take on 4:6): closed bloom, 3 open centre pours to ~65%, closed spiral pour for the rest, open ~20 s later to drain, done ~3:00 */
+function switchSteps(){const W=pWater(),bg=Math.round(Number(PC.bloomg)||PC.dose*3),bt=Number(PC.bloomt)||45,P=Math.max(1,Math.round(Number(PC.pours)||3)),T=Math.max(bt+90,Number(PC.time)||180),tc=T-70,gap=(tc-bt)/P,mid=Math.round(W*.65),L=[{t:0,l:`Switch closed. Bloom to ${bg} g`}];
+  for(let k=1;k<=P;k++)L.push({t:Math.round(bt+(k-1)*gap),l:`${k===1?'Open the switch. ':''}Centre pour to ${Math.round(bg+(mid-bg)*k/P)} g`});
+  L.push({t:Math.round(tc),l:`Close the switch. Spiral pour to ${Math.round(W)} g`},{t:Math.round(tc+20),l:'Open the switch to drain'},{t:T,l:'Drawdown done. Swirl and serve'});return L}
+function pourSteps(){if(/switch/i.test(PC.method))return switchSteps();const W=pWater(),bg=Math.round(Number(PC.bloomg)||PC.dose*3),bt=Number(PC.bloomt)||45,P=Math.max(1,Math.round(Number(PC.pours)||3)),T=Math.max(bt+60,Number(PC.time)||180),gap=(T-bt-50)/P,S0=[{t:0,w:bg,l:`Bloom to ${bg} g`}];
   for(let k=1;k<=P;k++)S0.push({t:Math.round(bt+(k-1)*gap),w:Math.round(bg+(W-bg)*k/P),l:k===P?`Pour to ${Math.round(W)} g`:`Pour to ${Math.round(bg+(W-bg)*k/P)} g`});S0.push({t:T,l:'Drawdown done. Swirl and serve'});return S0}
 let PT={start:0,run:false,acc:0,step:-1,iv:0};
 const ptNow=()=>PT.acc+(PT.run?(Date.now()-PT.start)/1000:0);
