@@ -571,14 +571,20 @@ dialog[open]::backdrop{animation:fadeIn .2s ease}
  .top small{font-size:13px;margin-top:3px}
  #me{font-size:12px;margin-top:6px;opacity:.6}
  #appslot{order:3}
- #nav{order:2;display:flex;flex-direction:column;gap:2px;margin:26px 0 18px;overflow:visible}
+ #nav{order:2;display:flex;flex-direction:column;gap:4px;margin:26px 0 18px;overflow:visible}
  #nav>a{border-radius:8px;padding:9px 12px;min-height:42px;opacity:.75;font-size:15.5px}
  #nav>a:hover{opacity:1;background:#f0e3d50f}
  #nav>a.on{background:#f0e3d51a;color:#f0e3d5;opacity:1}
  .nsub{display:flex;flex-direction:column;gap:1px;margin:2px 0 10px 21px;padding-left:12px;border-left:1px solid #f0e3d526}
- .nsub a{color:#f0e3d5;text-decoration:none;font-size:14.5px;font-weight:500;padding:6px 10px;border-radius:6px;min-height:40px;display:flex;align-items:center;opacity:.62}
+ .nsub a{color:#f0e3d5;text-decoration:none;font-size:14.5px;font-weight:500;padding:6px 10px;border-radius:6px;min-height:38px;display:flex;align-items:center;opacity:.62}
  .nsub a:hover{opacity:1;background:#f0e3d50f}
- #nav .nsub a.on{opacity:1;background:#f0e3d51a;color:#f0e3d5;font-weight:600}
+ #nav .nsub a.on{opacity:1;background:#f0e3d51a;color:#f0e3d5;font-weight:600;position:relative}
+ #nav .nsub a.on::before{content:'';position:absolute;left:-13px;top:8px;bottom:8px;width:2px;border-radius:2px;background:#e9c98f}
+ #nav .nsub:not(.on){display:none}
+ #nav .nsub.on{animation:nsubin .28s cubic-bezier(.2,.8,.2,1)}
+ @keyframes nsubin{from{opacity:0;transform:translateY(-4px)}}
+ @media(prefers-reduced-motion:reduce){#nav .nsub.on{animation:none}}
+ #nav>a.on+.nsub{margin-top:4px}
  #menubtn{order:4;margin-top:auto;width:100%;justify-content:flex-start;border-color:#f0e3d52e;padding:0 12px}
  .subnav{display:none}
  main.wrap{padding-top:30px;max-width:1120px}
@@ -707,19 +713,20 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(max-width:600px) and (prefers-reduced-motion:reduce){#nav .glass{transition:none}#nav .glass.go{animation:none}}
 @media(max-width:600px) and (prefers-color-scheme:light){html:not([data-theme=dark]) #nav{background:color-mix(in srgb,#1d2740 72%,transparent)}}
 .ekwrap{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:start}
+@media (min-width:760px){.ekwrap{grid-template-columns:minmax(0,1fr) minmax(250px,320px);gap:26px}.ekwrap .ekrow{min-height:42px;padding:9px 12px}.ekwrap .eklist{gap:5px}.ekwrap .ekrow b{font-size:14.5px}}
 .ekpanel{background:#0f1626;border:1px solid #f0e3d51f;color:#f0e3d5;border-radius:20px;padding:20px clamp(14px,4vw,26px) 22px;--box:#26314d;--hot:#4a2a30;--acc:#e9c98f}
 @media (min-width:960px) and (min-height:760px){.ekpanel{position:sticky;top:12px}}
 .ekdialbox{max-width:340px;margin:0 auto}.ekdial{width:100%;height:auto;display:block}
 .ekring{fill:none;stroke:#f0e3d50f;stroke-width:24}.ekticks line{stroke:#f0e3d555;stroke-width:1}.ekticks line.m{stroke:#f0e3d588;stroke-width:1.4}.ekticks line.b{stroke:#f0e3d5cc;stroke-width:2.4}
-.eknums text{fill:#f0e3d5;font:700 13px Inter,sans-serif;text-anchor:middle}.ekarc{fill:none;stroke:var(--acc);stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 6px #e9c98f88)}
-.ekdial{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;outline:none}.ekdial.turning{cursor:grabbing}.ekface{transform-origin:150px 150px;transition:transform .45s cubic-bezier(.2,.8,.2,1)}.ekdial.turning .ekface{transition:none}
+.eknums text{transition:transform .45s cubic-bezier(.2,.8,.2,1);fill:#f0e3d5;font:700 13px Inter,sans-serif;text-anchor:middle}.ekarc{fill:none;stroke:var(--acc);stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 6px #e9c98f88)}
+.ekdial{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;outline:none}.ekdial.turning{cursor:grabbing}.ekface{transform-origin:150px 150px;transition:transform .45s cubic-bezier(.2,.8,.2,1)}.ekdial.turning .ekface,.ekdial.turning .eknums text{transition:none}
 .ekptr{fill:#ff7a63}.ekcap{fill:#172036;stroke:#f0e3d51a}.ekval{fill:#f0e3d5;font:800 30px var(--disp);text-anchor:middle;font-variant-numeric:tabular-nums}.ekhint{fill:#f0e3d570;font:600 9px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-anchor:middle}
 .ekrow.fit{border-color:#e9c98f88;background:linear-gradient(90deg,#e9c98f1f,transparent 70%),var(--card)}.eksrc{display:block;font:500 12px Inter,sans-serif;color:#f0e3d580;margin-top:2px}.ekc{font-size:12px;font-weight:700;background:var(--leafbg);color:var(--leaf);border-radius:6px;padding:2px 7px}.ekmiss{font-size:.7em;color:#f0e3d5a0}
 @media(prefers-reduced-motion:reduce){.ekface{transition:none}}
 .ekneedle{stroke:#ff7a63;stroke-width:3;stroke-linecap:round;transition:all .5s}.ekhub{fill:#f0e3d5}.ekours{fill:#ff7a63;stroke:#0f1626;stroke-width:3}
 .eksent{font:600 clamp(22px,5vw,30px)/1.6 var(--disp);text-align:center;margin:8px 0 12px}.eksent .pobox{display:inline-block;background:var(--box);color:var(--acc);border-radius:10px;padding:0 .25em}.eksent .pobox.hot{background:var(--hot)}
 .ekfacts{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;border-top:1px solid #f0e3d51f;padding-top:14px}.ekfacts span{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#f0e3d580;font-weight:600}.ekfacts b{font-weight:600;font-size:14.5px}
-label.ekours{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}label.ekours span{flex:1 1 100%;font-size:13px;color:#f0e3d5b0}label.ekours input{width:110px;background:#26314d;border:0;color:#f0e3d5;font-weight:700;text-align:center}
+label.ekours{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}label.ekours span{flex:1 1 100%;font-size:13px;color:#f0e3d5b0}label.ekours input{width:136px;background:#26314d;border:0;color:#f0e3d5;font-weight:700;text-align:center}
 .eklist{display:grid;gap:6px}.ekrow{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;min-height:50px}.ekrow b{flex:1}.ekrow.on{border-color:var(--ink);box-shadow:inset 4px 0 0 var(--ink)}
 .ekr{font:700 15px var(--disp);font-variant-numeric:tabular-nums}.eko{font-size:12px;font-weight:700;background:var(--amberbg);color:var(--amber);border-radius:6px;padding:2px 7px}
 .eksteps{margin:0 0 14px;padding-left:22px;display:grid;gap:8px}.eksteps li{line-height:1.45}
@@ -730,6 +737,9 @@ label.ekours{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:w
 .rcn{text-align:right}.rcn b{display:block;font:800 24px var(--disp)}.rcn small{color:var(--mute)}
 .rchours{display:flex;align-items:flex-end;gap:6px;height:120px;padding:8px 0}.rchours div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}.rchours i{display:block;width:100%;max-width:38px;background:var(--navy);border-radius:6px 6px 2px 2px;min-height:3px}.rchours span{font-size:12px;color:var(--mute)}
 #blview{position:fixed;inset:0;z-index:200;background:#0f1626;display:flex;flex-direction:column}#blview .blbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#1d2740;color:#f0e3d5}#blview iframe{flex:1;border:0;width:100%;background:#ddd}
+#obq{position:fixed;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));z-index:90;background:#5a3f12;color:#ffe2a8;border:1px solid #e9c98f66;font-size:13px;font-weight:600;border-radius:99px;padding:6px 14px;box-shadow:0 8px 24px -10px #000a}
+.poticket.slow{border-left-color:var(--amber)}.poticket.slow time{color:var(--amber);font-weight:700}.poticket.slow2{border-left-color:var(--cherry,#d9534f)}.poticket.slow2 time{color:var(--cherry,#d9534f);font-weight:700}
+.poek{display:inline-block;vertical-align:middle;font:700 12px Inter,sans-serif;background:var(--leafbg);color:var(--leaf);border-radius:6px;padding:2px 7px;margin-left:4px}.poek.add{background:none;border:1px dashed var(--line);color:var(--muted,inherit);cursor:pointer;min-height:0}
 </style>
 </head>
 <body>
@@ -796,7 +806,7 @@ const F={
  stock:{title:'stock item',f:[
   {k:'roasterId',l:'Roaster',t:'select',o:rOpts,req:1,all:1},{k:'coffee',l:'Coffee',req:1,dl:'coffees'},
   {k:'origin',l:'Origin',dl:'origins'},{k:'varietal',l:'Varietal',dl:'varietals',ph:'e.g. Gesha, SL28'},{k:'process',l:'Process',dl:'processes',ph:'Pick or type your own'},{k:'altitude',l:'Altitude (masl)',ph:'e.g. 1950 or 1800–2100'},
-  {k:'pour',l:'Pourover menu',t:'select',o:()=>[['','Not on it'],['1','On the pourover menu']]},{k:'pourPrice',l:'Pourover price',t:'number',ph:'e.g. 4.2'},
+  {k:'pour',l:'Pourover menu',t:'select',o:()=>[['','Not on it'],['1','On the pourover menu']]},{k:'pourPrice',l:'Pourover price',t:'number',ph:'e.g. 4.2'},{k:'ek',l:'EK43 grind',t:'number',ph:'e.g. 12.5'},
   {k:'taste',l:'Tasting notes for customers',w:1,ph:'e.g. Peach, jasmine, honey (shown on the pourover menu)'},
   {k:'kg',l:'Kg left',t:'number',req:1},{k:'lowAt',l:'Warn me below (kg)',t:'number',d:'2'},
   {k:'roastDate',l:'Roast date',t:'date'},{k:'notes',l:'Notes',t:'textarea',w:1},{k:'photo',l:'Photo',t:'photo',w:1}]},
@@ -1310,7 +1320,7 @@ function deskSetup(){if(!desk)return;
   appSlot()}
 /* ---------- views ---------- */
 const VIEWS=[['today','Needs attention'],['recipes','Recipes'],['roasters','Roasters'],['samples','Samples'],['orders','Orders'],['stock','Stock'],['rotation','Guest calendar'],['cups','HKliving'],['merch','Merch'],['gear','Equipment'],['supplies','Supplies']];
-const GROUPS=[['today','Today',[['today','Needs attention']]],['coffee','Coffee',[['roasters','Roasters'],['samples','Samples'],['orders','Orders'],['rotation','Calendar'],['recipes','Recipes']]],['stock','Stock',[['stock','Coffee & retail'],['merch','Merch'],['gear','Equipment'],['cups','HKliving'],['supplies','Supplies']]],['pour','Pourover',[['pour','Pourover portal'],['pourrecap','Event recap'],['ek43','EK43 guide']]]];
+const GROUPS=[['today','Today',[['today','Needs attention']]],['coffee','Coffee',[['roasters','Roasters'],['samples','Samples'],['orders','Orders'],['rotation','Calendar'],['recipes','Recipes']]],['stock','Stock',[['stock','Coffee & retail'],['merch','Merch'],['gear','Equipment'],['cups','HKliving'],['supplies','Supplies']]],['pour','Pourover',[['pour','Pourover portal'],['ek43','EK43 guide'],['pourrecap','Event recap']]]];
 const lastIn={};
 let route='today',rFilter='all',rSearch='';
 function go(r){location.hash=r}
@@ -1933,11 +1943,23 @@ function makeDb(){
   const L={},cache={};
   const emit=c=>{const m=cache[c]||new Map();const docs=[...m.entries()].map(([id,d])=>({id,data:()=>d,exists:true}));(L[c]||[]).forEach(f=>f({docs}));(L['@'+c]||[]).forEach(([id,f])=>{const d=m.get(id);f({exists:!!d,data:()=>d||{}})})};
   const loading={};
-  const load=c=>loading[c]||(loading[c]=(async()=>{let all=[],from=0;for(;;){const {data,error}=await sbc.from('docs').select('id,data').eq('collection',c).range(from,from+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;from+=1000}cache[c]=new Map(all.map(r=>[r.id,r.data]));emit(c)})());
+  const load=c=>loading[c]||(loading[c]=(async()=>{let all=[],from=0;for(;;){const {data,error}=await sbc.from('docs').select('id,data').eq('collection',c).range(from,from+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;from+=1000}cache[c]=new Map(all.map(r=>[r.id,r.data]));(()=>{try{(JSON.parse(localStorage.getItem('sloth-outbox'))||[]).filter(x=>x.c===c).forEach(x=>cache[c].set(x.id,x.d))}catch(_){}})();emit(c)})());
+  /* Offline outbox: if the connection drops, saves are kept on this device (localStorage), shown straight away, and sent when it's back */
+  const OBK='sloth-outbox',obGet=()=>{try{return JSON.parse(localStorage.getItem(OBK))||[]}catch(_){return []}},obSet=a=>{try{localStorage.setItem(OBK,JSON.stringify(a))}catch(_){}obBadge()};
+  const netErr=e=>!navigator.onLine||/fetch|network|load failed|timed? ?out|offline/i.test(String(e&&(e.message||e)));
+  const queue=(c,id,d)=>{const a=obGet().filter(x=>!(x.c===c&&x.id===id));a.push({c,id,d});obSet(a);(cache[c]=cache[c]||new Map()).set(id,d);emit(c);if(!queue.told){queue.told=1;toast('No connection. Saved on this device and it will sync when you’re back online')}};
+  let flushing=false;
+  const flush=async()=>{if(flushing||!navigator.onLine)return;const a=obGet();if(!a.length)return;flushing=true;let left=[...a];
+    try{for(const x of a){const {error}=await sbc.from('docs').upsert({collection:x.c,id:x.id,data:x.d,updated_at:new Date().toISOString(),updated_by:myUid||null});if(error)break;left=left.filter(y=>y!==x);obSet(left)}}catch(_){}
+    flushing=false;if(!left.length){queue.told=0;toast('Back online. Everything has synced');resync()}};
+  const resync=()=>Object.keys(cache).forEach(c=>{delete loading[c];load(c).then(()=>{obGet().filter(x=>x.c===c).forEach(x=>cache[c].set(x.id,x.d));emit(c)}).catch(()=>{})});
+  addEventListener('online',()=>{flush();if(!obGet().length)resync()});setInterval(flush,15000);setTimeout(flush,3000);
+  window.obBadge=()=>{const n=obGet().length;let b=document.getElementById('obq');if(!n){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='obq';b.setAttribute('role','status');document.body.append(b)}b.textContent=`Offline · ${n} ${n===1?'change':'changes'} waiting to sync`};setTimeout(obBadge,500);
   sbc.channel('docs-live').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{const r=p.eventType==='DELETE'?p.old:p.new;if(!r||!r.collection)return;const m=cache[r.collection];if(!m)return;if(p.eventType==='DELETE')m.delete(r.id);else m.set(r.id,r.data);emit(r.collection)}).subscribe();
   return {collection:c=>({onSnapshot(f,err){(L[c]=L[c]||[]).push(f);load(c).catch(e=>err&&err(e))}}),
     doc:p=>{const [c,id]=p.split('/');return {
-      async set(d){const {error}=await sbc.from('docs').upsert({collection:c,id,data:d,updated_at:new Date().toISOString(),updated_by:myUid||null});if(error)throw error;(cache[c]=cache[c]||new Map()).set(id,d);emit(c)},
+      async set(d){if(!navigator.onLine)return queue(c,id,d);let error;try{({error}=await sbc.from('docs').upsert({collection:c,id,data:d,updated_at:new Date().toISOString(),updated_by:myUid||null}))}catch(e){error=e}
+        if(error){if(netErr(error))return queue(c,id,d);throw error}(cache[c]=cache[c]||new Map()).set(id,d);emit(c)},
       async delete(){const {error}=await sbc.from('docs').delete().eq('collection',c).eq('id',id);if(error)throw error;cache[c]&&cache[c].delete(id);emit(c)},
       onSnapshot(f,err){(L['@'+c]=L['@'+c]||[]).push([id,f]);load(c).catch(e=>err&&err(e))}}}}}
 let myUid='';
@@ -2108,11 +2130,12 @@ function pourSellView(){const L=pourList(),A=pourActive();
   return `${pourStats()}<h2 class="sec">Tap a coffee to sell a cup</h2><div class="potiles">${L.map(tile).join('')||'<div class="empty">Nothing left on the pourover menu.</div>'}</div>
    <h2 class="sec tsec">Tickets</h2>${A.length?`<div class="potix">${A.map(o=>pourTicket(o,'sell')).join('')}</div>`:'<p class="meta">No tickets waiting. Sold cups show here until they’re collected.</p>'}${pourDone()}`}
 const oDose=o=>Number(o.dose)||POURG;
+const poSlow=o=>{if(o.status!=='new'&&o.status!=='brewing')return '';const m=(Date.now()-new Date(o.at))/6e4;return m>=10?' slow2':m>=6?' slow':''};
 function pourTicket(o,mode){const s=find('stock',o.stockId),n=pourNum(o.stockId),r=mode==='brew'&&pourRecipe(s),q=Number(o.qty)||1,dz=oDose(o);
   const acts=mode==='brew'?(o.status==='new'?`<button class="btn" data-po="st" data-v="brewing" data-id="${o.id}">Start brewing</button>`:o.status==='brewing'?`<button class="btn ok" data-po="st" data-v="ready" data-id="${o.id}">It’s ready</button>`:`<button class="btn ghost" data-po="st" data-v="done" data-id="${o.id}">Collected</button>`)+`<button class="btn ghost" data-po="load" data-id="${o.id}">Ratio for ${dz} g</button>`
     :(o.status==='ready'?`<button class="btn ok" data-po="st" data-v="done" data-id="${o.id}">Collected</button>`:'')+(o.status==='new'?`<button class="btn ghost" data-po="void" data-id="${o.id}">Cancel</button>`:'');
-  return `<article class="poticket s-${o.status}${PFRESH.has(o.id)?' fresh':''}" data-tid="${o.id}"><div class="pohd"><span class="potno">#${o.n}</span>${potag(o)}<time data-since="${esc(o.status==='ready'?o.readyAt||o.at:o.at)}">${ago(o.status==='ready'?o.readyAt||o.at:o.at)}</time></div>
-   <h3>${q>1?`<span class="poq">${q} ×</span> `:''}${n?`<span class="pon">${n}</span>`:''}${esc(o.coffee)}${dz!==POURG?` <span class="podose">${dz} g</span>`:''}</h3>${o.name||o.note?`<p class="ponote">${o.name?`For <b>${esc(o.name)}</b>`:''}${o.name&&o.note?' · ':''}${esc(o.note||'')}</p>`:''}
+  return `<article class="poticket s-${o.status}${PFRESH.has(o.id)?' fresh':''}${poSlow(o)}" data-tid="${o.id}" data-at="${esc(o.at)}" data-st="${o.status}"><div class="pohd"><span class="potno">#${o.n}</span>${potag(o)}<time data-since="${esc(o.status==='ready'?o.readyAt||o.at:o.at)}">${ago(o.status==='ready'?o.readyAt||o.at:o.at)}</time></div>
+   <h3>${q>1?`<span class="poq">${q} ×</span> `:''}${n?`<span class="pon">${n}</span>`:''}${esc(o.coffee)}${dz!==POURG?` <span class="podose">${dz} g</span>`:''}${mode==='brew'?(s&&s.ek!==''&&s.ek!=null?` <span class="poek">EK ${r1(Number(s.ek))}</span>`:` <button type="button" class="poek add" data-po="ek" data-id="${o.stockId}">+ EK grind</button>`):''}</h3>${o.name||o.note?`<p class="ponote">${o.name?`For <b>${esc(o.name)}</b>`:''}${o.name&&o.note?' · ':''}${esc(o.note||'')}</p>`:''}
    ${r?`<p class="porec">${esc(pourLine(r.p,dz))}</p>`:''}<div class="row poacts">${acts}</div></article>`}
 function pourDone(){const D=pourToday().filter(o=>o.status==='done').sort((a,b)=>String(b.at).localeCompare(String(a.at)));if(!D.length)return '';
   const by={};D.forEach(o=>{by[o.coffee]=(by[o.coffee]||0)+(Number(o.qty)||1)});
@@ -2126,14 +2149,15 @@ let PSOUND=(()=>{try{return localStorage.getItem('sloth-poursound')!=='0'}catch(
 const PC={dose:POURG,ratio:16,method:'V60 Switch',lock:true,bloomg:'',bloomt:45,pours:3,time:180,label:''};
 const pWater=()=>PC.dose*PC.ratio,pBrew=()=>Math.max(0,pWater()-PABS*PC.dose),pStr=()=>PC.ratio>=16.75?'light':PC.ratio<15.5?'strong':'normal';
 const r1=n=>String(Math.round(n*10)/10);
-function pourTools(){return `<section class="pocalc" aria-label="Brew ratio calculator"><div class="poeye">Overview${PC.label?` · <span id="pclabel">${esc(PC.label)}</span>`:''}</div>
+function pourTools(){return `<section class="potimer"><div class="pthd"><h2 class="sec">Pour timer</h2><span class="meta" id="pt-sum"></span><a class="linkbtn" href="#ek43">EK43 settings</a></div><div class="ptclock"><output id="pt-clock">0:00</output><div class="row"><button type="button" class="btn" data-po="tgo" id="pt-go">Start</button><button type="button" class="btn ghost" data-po="treset">Reset</button></div></div><ol class="ptsteps" id="pt-steps"></ol></section>
+  <section class="pocalc" aria-label="Brew ratio calculator"><div class="poeye">Overview${PC.label?` · <span id="pclabel">${esc(PC.label)}</span>`:''}</div>
   <p class="posent">Brew <input id="pc-brew" class="pobox" type="number" inputmode="decimal" min="0" step="1" value="${Math.round(pBrew())}" aria-label="Coffee in the cup (g)"> <span class="pobox u">g</span> of <select id="pc-str" class="pobox hot" aria-label="Strength">${PSTR.map(([k,l])=>`<option value="${k}" ${pStr()===k?'selected':''}>${l}</option>`).join('')}</select> coffee using the <select id="pc-method" class="pobox" aria-label="Method">${PMETHODS.map(m=>`<option ${m===PC.method?'selected':''}>${m}</option>`).join('')}</select> method</p>
   <div class="pocups"><button type="button" class="chip ${PC.dose===POURG?'on':''}" data-po="cups" data-v="1">Standard · ${POURG} g</button><span class="pocust">or type any dose below</span></div>
   <div class="poeye">Ratio</div>
   <div class="pord"><label><span>Dose</span><span class="pobw"><input id="pc-dose" class="pobox" type="number" inputmode="decimal" min="0" step="0.1" value="${r1(PC.dose)}"><span class="pobox u">g</span></span></label><label><span>Water</span><span class="pobw"><input id="pc-water" class="pobox" type="number" inputmode="decimal" min="0" step="1" value="${Math.round(pWater())}"><span class="pobox u">g</span></span></label></div>
   <div class="poscale"><svg viewBox="0 0 400 130" aria-hidden="true"><path d="M200 6v16M40 30h320a10 10 0 0 1 9.6 7.2l22 74A10 10 0 0 1 382 124H18a10 10 0 0 1-9.6-12.8l22-74A10 10 0 0 1 40 30z"/></svg><div class="poratio"><span class="pobox hot">1</span><b>:</b><input id="pc-ratio" class="pobox hot" type="number" inputmode="decimal" min="1" step="0.5" value="${r1(PC.ratio)}" aria-label="Water to coffee ratio"></div>
    <button type="button" class="polock ${PC.lock?'on':''}" data-po="lock" aria-pressed="${PC.lock}" title="${PC.lock?'Ratio locked: changing dose or water keeps 1:'+r1(PC.ratio):'Ratio unlocked: dose and water set the ratio'}"><svg viewBox="0 0 24 24" aria-hidden="true">${PC.lock?'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>':'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>'}<circle cx="12" cy="16" r="1.2"/></svg><span class="sr">${PC.lock?'Unlock ratio':'Lock ratio'}</span></button></div></section>
-  <section class="potimer"><div class="pthd"><h2 class="sec">Pour timer</h2><span class="meta" id="pt-sum"></span></div><div class="ptclock"><output id="pt-clock">0:00</output><div class="row"><button type="button" class="btn" data-po="tgo" id="pt-go">Start</button><button type="button" class="btn ghost" data-po="treset">Reset</button></div></div><ol class="ptsteps" id="pt-steps"></ol></section>
+  
   <section><div class="secrow"><h2 class="sec">Pourover recipes</h2><button type="button" class="linkbtn" data-act="recipeadd">+ Add one</button></div><div id="porecs">${pourRecs()}</div></section>`}
 function pourRecs(){const L=S.recipes.filter(r=>r.p&&Object.values(r.p).some(v=>v!==''&&v!=null)).sort((a,b)=>{const on=r=>pourList().some(x=>x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee))?0:1;return on(a)-on(b)||String(a.coffee).localeCompare(String(b.coffee))});
   if(!L.length)return '<p class="meta">No pourover recipes yet. Open Recipes and fill in the Pourover part, or tap “+ Add one”.</p>';
@@ -2180,7 +2204,12 @@ function pourReadyAlert(o){pourBeep(3);setTimeout(()=>pourBeep(2),700);if(naviga
 function pourPatch(b){const live=b.querySelector('#polive');if(!live||!POMODE)return false;const A=pourActive();if(POMODE==='sell')pourReadyCheck();
   if(POMODE==='brew'){if(PSEEN){const nw=A.filter(o=>o.status==='new'&&!PSEEN.has(o.id));if(nw.length){nw.forEach(o=>{PFRESH.add(o.id);setTimeout(()=>{PFRESH.delete(o.id);const el=document.querySelector(`[data-tid="${o.id}"]`);if(el)el.classList.remove('fresh')},6000)});pourBeep(3);if(navigator.vibrate)navigator.vibrate([90,60,90])}}PSEEN=new Set(pourToday().map(o=>o.id))}
   live.innerHTML=pourLive();const rc=b.querySelector('#porecs');if(rc)rc.innerHTML=pourRecs();return true}
-setInterval(()=>{if(route!=='pour')return;document.querySelectorAll('[data-since]').forEach(t=>t.textContent=ago(t.dataset.since));if(PT.run)ptDraw()},1000);
+/* Keep the screen awake on the pourover pages (brewing/selling tablets during the event) */
+let WL=null,WLbusy=false;async function poWake(){const want=(route==='pour'||route==='ek43')&&document.visibilityState==='visible';
+  if(want&&!WL&&!WLbusy&&navigator.wakeLock){WLbusy=true;try{WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}catch(_){}WLbusy=false}
+  else if(!want&&WL){try{await WL.release()}catch(_){}WL=null}}
+document.addEventListener('visibilitychange',poWake);document.addEventListener('pointerdown',()=>{if(!WL)poWake()},{passive:true});addEventListener('hashchange',()=>setTimeout(poWake,50));setInterval(poWake,5000);
+setInterval(()=>{if(route!=='pour')return;document.querySelectorAll('[data-since]').forEach(t=>t.textContent=ago(t.dataset.since));document.querySelectorAll('.poticket[data-at]').forEach(t=>{const c=poSlow({status:t.dataset.st,at:t.dataset.at}).trim();t.classList.toggle('slow',c==='slow');t.classList.toggle('slow2',c==='slow2')});if(PT.run)ptDraw()},1000);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-po]');if(!b)return;const a=b.dataset.po,id=b.dataset.id;
   if(a==='mode'){POMODE=b.dataset.v;try{localStorage.setItem('sloth-pourmode',POMODE)}catch(_){}PSEEN=POMODE==='brew'?new Set(pourToday().map(o=>o.id)):null;PRDY=null;pourBeep(0);if(POMODE==='sell'){pourReadyCheck();try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(_){}}shell();return}
   if(a==='sound'){PSOUND=!PSOUND;try{localStorage.setItem('sloth-poursound',PSOUND?'1':'0')}catch(_){}b.textContent=PSOUND?'Sound on':'Sound off';b.setAttribute('aria-pressed',PSOUND);if(PSOUND)pourBeep(1);return}
@@ -2193,6 +2222,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-po]'
   if(a==='use'){const r=find('recipes',id);if(r)pcLoad(r.p,POURG,tidy(r.coffee));return}
   if(a==='cups'){PC.dose=POURG;pcSync('');return}
   if(a==='dz'){const f=$('#frm'),cu=b.dataset.v==='custom';f.querySelectorAll('[data-po="dz"]').forEach(x=>x.classList.toggle('on',x===b));f.querySelector('.podzc').hidden=!cu;const i=f.elements['ps-dose'];if(cu){i.focus();i.select()}else i.value=POURG;pourSellSum();return}
+  if(a==='ek'){openForm('stock',b.dataset.id);setTimeout(()=>{const i=FE().ek;if(i){i.scrollIntoView({block:'center'});i.focus()}},60);return}
   if(a==='lock'){PC.lock=!PC.lock;const t=$('#potools');if(t){const sc=scrollY;t.innerHTML=pourTools();ptDraw();scrollTo(0,sc)}return}
   if(a==='tgo'){if(PT.run){PT.acc=ptNow();PT.run=false}else{PT.start=Date.now();PT.run=true;if(!PT.acc){PT.step=-1;pourBeep(0)}}ptDraw();return}
   if(a==='treset'){PT={start:0,run:false,acc:0,step:-1};ptDraw();return}});
@@ -2223,13 +2253,13 @@ async function pourVoid(id,quiet){const o=find('pourorders',id);if(!o||o.status=
 /* ---------- EK43 grind guide ---------- */
 /* Starting points for a stock EK43 (98 mm burrs, 0–16 dial). The dial is only a scale: where "0" sits depends on how the burrs were zeroed, so each café saves its own numbers. */
 const EK=[
- {k:'turkish',m:'Turkish',r:[4,5],g:'Extra fine, like flour',dose:'7–10 g per 70–90 ml',t:'Boil 2–3 times on the heat',ratio:'about 1:10'},
- {k:'espresso',m:'Espresso',r:[5,7],g:'Fine, like icing sugar',dose:'18 g in',t:'25–32 s',ratio:'1:2 to 1:2.5'},
- {k:'moka',m:'Moka pot',r:[7.5,9.5],g:'Fine-medium, like table salt',dose:'Fill the basket level, don’t tamp',t:'Off the heat as it starts to sputter',ratio:'about 1:7'},
- {k:'aeropress',m:'AeroPress',r:[9,12],g:'Medium-fine',dose:'15–18 g',t:'1:30–2:30 total',ratio:'1:12 to 1:16'},
- {k:'switch',m:'V60 Switch (our method)',r:[12.5,14],g:'Medium',dose:POURG+' g',t:'about 3:00',ratio:'1:16',own:1},
- {k:'v60',m:'V60',r:[12,14],g:'Medium, like sand',dose:POURG+' g',t:'2:30–3:30',ratio:'1:15 to 1:17'},
- {k:'kalita',m:'Kalita Wave',r:[12.5,14.5],g:'Medium',dose:POURG+'–20 g',t:'3:00–4:00',ratio:'1:15 to 1:17'},
+ {k:'turkish',m:'Turkish',r:[0,0.5],g:'Extra fine, like flour',dose:'7–10 g per 70–90 ml',t:'Boil 2–3 times on the heat',ratio:'about 1:10'},
+ {k:'espresso',m:'Espresso',r:[0.3,1.5],cn:'Our decaf espresso is about 0.7',g:'Fine, like icing sugar',dose:'18 g in',t:'25–32 s',ratio:'1:2 to 1:2.5'},
+ {k:'moka',m:'Moka pot',r:[3,5.5],g:'Fine-medium, like table salt',dose:'Fill the basket level, don’t tamp',t:'Off the heat as it starts to sputter',ratio:'about 1:7'},
+ {k:'aeropress',m:'AeroPress',r:[5.5,11],g:'Medium-fine',dose:'15–18 g',t:'1:30–2:30 total',ratio:'1:12 to 1:16'},
+ {k:'switch',m:'V60 Switch (our method)',r:[11.5,13.5],g:'Medium',dose:POURG+' g',t:'about 3:00',ratio:'1:16',own:1},
+ {k:'v60',m:'V60',r:[11,13.5],g:'Medium, like sand',dose:POURG+' g',t:'2:30–3:30',ratio:'1:15 to 1:17'},
+ {k:'kalita',m:'Kalita Wave',r:[12,14],g:'Medium',dose:POURG+'–20 g',t:'3:00–4:00',ratio:'1:15 to 1:17'},
  {k:'chemex',m:'Chemex',r:[13.5,15.5],g:'Medium-coarse',dose:'30–40 g',t:'4:00–5:30',ratio:'1:15 to 1:17'},
  {k:'batch',m:'Batch brew',r:[13.5,15],cafe:1,g:'Medium',dose:'about 60 g per litre',t:'4:00–6:00, depends on the brewer',ratio:'about 1:16.5'},
  {k:'cupping',m:'Cupping',r:[13.5,15],g:'Medium-coarse',dose:'8.25 g per 150 ml',t:'Break the crust at 4:00, water 93 °C',ratio:'1:18.2 (SCA cupping)'},
@@ -2238,23 +2268,23 @@ const EK=[
 let EKSEL='switch';
 const ekR=m=>m.r[0]===m.r[1]?String(m.r[0]):m.r[0]+'–'+m.r[1];
 const ekOurs=k=>{const v=(S.settings.ek43||{})[k];return v===''||v==null?null:Number(v)};
-function ekDial(m){const c=150,R=118,pt=(v,r)=>{const a=(v/16.8)*2*Math.PI-Math.PI/2;return [c+r*Math.cos(a),c+r*Math.sin(a)]},ours=ekOurs(m.k);let ticks='';
+function ekDial(m){const EKA0=ekOurs(m.k),EKA=(EKV!=null?EKV:(EKA0??(m.r[0]+m.r[1])/2))/16.8*360,c=150,R=118,pt=(v,r)=>{const a=(v/16.8)*2*Math.PI-Math.PI/2;return [c+r*Math.cos(a),c+r*Math.sin(a)]},ours=ekOurs(m.k);let ticks='';
   for(let i=0;i<=16*10;i++){const v=i/10;if(v>16.5)break;const big=i%10===0,mid=i%5===0,[x0,y0]=pt(v,R),[x1,y1]=pt(v,R-(big?16:mid?10:6));ticks+=`<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" class="${big?'b':mid?'m':''}"/>`}
-  const nums=Array.from({length:17},(_,i)=>{const [x,y]=pt(i,R-32);return `<text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}">${i}</text>`}).join('');
+  const nums=Array.from({length:17},(_,i)=>{const [x,y]=pt(i,R-32);return `<text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" style="transform-origin:${x.toFixed(1)}px ${y.toFixed(1)}px;transform:rotate(${(EKA).toFixed(2)}deg)">${i}</text>`}).join('');
   const arc=(a,b,r)=>{const [x0,y0]=pt(a,r),[x1,y1]=pt(b,r),large=(b-a)/16.8>.5?1:0;return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`};
   const v0=EKV!=null?EKV:(ours??(m.r[0]+m.r[1])/2);
   return `<svg class="ekdial" viewBox="0 0 300 300" role="slider" tabindex="0" aria-label="EK43 dial. Drag to turn" aria-valuemin="0" aria-valuemax="16" aria-valuenow="${r1(v0)}"><circle cx="150" cy="150" r="${R+12}" class="ekring"/><g class="ekface" style="transform:rotate(${(-v0/16.8*360).toFixed(2)}deg)"><g class="ekticks">${ticks}</g><path d="${arc(m.r[0]-(m.r[0]===m.r[1]?.15:0),m.r[1]+(m.r[0]===m.r[1]?.15:0),R+6)}" class="ekarc"/><g class="eknums">${nums}</g>${ours!=null?(()=>{const [ox,oy]=pt(ours,R+6);return `<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="7" class="ekours"/>`})():''}</g>
    <path d="M141 2h18l-9 15z" class="ekptr"/><circle cx="150" cy="150" r="54" class="ekcap"/><text x="150" y="160" class="ekval">${r1(v0)}</text><text x="150" y="182" class="ekhint">drag to turn</text></svg>`}
 let EKV=null;
 const ekFits=v=>EK.filter(x=>v>=x.r[0]-1e-9&&v<=x.r[1]+1e-9);
-function ekSentence(m,ours){if(EKV==null)return `Set <b class="pobox hot">${ours!=null?r1(ours):ekR(m)}</b> for <b class="pobox">${esc(m.m)}</b><small class="eksrc">${ours!=null?'Our saved setting':m.cafe?'Our café’s setting':'Estimate, based on our batch and cold brew settings'}</small>`;
+function ekSentence(m,ours){if(EKV==null)return `Set <b class="pobox hot">${ours!=null?r1(ours):ekR(m)}</b> for <b class="pobox">${esc(m.m.replace(' (our method)',''))}</b><small class="eksrc">${ours!=null?'Our saved setting':m.cafe?'Our café’s setting':m.cn?m.cn+'. The range is an estimate':'Estimate, based on our café’s own settings'}</small>`;
   const f=ekFits(EKV);return `Setting <b class="pobox hot">${r1(EKV)}</b> ${f.length?`suits <b class="pobox">${f.map(x=>esc(x.m.replace(' (our method)',''))).join(', ')}</b>`:`<span class="ekmiss">sits between methods</span>`}`}
 /* Haptics: Android vibrates; iOS Safari (18+) gives a tick when a switch checkbox is toggled via its label */
 const ekTick=(()=>{let lbl,last=0;return ()=>{const n=performance.now();if(n-last<28)return;last=n;
   if(navigator.vibrate){try{navigator.vibrate(6)}catch(_){}return}
   if(!lbl){lbl=document.createElement('label');lbl.setAttribute('aria-hidden','true');lbl.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0';lbl.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.append(lbl)}lbl.click()}})();
 function ekSet(v,snap){const svg=$('.ekdial');if(!svg)return;v=Math.max(0,Math.min(16,v));const q=Math.round(v*10)/10,prev=EKV;EKV=snap?q:v;
-  svg.querySelector('.ekface').style.transform=`rotate(${(-EKV/16.8*360).toFixed(2)}deg)`;svg.querySelector('.ekval').textContent=r1(q);svg.setAttribute('aria-valuenow',r1(q));
+  const fa=-EKV/16.8*360;svg.querySelector('.ekface').style.transform=`rotate(${fa.toFixed(2)}deg)`;svg.querySelectorAll('.eknums text').forEach(t=>t.style.transform=`rotate(${(-fa).toFixed(2)}deg)`);svg.querySelector('.ekval').textContent=r1(q);svg.setAttribute('aria-valuenow',r1(q));
   if(prev==null||Math.round(prev*10)!==Math.round(v*10)){ekTick();const m=EK.find(x=>x.k===EKSEL)||EK[0];const se=$('#eksent');if(se){const keep=EKV;EKV=q;se.innerHTML=ekSentence(m,ekOurs(m.k));EKV=keep}
     const fit=new Set(ekFits(q).map(x=>x.k));document.querySelectorAll('.ekrow').forEach(r=>r.classList.toggle('fit',fit.has(r.dataset.v)));const inp=$('#ek-ours');if(inp)inp.value=r1(q)}}
 (()=>{let d=null;const ang=(e,svg)=>{const b=svg.getBoundingClientRect();return Math.atan2(e.clientY-(b.top+b.height/2),e.clientX-(b.left+b.width/2))*180/Math.PI};
@@ -2269,7 +2299,7 @@ function vEk43(){const m=EK.find(x=>x.k===EKSEL)||EK[0],ours=ekOurs(m.k);
    <p class="eksent" id="eksent">${ekSentence(m,ours)}</p>
    <div class="ekfacts"><div><span>Grind</span><b>${esc(m.g)}</b></div><div><span>Dose</span><b>${esc(m.dose)}</b></div><div><span>Ratio</span><b>${esc(m.ratio)}</b></div><div><span>Time</span><b>${esc(m.t)}</b></div></div>
    <label class="ekours"><span>Our setting on this EK43</span><input id="ek-ours" type="number" inputmode="decimal" min="0" max="16" step="0.1" value="${ours??''}" placeholder="${ekR(m)}"><button type="button" class="btn sm" data-ek="save">Save</button></label></section>
-   <section><h2 class="sec">Brew methods</h2><div class="eklist">${EK.map(x=>{const o=ekOurs(x.k);return `<button type="button" class="ekrow ${x.k===m.k?'on':''} ${EKV!=null&&ekFits(Math.round(EKV*10)/10).includes(x)?'fit':''}" data-ek="pick" data-v="${x.k}"><b>${esc(x.m)}</b><span class="ekr">${ekR(x)}</span>${x.cafe&&ekOurs(x.k)==null?'<span class="ekc">ours</span>':''}${o!=null?`<span class="eko">ours ${r1(o)}</span>`:''}</button>`}).join('')}</div>
+   <section><h2 class="sec">Brew methods</h2><div class="eklist">${EK.map(x=>{const o=ekOurs(x.k);return `<button type="button" class="ekrow ${x.k===m.k?'on':''} ${EKV!=null&&ekFits(Math.round(EKV*10)/10).includes(x)?'fit':''}" data-ek="pick" data-v="${x.k}"><b>${esc(x.m)}</b><span class="ekr">${ekR(x)}</span>${o!=null?`<span class="eko">ours ${r1(o)}</span>`:''}</button>`}).join('')}</div>
    <h2 class="sec tsec">Dialling in</h2><ol class="eksteps">
     <li><b>Weigh the beans first.</b> The EK43 is used as a single-dose grinder here: weigh the dose, then grind it all.</li>
     <li><b>Turn the dial with the motor running,</b> especially when going finer, so beans aren’t trapped between the burrs.</li>
@@ -2277,7 +2307,7 @@ function vEk43(){const m=EK.find(x=>x.k===EKSEL)||EK[0],ours=ekOurs(m.k);
     <li><b>Knock the chute</b> after each dose to clear the last grounds.</li>
     <li><b>Taste, then move in small steps:</b> sour, thin or fast → go finer; bitter, dry or slow to drain → go coarser. About 0.25–0.5 on the dial for filter, 0.1–0.2 for espresso.</li>
     <li><b>Save it.</b> When a coffee tastes right, save the number above so everyone starts from it.</li></ol>
-   <p class="meta">Batch brew (13.5–15) and cold brew (16) are the café’s own settings on this EK43. The other ranges are estimates worked out from them: our dial reads about 4 coarser than the generic guides, because where zero sits depends on how the burrs were calibrated. Treat espresso and Turkish especially as a place to start, and save the number that tastes right so everyone starts from it.</p></section></div>`}
+   <p class="meta">These ranges are for our full-size EK43 (98 mm burrs, 0 finest to 16 coarsest; older EK43s have a 1–11 scale). The dial is stepless, so any point between the marks works. They are built around our own numbers: decaf espresso about 0.7, batch brew 13.5–15 and cold brew 16. Everything else is an estimate between those, because where zero sits depends on how the burrs were calibrated. Save the number that tastes right so everyone starts from it.</p></section></div>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-ek]');if(!b)return;if(b.dataset.ek==='pick'){EKSEL=b.dataset.v;EKV=null;body();const pn=$('.ekpanel');if(pn&&pn.getBoundingClientRect().top<0)pn.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
   if(b.dataset.ek==='save'){const v=$('#ek-ours').value.trim(),n=v===''?'':Math.max(0,Math.min(16,Number(v)));if(v!==''&&isNaN(n)){toast('Type a number from 0 to 16');return}const ek={...(S.settings.ek43||{}),[EKSEL]:n};if(await put('settings','main',{...S.settings,ek43:ek})){S.settings.ek43=ek;body();toast(n===''?'Cleared':'Saved for everyone')}}});
 
