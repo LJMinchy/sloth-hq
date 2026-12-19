@@ -707,7 +707,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(max-width:600px) and (prefers-reduced-motion:reduce){#nav .glass{transition:none}#nav .glass.go{animation:none}}
 @media(max-width:600px) and (prefers-color-scheme:light){html:not([data-theme=dark]) #nav{background:color-mix(in srgb,#1d2740 72%,transparent)}}
 .ekwrap{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));align-items:start}
-.ekpanel{background:#0f1626;border:1px solid #f0e3d51f;color:#f0e3d5;border-radius:20px;padding:20px clamp(14px,4vw,26px) 22px;--box:#26314d;--hot:#4a2a30;--acc:#e9c98f;position:sticky;top:12px}
+.ekpanel{background:#0f1626;border:1px solid #f0e3d51f;color:#f0e3d5;border-radius:20px;padding:20px clamp(14px,4vw,26px) 22px;--box:#26314d;--hot:#4a2a30;--acc:#e9c98f}
+@media (min-width:960px) and (min-height:760px){.ekpanel{position:sticky;top:12px}}
 .ekdialbox{max-width:340px;margin:0 auto}.ekdial{width:100%;height:auto;display:block}
 .ekring{fill:none;stroke:#f0e3d50f;stroke-width:24}.ekticks line{stroke:#f0e3d555;stroke-width:1}.ekticks line.m{stroke:#f0e3d588;stroke-width:1.4}.ekticks line.b{stroke:#f0e3d5cc;stroke-width:2.4}
 .eknums text{fill:#f0e3d5;font:700 13px Inter,sans-serif;text-anchor:middle}.ekarc{fill:none;stroke:var(--acc);stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 6px #e9c98f88)}
