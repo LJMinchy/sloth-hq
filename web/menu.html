@@ -42,7 +42,10 @@ function render(){if(APPMODE&&location.hash!=='#passport'&&!/^#p=/.test(location
     guests:now.map(g=>({brew:g.brew||'espresso',label:snap.filter?lab(g.brew)+' guest':'On guest now',coffee:g.coffee,roaster:g.roaster,place:g.place,origin:g.origin,varietal:g.varietal,process:g.process,notes:g.notes,end:g.end,bags:(g.bags||[]).map(x=>[x.size||'bag',x.price].filter(Boolean).join(' ')),rate:rateBox(g)})),
     next:next.map(g=>({label:snap.filter?lab(g.brew):'',coffee:g.coffee,roaster:g.roaster,from:nice(g.start)}))});addReminders(next);
   const n=Object.keys(PP.stamps).length,grid=document.querySelector('#m .mgrid');
-  if(grid)grid.insertAdjacentHTML('afterend',`<a class="ppbtn" href="#passport">${PPLOGO}<span><b>${PP.name?'Welcome back, '+esc(PP.name):'Your coffee passport'}</b><small>${PP.name?'Your coffee passport · ':''}${n?esc(rankOf(xpNow()).name)+' · '+n+(n===1?' coffee':' coffees')+' stamped so far':'Collect a stamp for every guest you try'}</small></span></a>`)}
+  if(grid)grid.insertAdjacentHTML('afterend',`<a class="ppbtn" href="#passport">${PPLOGO}<span><b>${PP.name?'Welcome back, '+esc(PP.name):'Your coffee passport'}</b><small>${PP.name?'Your coffee passport · ':''}${n?esc(rankOf(xpNow()).name)+' · '+n+(n===1?' coffee':' coffees')+' stamped so far':'Collect a stamp for every guest you try'}</small></span></a>`)
+  const P=(snap.pour||[]).filter(x=>x&&x.id),pb=document.querySelector('#m .wv2>.ppbtn');
+  if(P.length&&pb){const cols=[...new Set(P.flatMap(x=>window.flavourNotes(x.notes).map(window.flavourColor)))].slice(0,8);
+    pb.insertAdjacentHTML('afterend',`<a class="pourlink" href="menu.html?pour" style="--spec:linear-gradient(90deg,${window.flavourGrad(cols)})">${window.brewIcon('filter','plic')}<span><b>Pourover menu</b><small>${P.length===1?'One coffee':P.length+' coffees'} brewed by hand, one cup at a time</small></span><svg class="plgo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`)}}
 const voted=id=>{try{return localStorage.getItem('sloth-vote-'+id)}catch(_){return null}};
 const UNDO_MS=15*60*1000,undoInfo=id=>{try{const o=JSON.parse(localStorage.getItem('sloth-undo-'+id)||'null');return o&&Date.now()-o.at<UNDO_MS?o:null}catch(_){return null}};
 const commented=id=>{try{return localStorage.getItem('sloth-cmt-'+id)}catch(_){return null}};
@@ -146,6 +149,7 @@ const BADGES=[
  ['rare','🦄','Unicorn Hunter','Try a rare varietal like Sidra, Pink Bourbon, Wush Wush or Pacamara',L=>[L.some(x=>/sidra|pink bourbon|wush|pacamara|laurina|eugenioides|sudan rume|maragogyp|mokka/i.test(x.v))?1:0,1]],
  ['decaf','🌜','Decaf Detective','Try a decaf guest',L=>[L.some(x=>/decaf|swiss water|sugar ?cane|mountain water/i.test([x.c,x.p,x.n].join(' ')))?1:0,1]],
  ['fruit','🍒','Fruit Salad','Try 3 coffees with fruity tasting notes',L=>[L.filter(x=>/berr|cherr|apple|peach|plum|citrus|lemon|lime|orange|grape|mango|papaya|pineapple|tropical|apricot|currant|fruit|melon|lychee|passion/i.test(x.n)).length,3]],
+ ['zest','🍋','Zest Quest','Try 3 coffees with citrus tasting notes',L=>[L.filter(x=>/citrus|lemon|lime|orange(?! blossom)|grapefruit|bergamot|mandarin|yuzu|clementine|tangerine|satsuma|kumquat|marmalade/i.test(x.n)).length,3]],
  ['choc','🍫','Chocoholic','Try 3 coffees with chocolatey tasting notes',L=>[L.filter(x=>/choc|cocoa|cacao|brownie|fudge/i.test(x.n)).length,3]],
  ['flavours','🎨','Flavour Wheel','Taste 15 different tasting notes',L=>[uniq(L,'n').length,15]],
  ['love10','🥰','Easy to Please','Love 10 guest coffees',L=>[L.filter(x=>x.vote==='up').length,10]],
@@ -391,7 +395,8 @@ function countrySheet(c){if(document.querySelector('.ccwrap'))return;const cl=wi
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('.ppmap g[data-c]');if(!g)return;const c=g.dataset.c;g.classList.add('tap');setTimeout(()=>g.classList.remove('tap'),500);countrySheet(c)});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.f==='map'&&d.open)d.querySelectorAll('.ppmapsc').forEach(m=>{if(!m.dataset.c){m.dataset.c=1;m.scrollLeft=(m.scrollWidth-m.clientWidth)*.5}})},true);const CONTOPEN=new Set();document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('ppcont'))d.open?CONTOPEN.add(d.dataset.c):CONTOPEN.delete(d.dataset.c)},true);
 /* Taste profile: groups tasting notes into families */
-const FAM=[['fruity','Fruity','🍓',/berr|strawb|blueb|raspb|cherr|plum|grape|apple|pear|stone ?fruit|peach|apricot|nectarine|tropical|mango|pineapple|passion|fruit|citrus|lemon|lime|orange(?! blossom)|grapefruit|bergamot|currant|cranberr|fig|date|raisin|lychee|melon|papaya|guava|kiwi|rhubarb|jam|pomegranate|tamarind/],
+const FAM=[['citrus','Citrus','🍋',/lemon|lime|orange(?! blossom)|grapefruit|bergamot|mandarin|citrus|citric|yuzu|clementine|tangerine|satsuma|kumquat|pomelo|marmalade|zest/],
+ ['fruity','Fruity','🍓',/berr|strawb|blueb|raspb|cherr|plum|grape|apple|pear|stone ?fruit|peach|apricot|nectarine|tropical|mango|pineapple|passion|fruit|currant|cranberr|fig|date|raisin|lychee|melon|papaya|guava|kiwi|rhubarb|jam|pomegranate|tamarind/],
  ['floral','Floral & tea','🌸',/floral|jasmine|rose|hibiscus|lavender|elderflower|honeysuckle|violet|blossom|chamomile|\btea\b|earl grey/],
  ['choc','Chocolatey','🍫',/chocolate|cocoa|cacao|mocha|fudge|brownie/],
  ['sweet','Caramel','🍯',/caramel|toffee|honey|sugar|molasses|syrup|maple|butterscotch|panela|vanilla|marzipan|candy|treacle|dulce|cane/],
@@ -431,17 +436,9 @@ function tasteChoices(id,notes){const key='sloth-tchoice2-'+id;try{const c=JSON.
   const words=new Set(rl.join(' ').split(/\s+/));const dec=TPOOL.filter(p=>!rl.some(r=>r.includes(p.toLowerCase())||p.toLowerCase().includes(r))&&!p.toLowerCase().split(' ').some(w=>words.has(w)));
   const far=dec.filter(p=>!fams.has(famOf(p))),near=dec.filter(p=>fams.has(famOf(p)));const pick=a=>a.splice(Math.floor(Math.random()*a.length),1)[0];const D=[];while(D.length<12-real.length&&(far.length||near.length))D.push(pick(D.length%3===2&&near.length?near:far.length?far:near));
   const all=[...real,...D].sort(()=>Math.random()-.5),o={all,real};try{localStorage.setItem(key,JSON.stringify(o))}catch(_){}return o}
-/* Our own tasting wheel: 8 families, tap one to see its flavours */
-const WHEEL=[
- ['fruity','Fruity','#e07070',[['Berries',['Strawberry','Raspberry','Blueberry','Blackberry','Blackcurrant','Cranberry']],['Stone fruit',['Peach','Apricot','Nectarine','Cherry','Plum']],['Citrus',['Lemon','Lime','Orange','Grapefruit','Bergamot','Mandarin']],['Tropical',['Mango','Pineapple','Passion fruit','Lychee','Papaya','Guava']],['Orchard & dried',['Red apple','Green apple','Pear','Grape','Raisin','Fig','Date']]]],
- ['floral','Floral','#c792d8',[['',['Jasmine','Rose','Hibiscus','Orange blossom','Lavender','Elderflower','Chamomile','Black tea']]]],
- ['sweet','Sweet','#e8b551',[['',['Caramel','Toffee','Honey','Brown sugar','Maple syrup','Molasses','Vanilla','Marzipan','Butterscotch']]]],
- ['choc','Choc & nut','#b07f5c',[['Chocolate',['Milk chocolate','Dark chocolate','Cocoa','Fudge']],['Nuts',['Almond','Hazelnut','Walnut','Pecan','Peanut','Praline']]]],
- ['spice','Spice','#db8a55',[['',['Cinnamon','Clove','Nutmeg','Cardamom','Ginger','Black pepper','Anise']]]],
- ['roast','Roasty','#9a8a7c',[['',['Toast','Malt','Cereal','Biscuit','Smoke','Tobacco','Cedar']]]],
- ['green','Green','#84b870',[['',['Fresh herbs','Green tea','Grass','Cucumber','Tomato','Green pepper']]]],
- ['boozy','Boozy','#b0577f',[['',['Red wine','White wine','Rum','Whisky','Brandy','Cola','Fermented']]]]];
-const WF={fruity:'fruity',floral:'floral',sweet:'sweet',choc:'choc',nutty:'choc',spice:'spice'};
+/* Our own tasting wheel (shared with HQ, in menu-ui.js): 9 families, tap one to see its flavours */
+const WHEEL=window.FLAVOUR_WHEEL;
+const WF={citrus:'citrus',fruity:'fruity',floral:'floral',sweet:'sweet',choc:'choc',nutty:'choc',spice:'spice'};
 function wheelFam(n){const l=n.toLowerCase();for(const w of WHEEL)for(const g of w[3])if(g[1].some(x=>x.toLowerCase()===l))return w[0];
   if(/toast|malt|cereal|biscuit|smok|tobacco|cedar|wood|roast|graham|bread/.test(l))return 'roast';if(/herb|grass|green|cucumber|tomato|vegetal|pea\b|savou?ry/.test(l))return 'green';if(/wine|rum|whisk|brandy|liquor|boozy|ferment|cola|kombucha/.test(l))return 'boozy';return WF[famOf(n)]||'fruity'}
 function wheelGroups(id,g){const C=tasteChoices(id,g.notes),have=new Set();WHEEL.forEach(w=>w[3].forEach(x=>x[1].forEach(n=>have.add(n.toLowerCase()))));

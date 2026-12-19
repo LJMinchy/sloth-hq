@@ -8,7 +8,8 @@ window.brewIcon=(b,cls)=>{b=b==='filter'?'filter':'espresso';const n=b==='filter
 
 /* Flavour families, same colours as the passport's tasting wheel */
 const FAM=[
- ['#e07070',/berr|strawb|raspb|blueb|blackb|currant|cranb|cherr|plum|apple|pear|grape|raisin|fig|date|peach|apricot|nectar|lemon|lime|orange|grapefruit|bergamot|mandarin|citrus|mango|pineapple|passion|lychee|papaya|guava|tropical|fruit|jam|grenadine|laces|melon|kiwi|pomegran/],
+ ['#d3dc4e',/lemon|lime|orange(?! blossom)|grapefruit|bergamot|mandarin|citrus|citric|yuzu|clementine|tangerine|satsuma|kumquat|pomelo|marmalade|zest/],
+ ['#e07070',/berr|strawb|raspb|blueb|blackb|currant|cranb|cherr|plum|apple|pear|grape|raisin|fig|date|peach|apricot|nectar|mango|pineapple|passion|lychee|papaya|guava|tropical|fruit|jam|grenadine|laces|melon|kiwi|pomegran/],
  ['#c792d8',/jasmine|rose|hibiscus|blossom|lavender|elderflower|chamomile|floral|tea|violet|honeysuckle/],
  ['#e8b551',/caramel|toffee|honey|sugar|maple|molasses|vanilla|marzipan|butterscotch|syrup|sweet|candy|treacle|panela/],
  ['#b07f5c',/choc|cocoa|fudge|almond|hazel|walnut|pecan|peanut|praline|nut|brownie/],
@@ -39,7 +40,8 @@ const WORDS=['No','One','Two','Three','Four','Five'];
 
 /* Shared flavour wheel (passport tasting + HQ cupping sheet) */
 window.FLAVOUR_WHEEL=[
- ['fruity','Fruity','#e07070',[['Berries',['Strawberry','Raspberry','Blueberry','Blackberry','Blackcurrant','Cranberry']],['Stone fruit',['Peach','Apricot','Nectarine','Cherry','Plum']],['Citrus',['Lemon','Lime','Orange','Grapefruit','Bergamot','Mandarin']],['Tropical',['Mango','Pineapple','Passion fruit','Lychee','Papaya','Guava']],['Orchard & dried',['Red apple','Green apple','Pear','Grape','Raisin','Fig','Date']]]],
+ ['fruity','Fruity','#e07070',[['Berries',['Strawberry','Raspberry','Blueberry','Blackberry','Blackcurrant','Cranberry']],['Stone fruit',['Peach','Apricot','Nectarine','Cherry','Plum']],['Tropical',['Mango','Pineapple','Passion fruit','Lychee','Papaya','Guava']],['Orchard & dried',['Red apple','Green apple','Pear','Grape','Raisin','Fig','Date']]]],
+ ['citrus','Citrus','#d3dc4e',[['',['Lemon','Lime','Orange','Blood orange','Grapefruit','Bergamot','Mandarin','Yuzu','Lemon zest']]]],
  ['floral','Floral','#c792d8',[['',['Jasmine','Rose','Hibiscus','Orange blossom','Lavender','Elderflower','Chamomile','Black tea']]]],
  ['sweet','Sweet','#e8b551',[['',['Caramel','Toffee','Honey','Brown sugar','Maple syrup','Molasses','Vanilla','Marzipan','Butterscotch']]]],
  ['choc','Choc & nut','#b07f5c',[['Chocolate',['Milk chocolate','Dark chocolate','Cocoa','Fudge']],['Nuts',['Almond','Hazelnut','Walnut','Pecan','Peanut','Praline']]]],
@@ -66,12 +68,12 @@ window.pourHTML=function(d){
   const head=`<div class="phead"><div class="weye">Brewed by hand, one cup at a time</div><h1>Pourover menu</h1>${I.length?`<p>${I.length===1?'One coffee':(['','','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'][I.length]||I.length)+' coffees'} on the bar. Order by number, or ask us to pick one for you.</p>`:''}</div>`;
   const mood=fams.length>1?`<div class="pmood"><div class="weye">In the mood for</div><div class="pchips" role="group" aria-label="Filter by flavour"><button type="button" data-pf="" class="${fam?'':'on'}" aria-pressed="${!fam}">Anything</button>${fams.map(w=>`<button type="button" data-pf="${w[0]}" style="--c:${w[2]}" class="${fam===w[0]?'on':''}" aria-pressed="${fam===w[0]}"><i></i>${esc(w[1])}</button>`).join('')}</div></div>`:'';
   const card=(g,i)=>{const nl=notesOf(g.notes||''),cols=nl.map(window.flavourColor),co=countryOf(g.origin),hit=window.pourMatch(g,fam);
-    const grad=cols.length?cols.map((c,j)=>`${c} ${(j/cols.length*100).toFixed(0)}% ${((j+1)/cols.length*100).toFixed(0)}%`).join(','):'#e9c98f 0 100%';
+    const grad=window.flavourGrad(cols);
     const facts=[g.origin,g.varietal,g.process].map(clean).filter(Boolean);
-    return `<li class="pcard${hit?'':' dim'}${g.stamped?' got':''}" style="--a:${cols[0]||'#e9c98f'};--spec:linear-gradient(90deg,${grad});--i:${i}" data-pid="${esc(g.id)}">
+    return `<li class="pcard${hit?'':' dim'}${g.out?' sold':''}${g.stamped?' got':''}" style="--a:${cols[0]||'#e9c98f'};--b:${cols[1]||cols[0]||'#e9c98f'};--spec:linear-gradient(90deg,${grad});--i:${i}" data-pid="${esc(g.id)}">
      <div class="pnum" aria-hidden="true">${String(i+1).padStart(2,'0')}</div>
      <div class="pmain"><div class="ptitle"><h2><span class="sr">Number ${i+1}: </span>${esc(clean(g.coffee))}</h2>${g.price?`<span class="pprice">${esc(g.price)}</span>`:''}</div>
-      <p class="wroast">${esc(g.roaster)}${g.place?`<span> · ${esc(g.place)}</span>`:''}</p>
+      <p class="wroast">${esc(g.roaster)}${g.place?`<span> · ${esc(g.place)}</span>`:''}</p>${g.out?'<span class="ptag out">Sold out for today</span>':g.few?`<span class="ptag">Last ${g.few===1?'cup':g.few+' cups'}</span>`:''}
       ${nl.length?`<ul class="wnotes">${nl.map(x=>`<li style="--c:${window.flavourColor(x)}"><i></i>${esc(x)}</li>`).join('')}</ul><div class="wspec" aria-hidden="true"></div>`:''}
       ${facts.length?`<p class="pfacts">${facts.map(esc).join('<span aria-hidden="true"> · </span>')}</p>`:''}
       <details class="pfold"${g.open?' open':''}><summary>${g.stamped?`<span class="pgot">${g.vote==='up'?'♥ Loved it · ':''}In your coffee passport</span>`:'Tried it? Stamp your passport'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>

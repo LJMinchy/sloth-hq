@@ -294,7 +294,7 @@ nav a{display:inline-flex;align-items:center;gap:8px}
 .menu-list button:hover{border-color:var(--ink)}.menu-list b{display:block}.menu-list small{color:var(--mute);font-size:13px}
 .menu-list .ic{width:22px;height:22px}
 @media(max-width:600px){
- #nav{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;display:grid;grid-template-columns:repeat(3,1fr);background:var(--brew);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(0,0,0,.18);gap:4px}
+ #nav{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--brew);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(0,0,0,.18);gap:4px}
  #nav a{flex-direction:column;gap:2px;justify-content:center;border-radius:12px;padding:6px 4px;font-size:12px;min-height:54px;opacity:.7}
  #nav a .ic{width:24px;height:24px}
  #nav a.on{background:#f0e3d51f;color:#f0e3d5;opacity:1}
@@ -601,6 +601,85 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .gname .gloc{display:inline-block;max-width:100%}
 .ssw{margin-bottom:6px}.ssw .ssq{width:100%}.ssl{max-height:260px;overflow-y:auto}.ssl button{align-items:baseline}.ssl small{flex:none;font-size:12px}
 .unitsw{display:inline-flex;margin-left:10px;border:1px solid var(--rule);border-radius:99px;overflow:hidden;vertical-align:middle}.unitsw button{border:0;background:none;color:var(--ink);font:600 12px Inter,sans-serif;padding:3px 10px;min-height:24px;cursor:pointer}.unitsw button.on{background:var(--ink);color:var(--bg)}
+
+/* ===== Pourover portal ===== */
+.poseg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;padding:3px;gap:3px;background:var(--card);margin:0;flex:none}
+.poseg button{border:0;background:transparent;border-radius:9px;min-height:38px;padding:6px 16px;font-weight:600;color:var(--mute)}
+.poseg button.on{background:var(--navy);color:var(--navyink)}
+.pochoose{display:grid;gap:14px;max-width:760px}
+.pochg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.pochg button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:22px 20px;border-radius:16px;border:1px solid var(--line);background:var(--card);transition:transform .15s cubic-bezier(.23,1,.32,1),border-color .2s}
+.pochg button:active{transform:scale(.98)}.pochg button:hover{border-color:var(--ink)}
+.pochg .ic{width:34px;height:34px;margin-bottom:6px}.pochg b{font:700 24px/1.1 var(--disp)}.pochg span{color:var(--mute);font-size:14.5px}
+.postats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+.postats div{flex:1 1 120px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.postats b{display:block;font:800 28px/1.05 var(--disp);font-variant-numeric:tabular-nums}.postats span{font-size:13px;color:var(--mute)}
+.postock{display:flex;gap:8px;overflow-x:auto;margin:0 0 16px;padding-bottom:4px;scrollbar-width:thin}
+.postock>div{flex:none;display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px 8px 8px}
+.postock i,.ponum,.pon{font-style:normal;display:inline-grid;place-items:center;border-radius:50%;font:800 15px var(--disp);font-variant-numeric:tabular-nums;background:var(--navy);color:var(--navyink);flex:none}
+.postock i{width:30px;height:30px}.postock b{display:block;font-size:14px;line-height:1.2}.postock small{font-size:12.5px;color:var(--mute)}
+.postock .low small{color:var(--amber);font-weight:600}.postock .out{opacity:.55}.postock .out small{color:var(--cherry);font-weight:600}
+.pon{width:1.55em;height:1.55em;font-size:.72em;margin-right:.4em;vertical-align:.12em}
+.potiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.potile{position:relative;overflow:hidden;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;text-align:left;padding:18px 16px 22px;border-radius:16px;border:1px solid var(--line);background:var(--card);min-height:104px;transition:transform .12s cubic-bezier(.23,1,.32,1),box-shadow .2s;-webkit-tap-highlight-color:transparent}
+.potile::before{content:'';position:absolute;left:0;right:0;top:0;height:4px;background:var(--spec);background-size:200% 100%;animation:podrift 9s ease-in-out infinite alternate}
+.potile:not(:disabled):active{transform:scale(.97)}.potile:not(:disabled):hover{box-shadow:0 10px 24px -14px #0006}
+.potile .ponum{width:42px;height:42px;font-size:19px}
+.potx{min-width:0}.potx b{display:block;font:700 19px/1.15 var(--disp)}.potx small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
+.podots{display:block;font-size:13px;margin-top:6px;color:var(--ink)}.podots i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin:0 4px 1px 6px}.podots i:first-child{margin-left:0}
+.poleft{text-align:right}.poleft b{display:block;font:800 30px/1 var(--disp);font-variant-numeric:tabular-nums}.poleft small{display:block;font-size:12px;color:var(--mute)}.poleft em{display:block;font-style:normal;font-weight:700;font-size:14px;margin-top:4px}
+.potile.low .poleft b{color:var(--amber)}.potile.out{opacity:.5;cursor:not-allowed}.potile.out .poleft b{font-size:15px;color:var(--cherry)}
+.pobar{position:absolute;left:16px;right:16px;bottom:9px;height:4px;border-radius:99px;background:var(--line);overflow:hidden}.pobar i{display:block;height:100%;background:var(--leaf);border-radius:inherit;transition:width .5s cubic-bezier(.23,1,.32,1)}
+.potile.low .pobar i{background:var(--amber)}
+@keyframes podrift{from{background-position:0% 50%}to{background-position:100% 50%}}
+.potix{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:8px}
+.poticket{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px;border-left:6px solid var(--line)}
+.poticket.s-new{border-left-color:var(--amber)}.poticket.s-brewing{border-left-color:#5a8dd6}.poticket.s-ready{border-left-color:var(--leaf);background:var(--leafbg)}
+.poticket.fresh{animation:poin .6s cubic-bezier(.2,1.2,.4,1) both,poglow 1.6s ease-in-out 3}
+@keyframes poin{from{opacity:0;transform:translateY(-14px) scale(.96)}}
+@keyframes poglow{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--amber) 35%,transparent)}}
+.pohd{display:flex;align-items:center;gap:10px}.potno{font:800 26px/1 var(--disp);font-variant-numeric:tabular-nums}
+.pohd time{margin-left:auto;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.potag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:3px 8px;background:var(--wash)}
+.potag.s-new{background:var(--amberbg);color:var(--amber)}.potag.s-brewing{background:color-mix(in srgb,#5a8dd6 18%,transparent);color:light-dark(#2d5fa8,#9cc0f0)}.potag.s-ready{background:var(--leaf);color:var(--leafbg)}
+.poticket h3{font-size:21px;margin:10px 0 0}.poq{color:var(--cherry)}
+.ponote{margin:6px 0 0;font-size:15px}.porec{margin:8px 0 0;font-size:13.5px;color:var(--mute);border-top:1px dashed var(--line);padding-top:8px}
+.poacts{gap:8px;margin-top:12px}.poacts .btn{flex:1 1 auto}
+.poidle{display:flex;flex-direction:column;gap:4px;padding:26px 20px;border:1px dashed var(--rule);border-radius:12px;text-align:center;margin-bottom:12px}.poidle b{font:700 20px var(--disp)}.poidle span{color:var(--mute);font-size:14px}
+.pofold{margin-top:18px}.pofold summary{cursor:pointer;font-weight:600;padding:8px 0}
+.poqty{display:flex;gap:8px;align-items:center;margin-bottom:14px}.poqty input{width:90px;text-align:center;font:800 26px var(--disp);min-height:52px}.poqty .btn{min-width:56px;min-height:52px;font-size:24px;padding:0}
+.pocups{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 18px}.pocups .chip{min-height:36px;font-size:14px}
+#potools{display:grid;gap:22px;margin-top:26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}
+#potools>section:last-child{grid-column:1/-1}
+/* calculator: a dark brew-bar panel, like the reference screenshot */
+.pocalc{background:#0f1626;border:1px solid #f0e3d51f;color:#f0e3d5;border-radius:20px;padding:22px clamp(16px,4vw,28px) 26px;box-shadow:inset 0 1px 0 #f0e3d51a,0 24px 50px -30px #000a;--box:#26314d;--hot:#4a2a30;--acc:#e9c98f}
+.poeye{text-transform:uppercase;letter-spacing:.18em;font-size:12px;font-weight:600;color:#f0e3d580;text-align:center;margin:4px 0 14px}.poeye span{color:var(--acc);letter-spacing:.06em;text-transform:none;font-size:13px}
+.posent{font:600 clamp(26px,6.4vw,38px)/1.55 var(--disp);letter-spacing:-.01em;margin:0 0 10px}
+.pocalc .pobox{display:inline-block;width:auto;min-height:0;height:auto;box-shadow:none;background:var(--box);color:var(--acc);border:0;border-radius:10px;padding:0 .22em;font:inherit;font-variant-numeric:tabular-nums;line-height:1.3;vertical-align:baseline;-webkit-appearance:none;appearance:none;text-align:center}
+.pocalc .pobox.hot{background:var(--hot)}.pocalc .pobox.u{padding:0 .18em}
+.pocalc input.pobox{width:3ch;-moz-appearance:textfield}.pocalc input.pobox::-webkit-inner-spin-button,.pocalc input.pobox::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.pocalc select.pobox{cursor:pointer;padding:0 .25em}select.pobox option{background:#121a2c;color:#f0e3d5}
+.pobox:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pocalc .pocups{justify-content:center}.pocalc .chip{background:transparent;color:#f0e3d5;border-color:#f0e3d540}.pocalc .chip.on{background:#f0e3d5;color:#121a2c;border-color:#f0e3d5}
+.pord{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center;margin-bottom:6px}
+.pord label>span:first-child{display:block;text-transform:uppercase;letter-spacing:.08em;font-size:14px;margin-bottom:8px}
+.pobw{display:inline-flex;gap:8px;font:600 clamp(30px,8vw,44px)/1.3 var(--disp)}
+.poscale{position:relative;margin:8px auto 0;max-width:420px}
+.poscale svg{display:block;width:100%;height:auto;fill:none;stroke:#d8d8d8;stroke-width:9;stroke-linejoin:round;stroke-linecap:round}
+.poratio{position:absolute;left:0;right:0;top:41%;display:flex;justify-content:center;align-items:center;gap:6px;font:600 clamp(32px,9vw,46px)/1.3 var(--disp)}.poratio b{color:#f0e3d5}
+.polock{position:absolute;right:-6px;bottom:-12px;width:58px;height:58px;border-radius:50%;border:0;background:#26314d;color:#f0e3d5;display:grid;place-items:center;box-shadow:0 6px 18px #0008}
+.polock svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.polock.on{background:var(--acc);color:#121a2c}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.potimer{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.pthd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.ptclock{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:4px 0 12px}
+.ptclock output{font:800 58px/1 var(--disp);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ptsteps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.ptsteps li{display:flex;gap:14px;align-items:baseline;padding:9px 12px;border-radius:10px;transition:background .3s,opacity .3s}
+.ptsteps time{font:700 16px var(--disp);font-variant-numeric:tabular-nums;min-width:3.2em;color:var(--mute)}
+.ptsteps li.done{opacity:.45}.ptsteps li.done span{text-decoration:line-through}
+.ptsteps li.on{background:var(--navy);color:var(--navyink)}.ptsteps li.on time{color:inherit}
+.porecrow{justify-content:space-between}
+@media (prefers-reduced-motion:reduce){.potile::before,.poticket.fresh{animation:none}}
 </style>
 </head>
 <body>
@@ -613,8 +692,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 <div class="toast" id="toast"></div>
 <script>
 {
-const COLS=['roasters','samples','orders','stock','rotation','cups','supplies','recipes','retail','merch','gear','checks'];
-const S={checks:[],gear:[],merch:[],recipes:[],retail:[],supplies:[],cups:[],roasters:[],samples:[],orders:[],stock:[],rotation:[],settings:{}};
+const COLS=['roasters','samples','orders','stock','rotation','cups','supplies','recipes','retail','merch','gear','checks','pourorders'];
+const S={pourorders:[],checks:[],gear:[],merch:[],recipes:[],retail:[],supplies:[],cups:[],roasters:[],samples:[],orders:[],stock:[],rotation:[],settings:{}};
 const got={};let desk=null,db=null,offline=false,user=null,myId='',assets=null,sampler=null;const NAMES={};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -754,6 +833,11 @@ document.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classLi
 new MutationObserver(()=>selSearchAll($('#frm'))).observe(document.getElementById('frm')||document.body,{childList:true,subtree:true});
 /* kg / g switch on weight fields (Add stock, orders): a grams box mirrors the real kg field, so everything is still saved in kg */
 const KGF=['f-kg','f-lowAt'];
+/* weights follow the kg/g switch everywhere (still saved in kg) */
+const inG=()=>{try{return localStorage.getItem('sloth-unit')==='g'}catch(_){return false}};
+const wNum=kg=>inG()?String(Math.round((Number(kg)||0)*1000)):String(+(Number(kg)||0).toFixed(2));
+const wU=()=>inG()?'g':'kg';
+const W=kg=>wNum(kg)+' '+wU();
 function unitSetup(){const f=$('#frm');if(!f||f.dataset.unit)return;const kg=f.querySelector('[name=f-kg]');if(!kg)return;const lab=kg.closest('label');if(!lab||!/kg/i.test(lab.textContent))return;f.dataset.unit=1;
   const sw=document.createElement('span');sw.className='unitsw';sw.setAttribute('role','group');sw.setAttribute('aria-label','Units');sw.innerHTML='<button type="button" data-unit="kg">kg</button><button type="button" data-unit="g">g</button>';lab.querySelector('span').append(sw);
   KGF.forEach(n=>{const k=f.querySelector(`[name="${n}"]`);if(!k)return;const l=k.closest('label');if(n==='f-lowAt'&&!/kg/i.test(l.textContent))return;const g=document.createElement('input');g.type='number';g.step='any';g.min='0';g.inputMode='numeric';g.className='gmirror';g.dataset.for=n;g.setAttribute('aria-label',l.querySelector('span').childNodes[0].textContent.replace(/kg/i,'g').trim());k.after(g)});
@@ -761,7 +845,7 @@ function unitSetup(){const f=$('#frm');if(!f||f.dataset.unit)return;const kg=f.q
 function unitApply(u){const f=$('#frm');f.dataset.u=u;f.querySelectorAll('.unitsw button').forEach(b=>b.classList.toggle('on',b.dataset.unit===u));
   f.querySelectorAll('.gmirror').forEach(g=>{const k=f.querySelector(`[name="${g.dataset.for}"]`),sp=k.closest('label').querySelector('span');if(u==='g'){g.value=k.value===''?'':String(Math.round(Number(k.value)*1000));g.hidden=false;k.hidden=true;g.required=k.required}else{g.hidden=true;k.hidden=false;g.required=false}
     const t=sp.childNodes[0];if(t&&t.nodeType===3)t.textContent=u==='g'?t.textContent.replace(/\(kg\)/i,'(g)').replace(/^Kg /,'Grams ').replace(/Amount \(kg\)/,'Amount (g)'):t.textContent.replace(/\(g\)/,'(kg)').replace(/^Grams /,'Kg ')})}
-document.addEventListener('click',e=>{const b=e.target.closest('#frm .unitsw [data-unit]');if(!b)return;try{localStorage.setItem('sloth-unit',b.dataset.unit)}catch(_){}unitApply(b.dataset.unit)});
+document.addEventListener('click',e=>{const b=e.target.closest('#frm .unitsw [data-unit]');if(!b)return;try{localStorage.setItem('sloth-unit',b.dataset.unit)}catch(_){}unitApply(b.dataset.unit);body()});
 document.addEventListener('input',e=>{const g=e.target;if(!g.classList||!g.classList.contains('gmirror'))return;const k=$('#frm').querySelector(`[name="${g.dataset.for}"]`);k.value=g.value===''?'':String(+(Number(g.value)/1000).toFixed(4));k.dispatchEvent(new Event('input',{bubbles:true}));k.dispatchEvent(new Event('change',{bubbles:true}))});
 new MutationObserver(()=>{const f=$('#frm');if(f&&!f.querySelector('.unitsw'))delete f.dataset.unit;unitSetup()}).observe(document.getElementById('frm')||document.body,{childList:true});
 new MutationObserver(ms=>{const f=$('#frm');if(!f||f.dataset.u!=='g')return;ms.forEach(m=>{const k=m.target;if(KGF.includes(k.name)){const g=f.querySelector(`.gmirror[data-for="${k.name}"]`);if(g&&document.activeElement!==g)g.value=k.value===''?'':String(Math.round(Number(k.value)*1000))}})}).observe(document.getElementById('frm')||document.body,{subtree:true,attributes:true,attributeFilter:['class']});
@@ -969,7 +1053,7 @@ $('#frm').addEventListener('change',e=>{if(e.target.name==='rp-roaster'||e.targe
 $('#frm').addEventListener('input',e=>{if(e.target.name==='ri-location'){const g=regionFor(e.target.value),rs=$('#frm [name=ri-region]');if(g&&rs&&(rs.value===''||rs.dataset.auto)){rs.value=g;rs.dataset.auto=1}}if(e.target.name==='f-location'&&formCtx&&formCtx.col==='roasters'){const g=regionFor(e.target.value),rs=FE().region;if(g&&rs&&(rs.value===''||rs.dataset.auto)){rs.value=g;rs.dataset.auto=1}}if(formCtx&&formCtx.col==='recipe')ratioMsg();if(formCtx&&formCtx.col==='price')priceOut()});
 $('#frm').addEventListener('change',e=>{if(formCtx&&formCtx.col==='price'){if(e.target.name==='p-pick')pricePick();priceOut();return}const n=(e.target.name||'').replace(/^f-/,'');if(n&&formCtx)autoFill(formCtx.col,n)});
 $('#frm').addEventListener('submit',async e=>{
-  e.preventDefault();if(!formCtx)return;if(formCtx.col==='chk'){saveChk(e);return}if(formCtx.col==='cupsheet'){saveCup(e);return}if(formCtx.col==='recipe'){saveRecipe(e);return}if(formCtx.col==='price'){savePrice(e);return}if(formCtx.col==='house'){saveHouse(e);return}if(formCtx.col==='pin'){savePin(e);return}if(formCtx.col==='taste'){saveTaste(e);return}const {col,id}=formCtx,def=F[col];
+  e.preventDefault();if(!formCtx)return;if(formCtx.col==='chk'){saveChk(e);return}if(formCtx.col==='cupsheet'){saveCup(e);return}if(formCtx.col==='recipe'){saveRecipe(e);return}if(formCtx.col==='poursell'){pourSell(e);return}if(formCtx.col==='price'){savePrice(e);return}if(formCtx.col==='house'){saveHouse(e);return}if(formCtx.col==='pin'){savePin(e);return}if(formCtx.col==='taste'){saveTaste(e);return}const {col,id}=formCtx,def=F[col];
   const o=id?{...strip(find(col,id)||{})}:{createdOn:today()};
   for(const f of def.f){if(f.t==='photo')continue;if(f.t==='colours'){o.colours=[0,1].map(i=>{const sl=document.querySelector(`#frm [name=col-${i}]`);return sl&&sl.closest('.cslot').dataset.on==='1'?sl.value:''}).filter(Boolean);continue}if(f.t==='sizes'){const R=[...document.querySelectorAll('#szrows .szrow')].map(r=>[r.querySelector('[name=sz-s]').value.trim(),Math.max(0,Math.round(Number(r.querySelector('[name=sz-q]').value)||0))]).filter(r=>r[0]);o.sizes=R;continue}let x=FE()[f.k].value.trim();if(['coffee','origin','varietal','name','location'].includes(f.k))x=x.replace(/[\s.]+$/,'');if(f.t==='stars')x=Number(x)||'';else if(f.t==='number')x=x===''?'':Number(x);o[f.k]=x}
   if(Array.isArray(o.sizes)&&o.sizes.length){o.qty=o.sizes.reduce((a,r)=>a+r[1],0);o.size=''}
@@ -1050,20 +1134,20 @@ function recipeLines(r){if(!r)return [];const e=r.e||{},f=r.f||{},L=[];
   const es=[e.dose!==''&&e.dose!=null&&e.dose+'g in',e.yield!==''&&e.yield!=null&&e.yield+'g out',e.time!==''&&e.time!=null&&e.time+'s',e.grind&&'grind '+e.grind,e.button&&(e.button==='L'?'left':'right')+' button'+(e.press?(e.press==='long'?', long press':', single tap'):''),!e.button&&e.press&&(e.press==='long'?'long press':'single tap')].filter(Boolean);
   if(es.length)L.push(['Espresso',es.join(' · ')+(Number(e.dose)&&Number(e.yield)?` (1:${(e.yield/e.dose).toFixed(1)})`:'')]);
   const fs=[f.grind&&'grind '+f.grind,f.bloom&&lmh(f.bloom)+' bloom',f.flow&&lmh(f.flow)+' flow',f.temp!==''&&f.temp!=null&&f.temp+'°C'].filter(Boolean);
-  if(fs.length)L.push(['Filter',fs.join(' · ')]);if(r.notes)L.push(['Notes',r.notes]);return L}
+  if(fs.length)L.push(['Filter',fs.join(' · ')]);if(r.p&&Object.values(r.p).some(v=>v!==''&&v!=null))L.push(['Pourover',pourLine(r.p,1)]);if(r.notes)L.push(['Notes',r.notes]);return L}
 const recipeBox=r=>{const L=recipeLines(r);return L.length?`<div class="rec">${L.map(([a,b])=>`<div><b>${a}:</b> ${esc(b)}</div>`).join('')}</div>`:''};
 let recQ='',recF='';
 function vRecipes(){return HEAD._recbar()+'<div id="reclist">'+recList()+'</div>'}
 function recList(){const t=today(),q=recQ.trim().toLowerCase(),has=o=>o&&Object.values(o).some(v=>v!==''&&v!=null);
-  const L=S.recipes.filter(r=>(!q||[r.coffee,rname(r.roasterId),r.notes,(r.e||{}).notes,(r.f||{}).notes].join(' ').toLowerCase().includes(q))&&(!recF||(recF==='e'?has(r.e):recF==='f'?has(r.f):S.rotation.some(g=>g.start<=t&&g.end>=t&&g.roasterId===r.roasterId&&ckey(g.coffee)===ckey(r.coffee))))).sort((a,b)=>String(a.coffee).localeCompare(String(b.coffee)));
+  const L=S.recipes.filter(r=>(!q||[r.coffee,rname(r.roasterId),r.notes,(r.e||{}).notes,(r.f||{}).notes,(r.p||{}).method].join(' ').toLowerCase().includes(q))&&(!recF||(recF==='e'?has(r.e):recF==='f'?has(r.f):recF==='p'?has(r.p):S.rotation.some(g=>g.start<=t&&g.end>=t&&g.roasterId===r.roasterId&&ckey(g.coffee)===ckey(r.coffee))))).sort((a,b)=>String(a.coffee).localeCompare(String(b.coffee)));
   if(!L.length&&S.recipes.length)return '<div class="empty">No recipes match that. Try another word or tap All.</div>';
   if(!L.length)return '<div class="empty">No recipes yet. Tap “+ Add recipe”, or add one from a coffee’s stock card or the guest card on Today.</div>';
   const on=r=>S.rotation.some(g=>g.start<=t&&g.end>=t&&g.roasterId===r.roasterId&&ckey(g.coffee)===ckey(r.coffee));
-  const card=r=>`<details class="card sfold" data-sid="rc${r.id}" ${SOPEN.has('rc'+r.id)||q?'open':''}><summary><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>${esc(tidy(r.coffee))}</h3><span class="row" style="gap:6px;flex:none">${on(r)?'<span class="tag good">On now</span>':''}${has(r.e)?'<span class="tag">Espresso</span>':''}${has(r.f)?'<span class="tag">Filter</span>':''}<svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>${r.changedOn?`<div class="meta">Updated ${nice(r.changedOn)}</div>`:''}</summary>${recipeBox(r)||'<p class="meta">Nothing filled in yet.</p>'}
+  const card=r=>`<details class="card sfold" data-sid="rc${r.id}" ${SOPEN.has('rc'+r.id)||q?'open':''}><summary><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>${esc(tidy(r.coffee))}</h3><span class="row" style="gap:6px;flex:none">${on(r)?'<span class="tag good">On now</span>':''}${has(r.e)?'<span class="tag">Espresso</span>':''}${has(r.f)?'<span class="tag">Filter</span>':''}${has(r.p)?'<span class="tag">Pourover</span>':''}<svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>${r.changedOn?`<div class="meta">Updated ${nice(r.changedOn)}</div>`:''}</summary>${recipeBox(r)||'<p class="meta">Nothing filled in yet.</p>'}
    <div class="acts"><button class="btn ghost sm" data-act="recipe" data-rid="${esc(r.roasterId)}" data-c="${esc(r.coffee)}">Edit</button><button class="btn ghost sm" data-act="recipedel" data-id="${r.id}">Delete</button></div>${who(r)}</details>`;
   const G={};L.forEach(r=>{const k=rname(r.roasterId)||'Unknown roaster';(G[k]=G[k]||[]).push(r)});
   return Object.keys(G).sort((a,b)=>a.localeCompare(b)).map(k=>`<h2 class="sec">${esc(k)} <span class="meta" style="font-size:14px;font-weight:500">${G[k].length}</span></h2><div class="grid" style="margin-bottom:20px">${G[k].map(card).join('')}</div>`).join('')}
-function recipeDlg(rid,coffee,pick){if(!coffee&&!pick){toast('Add the coffee’s name first');return}const r=pick?{}:recipeFor(rid,coffee)||{},e=r.e||{},f=r.f||{};formCtx={col:'recipe',rid,coffee,pick:!!pick,id:r.roasterId===rid?r.id:null};
+function recipeDlg(rid,coffee,pick){if(!coffee&&!pick){toast('Add the coffee’s name first');return}const r=pick?{}:recipeFor(rid,coffee)||{},e=r.e||{},f=r.f||{},pp=r.p||{};formCtx={col:'recipe',rid,coffee,pick:!!pick,id:r.roasterId===rid?r.id:null};
   const num=(n,l,v,ph)=>`<label><span>${l}</span><input name="${n}" type="number" step="any" min="0" inputmode="decimal" value="${esc(v??'')}" placeholder="${ph}"></label>`;
   const t0=today(),cur=S.rotation.find(g=>g.start<=t0&&g.end>=t0&&!recipeFor(g.roasterId,g.coffee)),prid=pick?(cur?cur.roasterId:''):rid;
   $('#frm').innerHTML=`<h2>${pick?'New recipe':'Recipe'}</h2>${pick?`<p class="meta">Pick the coffee, then add the espresso and/or filter dial-in.</p><div class="f2"><label><span>Roaster</span><select name="rp-roaster" required><option value="">Choose…</option>${rOpts().map(([v,l])=>`<option value="${esc(v)}" ${v===prid?'selected':''}>${esc(l)}</option>`).join('')}</select></label><label><span>Coffee</span><input name="rp-coffee" autocomplete="off" list="dl-rpc" required value="${esc(pick&&cur?tidy(cur.coffee):'')}" placeholder="e.g. Halo Beriti"><datalist id="dl-rpc">${DL.coffees(prid).map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label></div>`:`<p class="meta">${esc(coffee)} · ${esc(rname(rid))}. The team sees the latest dial-in on the stock card and the Today page.</p>`}
@@ -1073,13 +1157,17 @@ function recipeDlg(rid,coffee,pick){if(!coffee&&!pick){toast('Add the coffee’s
    <div class="f2"><div><div class="lbl">Strada button</div>${seg('r-ebutton',[['L','Left'],['R','Right']],e.button)}</div><div><div class="lbl">Press</div>${seg('r-epress',[['tap','Single tap'],['long','Long press']],e.press)}</div></div>
    <h3 class="rh">Filter</h3><div class="f2"><label><span>Grind size</span><input name="r-fgrind" autocomplete="off" value="${esc(f.grind??'')}" placeholder="e.g. 22 clicks"></label>${num('r-ftemp','Water temp (°C)',f.temp,'e.g. 94')}</div>
    <div class="f2"><div><div class="lbl">Bloom</div>${seg('r-fbloom',LMH,f.bloom)}</div><div><div class="lbl">Flow rate</div>${seg('r-fflow',LMH,f.flow)}</div></div>
+   <h3 class="rh">Pourover</h3><div class="f2"><label><span>Method</span><select name="r-pmethod"><option value="">Choose…</option>${PMETHODS.map(m=>`<option ${m===pp.method?'selected':''}>${m}</option>`).join('')}</select></label><label><span>Grind size</span><input name="r-pgrind" autocomplete="off" value="${esc(pp.grind??'')}" placeholder="e.g. 24 clicks"></label>
+   ${num('r-pdose','Dose (g)',pp.dose,'16')}${num('r-pwater','Water (g)',pp.water,'e.g. 256')}${num('r-ptemp','Water temp (°C)',pp.temp,'e.g. 94')}${num('r-pbloomg','Bloom water (g)',pp.bloomg,'blank = 3× the dose')}${num('r-pbloomt','Bloom time (seconds)',pp.bloomt,'e.g. 45')}${num('r-ppours','Pours after the bloom',pp.pours,'e.g. 3')}
+   <label><span>Done by (m:ss)</span><input name="r-ptime" autocomplete="off" inputmode="numeric" value="${esc(pp.time??'')}" placeholder="e.g. 3:00"></label></div>
+   <p class="meta" id="pratio" style="margin:-4px 0 10px"></p>
    <label><span>Notes</span><textarea name="r-notes" placeholder="e.g. tastes best a touch coarser in the afternoon">${esc(r.notes||'')}</textarea></label>
    <div class="acts" style="justify-content:space-between"><div>${formCtx.id?`<button type="button" class="btn no" data-act="recipedel" data-id="${formCtx.id}">Delete</button>`:''}</div><div class="row"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">Save recipe</button></div></div>`;
   if(!$('#dlg').open)$('#dlg').showModal();ratioMsg()}
-function ratioMsg(){const el=$('#frm').elements,m=$('#ratio');if(!m)return;const d=Number(el['r-edose'].value),y=Number(el['r-eyield'].value),t=Number(el['r-etime'].value);
+function ratioMsg(){const el=$('#frm').elements,m=$('#ratio');if(!m)return;{const pm=$('#pratio'),d=Number(el['r-pdose'].value)||POURG,w=Number(el['r-pwater'].value);if(pm)pm.textContent=w?`Ratio 1:${(w/d).toFixed(1)}${Number(el['r-pdose'].value)?'':' with '+POURG+' g'}`:''}const d=Number(el['r-edose'].value),y=Number(el['r-eyield'].value),t=Number(el['r-etime'].value);
   m.textContent=d&&y?`Ratio 1:${(y/d).toFixed(1)}${t?', '+(y/t).toFixed(1)+' g a second':''}`:''}
 async function saveRecipe(e){const el=e.target.elements;let {rid,coffee,id}=formCtx;if(formCtx.pick){rid=el['rp-roaster'].value;coffee=el['rp-coffee'].value.trim();if(!rid||!coffee){toast('Pick the roaster and coffee first');return}const ex=recipeFor(rid,coffee);id=ex&&ex.roasterId===rid?ex.id:null}const v=k=>String(el['r-'+k].value||'').trim(),n=k=>v(k)===''?'':Number(v(k));
-  const o={roasterId:rid,coffee,e:{dose:n('edose'),grind:v('egrind'),time:n('etime'),yield:n('eyield'),button:v('ebutton'),press:v('epress')},f:{grind:v('fgrind'),bloom:v('fbloom'),flow:v('fflow'),temp:n('ftemp')},notes:v('notes').slice(0,500),createdOn:(id&&(find('recipes',id)||{}).createdOn)||today()};
+  const o={roasterId:rid,coffee,e:{dose:n('edose'),grind:v('egrind'),time:n('etime'),yield:n('eyield'),button:v('ebutton'),press:v('epress')},f:{grind:v('fgrind'),bloom:v('fbloom'),flow:v('fflow'),temp:n('ftemp')},p:{method:v('pmethod'),grind:v('pgrind'),dose:n('pdose'),water:n('pwater'),temp:n('ptemp'),bloomg:n('pbloomg'),bloomt:n('pbloomt'),pours:n('ppours'),time:v('ptime')},notes:v('notes').slice(0,500),createdOn:(id&&(find('recipes',id)||{}).createdOn)||today()};
   if(await put('recipes',id||uid(),o)){$('#dlg').close();toast('Recipe saved')}}
 
 /* ---------- pricing ---------- */
@@ -1170,7 +1258,7 @@ function deskSetup(){if(!desk)return;
   appSlot()}
 /* ---------- views ---------- */
 const VIEWS=[['today','Needs attention'],['recipes','Recipes'],['roasters','Roasters'],['samples','Samples'],['orders','Orders'],['stock','Stock'],['rotation','Guest calendar'],['cups','HKliving'],['merch','Merch'],['gear','Equipment'],['supplies','Supplies']];
-const GROUPS=[['today','Today',[['today','Needs attention']]],['coffee','Coffee',[['roasters','Roasters'],['samples','Samples'],['orders','Orders'],['rotation','Calendar'],['recipes','Recipes']]],['stock','Stock',[['stock','Coffee & retail'],['merch','Merch'],['gear','Equipment'],['cups','HKliving'],['supplies','Supplies']]]];
+const GROUPS=[['today','Today',[['today','Needs attention']]],['coffee','Coffee',[['roasters','Roasters'],['samples','Samples'],['orders','Orders'],['rotation','Calendar'],['recipes','Recipes']]],['stock','Stock',[['stock','Coffee & retail'],['merch','Merch'],['gear','Equipment'],['cups','HKliving'],['supplies','Supplies']]],['pour','Pourover',[['pour','Pourover portal']]]];
 const lastIn={};
 let route='today',rFilter='all',rSearch='';
 function go(r){location.hash=r}
@@ -1204,8 +1292,8 @@ const glKg=(L)=>L.reduce((a,n)=>a+guestStock(n).reduce((b,x)=>b+(Number(x.kg)||0
 const GLANCE={
  change:{l:'Days until a guest changes',go:'rotation',f:(N,t)=>{const e=N.map(r=>r.end).filter(Boolean).sort()[0];if(!e)return ['–','no guest on'];const d=daysBetween(t,e);return [d<=0?'Today':d+(d===1?' day':' days'),'until a guest changes']}},
  next:{l:'Next guest coming up',go:'rotation',f:(N,t)=>{const r=S.rotation.filter(r=>r.start>t).sort((a,b)=>a.start.localeCompare(b.start))[0];if(!r)return ['–','nothing planned yet'];const d=daysBetween(t,r.start);return [esc(tidy(r.coffee)||'Guest'),'next up, in '+d+(d===1?' day':' days')]}},
- beans:{l:'Guest beans left',go:'stock',f:N=>[+glKg(N).toFixed(1)+' kg','guest beans left']},
- allbeans:{l:'All coffee in stock',go:'stock',f:()=>[+S.stock.reduce((a,x)=>a+(Number(x.kg)||0),0).toFixed(1)+' kg','coffee in stock']},
+ beans:{l:'Guest beans left',go:'stock',f:N=>[inG()?W(glKg(N)):+glKg(N).toFixed(1)+' kg','guest beans left']},
+ allbeans:{l:'All coffee in stock',go:'stock',f:()=>{const k=S.stock.reduce((a,x)=>a+(Number(x.kg)||0),0);return [inG()?W(k):+k.toFixed(1)+' kg','coffee in stock']}},
  loved:{l:'Customer love for today’s guests',go:'',f:N=>{const u=N.reduce((a,r)=>a+(Number(r.up)||0),0),d=N.reduce((a,r)=>a+(Number(r.down)||0),0);return u+d?[Math.round(u/(u+d)*100)+'%',`loved (${u+d} rating${u+d===1?'':'s'})`]:['–','no ratings yet']}},
  comments:{l:'Customer comments on today’s guests',go:'',f:N=>{const n=N.reduce((a,r)=>a+((CMT[r.id]||[]).length),0);return [n,n===1?'customer comment':'customer comments']}},
  samples:{l:'Samples on the go',go:'samples',f:()=>{const n=S.samples.filter(s=>['requested','arrived','cupped'].includes(s.status)).length;return [n,n===1?'sample on the go':'samples on the go']}},
@@ -1307,7 +1395,7 @@ function vToday(){loadCmts();
     if(!n)return `<div class="gcard none"><b>No ${bw==='filter'?'filter':'espresso'} guest on right now</b><button class="btn sm" data-go="rotation" style="margin-top:6px">Plan one</button></div>`;
     const i=shelfInfo('rotation',n.id),bits=[i.origin,i.varietal,i.process].filter(Boolean),st=guestStock(n).reduce((a,x)=>a+(Number(x.kg)||0),0),left=daysBetween(t,n.end);
     const chips=[tidy(i.origin),tidy(i.process)].filter(Boolean),vr=tidy(i.varietal),lowAt=Math.max(0,...guestStock(n).map(x=>Number(x.lowAt)||0)),low=st<=0?'out':st<lowAt?'low':'';
-    const stockTxt=st<=0?'None in stock':+st.toFixed(2)+' kg left',daysTxt=left>0?left+(left===1?' day':' days')+' to go':'Last day';const runN=Math.max(1,daysBetween(n.start,n.end)+1),runD=Math.min(runN,Math.max(1,daysBetween(n.start,t)+1));
+    const stockTxt=st<=0?'None in stock':W(st)+' left',daysTxt=left>0?left+(left===1?' day':' days')+' to go':'Last day';const runN=Math.max(1,daysBetween(n.start,n.end)+1),runD=Math.min(runN,Math.max(1,daysBetween(n.start,t)+1));
     return `<details class="gcard" data-bw="${bw}" ${GOPEN[bw]?'open':''}><summary><div class="gtop"><div class="gname"><h3>${esc(tidy(n.coffee)||'Guest coffee')}</h3><div class="r"><b class="bw">${window.brewIcon?window.brewIcon(bw,'gbi'):''}${bw==='filter'?'Filter':'Espresso'}</b> <span class="gloc">${esc(rname(n.roasterId))}${i.place?` ·</span> <span class="gloc">${esc(i.place)}`:''}</span></div></div>${gStamp(bw,left)}</div>
      <div class="track run" style="--p:${(runD/runN*100).toFixed(1)}%" role="img" aria-label="Day ${runD} of ${runN}, ${daysTxt}"><i></i></div><div class="tlab"><span>Day ${runD} of ${runN}</span><span>${daysTxt} · swap ${nice(addDays(n.end,1))}</span></div>
      <div class="gline"><span class="pill ${low}">${stockTxt}</span><span class="fbc">${ic('up')}${Number(n.up)||0} ${ic('down')}${Number(n.down)||0}</span><span class="gchev">${ic('chev')}</span></div></summary>
@@ -1528,12 +1616,12 @@ function vStock1(){
    return `<details class="card sfold" data-sid="${s.id}" ${SOPEN.has(s.id)?'open':''}><summary><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>${esc(s.coffee)}</h3><span class="row" style="gap:8px;flex:none">${s.pour?'<span class="tag">Pourover</span>':''}${low?'<span class="tag bad">Low</span>':''}<svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
    <div class="meta">${esc(rname(s.roasterId))}${s.roastDate?' · roasted '+nice(s.roastDate):''}${s.pour&&(Number(s.up)||Number(s.down))?` · customers: ${Number(s.up)||0} loved, ${Number(s.down)||0} not for me`:''}</div>
    <div class="meter"><i class="${low?'low':''}" style="width:${pct}%"></i></div>
-   <div class="row" style="justify-content:space-between"><b class="kgbig">${+kg.toFixed(2)}<small>kg</small></b><span class="meta">warns below ${esc(lo)} kg</span></div>${freshTrack(s)}</summary>
+   <div class="row" style="justify-content:space-between"><b class="kgbig">${wNum(kg)}<small>${wU()}</small></b><span class="meta">warns below ${W(lo)}</span></div>${freshTrack(s)}</summary>
    ${[s.origin,s.varietal,s.process&&PLAB(s.process)].filter(Boolean).length?`<div class="meta">${esc([s.origin,s.varietal,s.process&&PLAB(s.process)].filter(Boolean).join(' · '))}</div>`:''}
    ${pic(s)}
-   ${(r=>r?`<div class="fc ${r.by<=addDays(today(),2)?'hot':''}">Using about ${+(r.rate*7).toFixed(1)} kg a week. Runs out around <b>${nice(r.on)}</b>${r.lead?`, so order by <b>${nice(r.by)}</b> (${r.lead}-day lead time)`:''}.</div>`:'<div class="meta" style="margin-top:6px">Tap −1 kg as you open bags and I’ll forecast when it runs out.</div>')(runout(s))}
+   ${(r=>r?`<div class="fc ${r.by<=addDays(today(),2)?'hot':''}">Using about ${inG()?W(r.rate*7):+(r.rate*7).toFixed(1)+' kg'} a week. Runs out around <b>${nice(r.on)}</b>${r.lead?`, so order by <b>${nice(r.by)}</b> (${r.lead}-day lead time)`:''}.</div>`:'<div class="meta" style="margin-top:6px">Tap −1 kg as you open bags and I’ll forecast when it runs out.</div>')(runout(s))}
    ${recipeBox(recipeFor(s.roasterId,s.coffee))}${priceLine(s.roasterId,s.coffee)}
-   <div class="acts"><button class="btn ghost sm" data-act="kg" data-v="-1" data-id="${s.id}" aria-label="Used 1 kg">−1 kg</button><button class="btn ghost sm" data-act="kg" data-v="-0.25" data-id="${s.id}">−250 g</button><button class="btn ghost sm" data-act="kg" data-v="1" data-id="${s.id}">+1 kg</button><button class="btn ghost sm" data-act="recipe" data-rid="${esc(s.roasterId)}" data-c="${esc(s.coffee)}">${recipeFor(s.roasterId,s.coffee)?'Edit recipe':'Add recipe'}</button><button class="btn ghost sm" data-act="shelf" data-col="stock" data-id="${s.id}">Shelf card</button><button class="btn ghost sm" data-act="pourtog" data-id="${s.id}">${s.pour?'Take off pourover menu':'Add to pourover menu'}</button><button class="btn ghost sm" data-act="edit" data-col="stock" data-id="${s.id}">Edit</button>${kg<=0.3?`<button class="btn ghost sm" data-act="kg" data-v="${-kg}" data-id="${s.id}">Mark finished</button>`:''}</div>${who(s)}</details>`}).join('')}</div>${fin}`;
+   <div class="acts">${(inG()?[[-0.1,'−100 g'],[-0.25,'−250 g'],[0.25,'+250 g'],[1,'+1000 g']]:[[-1,'−1 kg'],[-0.25,'−250 g'],[1,'+1 kg']]).map(([v,l])=>`<button class="btn ghost sm" data-act="kg" data-v="${v}" data-id="${s.id}">${l}</button>`).join('')}<button class="btn ghost sm" data-act="recipe" data-rid="${esc(s.roasterId)}" data-c="${esc(s.coffee)}">${recipeFor(s.roasterId,s.coffee)?'Edit recipe':'Add recipe'}</button><button class="btn ghost sm" data-act="shelf" data-col="stock" data-id="${s.id}">Shelf card</button><button class="btn ghost sm" data-act="pourtog" data-id="${s.id}">${s.pour?'Take off pourover menu':'Add to pourover menu'}</button><button class="btn ghost sm" data-act="edit" data-col="stock" data-id="${s.id}">Edit</button>${kg<=0.3?`<button class="btn ghost sm" data-act="kg" data-v="${-kg}" data-id="${s.id}">Mark finished</button>`:''}</div>${who(s)}</details>`}).join('')}</div>${fin}`;
 }
 
 function vRotation(){
@@ -1548,7 +1636,7 @@ function vRotation(){
 
 const HEAD={
  recipes:()=>`<div class="bar"><h2>Recipes</h2><button class="btn" data-act="recipeadd">+ Add recipe</button></div>`,
- _recbar:()=>`${S.recipes.length>3?`<div class="bar recbar"><input id="recq" type="search" autocomplete="off" placeholder="Search coffee, roaster, notes…" value="${esc(recQ)}" style="flex:1 1 220px"><div class="row" style="gap:6px">${[['','All'],['e','Espresso'],['f','Filter'],['now','On now']].map(([v,l])=>`<button type="button" class="btn ${recF===v?'':'ghost'} sm" data-recf="${v}">${l}</button>`).join('')}</div></div>`:''}`,
+ _recbar:()=>`${S.recipes.length>3?`<div class="bar recbar"><input id="recq" type="search" autocomplete="off" placeholder="Search coffee, roaster, notes…" value="${esc(recQ)}" style="flex:1 1 220px"><div class="row" style="gap:6px">${[['','All'],['e','Espresso'],['f','Filter'],['p','Pourover'],['now','On now']].map(([v,l])=>`<button type="button" class="btn ${recF===v?'':'ghost'} sm" data-recf="${v}">${l}</button>`).join('')}</div></div>`:''}`,
  today:()=>{const h=new Date().getHours(),nm=(NAMES[myId]||'').split(' ')[0];let sway='';try{if(!sessionStorage.getItem('sloth-sway')){sessionStorage.setItem('sloth-sway','1');sway=' sway'}}catch(_){}const tod=h<12?'morning':h<18?'afternoon':'evening',sky=`<svg class="msky" viewBox="0 0 600 240" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">${tod==='evening'?`<g class="stars">${[[330,34,1.6,0],[372,96,1.1,.8],[430,22,1.3,1.6],[300,128,1,2.2],[505,64,1.5,.4],[566,20,1.1,1.2],[290,60,1.2,2.8],[470,150,.9,1.9],[585,120,1,1]].map(([x,y,r,d])=>`<circle cx="${x}" cy="${y}" r="${r}" style="animation-delay:${d}s"/>`).join('')}</g>`:''}<path class="hills" d="M0,240 C120,196 220,214 330,200 C440,186 520,206 600,196 L600,240Z"/></svg>`,cel=tod==='evening'?`<svg class="mcel moon" viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0,-34 A34,34 0 1,0 30,16 A27,27 0 1,1 0,-34Z"/></svg>`:`<svg class="mcel sun" viewBox="-70 -70 140 140" aria-hidden="true"><g class="rays">${Array.from({length:12},(_,i)=>`<line x1="0" y1="-46" x2="0" y2="-60" transform="rotate(${i*30})"/>`).join('')}</g><circle r="34" class="disc"/><circle r="40" class="halo"/></svg>`;
   return `<section class="mast t-${tod}${sway}">${sky}<div class="mtxt"><h2>${h<12?'Good morning':h<18?'Good afternoon':'Good evening'}${nm?',<br>'+esc(nm):''}</h2><p class="mdate">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</p><p class="msum" id="msum"></p></div><div class="mart" aria-hidden="true">${cel}${slothArt()}${tod==='evening'?'<span class="zz"><i>z</i><i>z</i><i>z</i></span>':''}</div></section><div class="row qrow" style="gap:8px"><button class="btn ghost" data-act="qr">${ic('qr')}QR code</button><button class="btn ghost" data-act="kiosk">${ic('screen')}Customer screen</button><span id="chkslot" style="display:contents">${chkBtn('open')}${chkBtn('close')}</span></div>`},
  roasters:()=>`<div class="bar"><h2>Roasters</h2><button class="btn" data-act="add" data-col="roasters">Add roaster</button></div>
@@ -1559,12 +1647,13 @@ const HEAD={
  stock:()=>`<div class="bar"><h2>Guest coffee stock</h2><button class="btn ghost" data-act="price">Price calculator</button><button class="btn ghost" data-act="add" data-col="retail">Add retail bags</button><button class="btn" data-act="add" data-col="stock">Add stock</button></div>`,
  supplies:()=>`<div class="bar"><h2>Other supplies</h2>${viewBtn()}<button class="btn" data-act="add" data-col="supplies">Add an item</button></div>`,
  menu:()=>'',
+ pour:()=>`<div class="bar"><h2>Pourover portal</h2>${POMODE?`<div class="seg poseg" role="group" aria-label="I’m">${[['brew','Brewing'],['sell','Selling']].map(([k,l])=>`<button type="button" data-po="mode" data-v="${k}" class="${POMODE===k?'on':''}" aria-pressed="${POMODE===k}">${l}</button>`).join('')}</div>`:''}</div>`,
  merch:()=>`<div class="bar"><h2>Merch</h2>${viewBtn()}<button class="btn" data-act="add" data-col="merch">Add merch</button></div>`,
  gear:()=>`<div class="bar"><h2>Equipment</h2>${viewBtn()}<button class="btn" data-act="add" data-col="gear">Add equipment</button></div>`,
  cups:()=>`<div class="bar"><h2>HKliving cups &amp; mugs</h2>${viewBtn()}<button class="btn" data-act="add" data-col="cups">Add a colourway</button></div>`,
  rotation:()=>`<div class="bar"><h2>Guest calendar</h2><button class="btn" data-act="add" data-col="rotation">Plan a guest</button></div>`
 };
-const BODY={recipes:vRecipes,menu:vMenu,merch:vMerch,gear:vGear,supplies:vSupplies,cups:vCups,today:vToday,roasters:vRoasters,samples:vSamples,orders:vOrders,stock:vStock,rotation:vRotation};
+const BODY={pour:vPour,recipes:vRecipes,menu:vMenu,merch:vMerch,gear:vGear,supplies:vSupplies,cups:vCups,today:vToday,roasters:vRoasters,samples:vSamples,orders:vOrders,stock:vStock,rotation:vRotation};
 
 function shell(){
   document.body.classList.toggle('kiosk',route==='menu');
@@ -1574,7 +1663,7 @@ function shell(){
   $('#main').innerHTML=(grp[2].length>1?`<nav class="subnav" aria-label="${esc(grp[1])}">${grp[2].map(([k,l])=>`<a href="#${k}" class="${route===k?'on':''}" ${route===k?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`:'')+(offline?'<div class="warn">Saving isn’t available in this view. Open this page on claude.ai while signed in to save changes.</div>':'')+HEAD[route]()+'<div id="body"></div><p class="note"><span id="exslot"></span></p></p>'+`${window.slothFact?`<p class="sfact"><b>Sloth fact of the day</b> ${esc(window.slothFact())}</p>`:''}`;{const a=$('.subnav a.on'),n=$('.subnav');if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2)}
   body();
 }
-function body(){const b=$('#body');if(!b)return;if(!COLS.every(c=>got[c])&&!offline){b.innerHTML='<div class="splash"><span>Brewing…</span></div>';return}b.innerHTML=BODY[route]();{const cs=$('#chkslot');if(cs)cs.innerHTML=chkBtn('open')+chkBtn('close')}fillNames();dockBadge();const xs=$('#exslot');if(xs&&!xs.querySelector('[data-sure]'))xs.innerHTML=exampleDocs().length?'<button class="chip" data-act="clearex">Remove example data</button>':''}
+function body(){const b=$('#body');if(!b)return;if(!COLS.every(c=>got[c])&&!offline){b.innerHTML='<div class="splash"><span>Brewing…</span></div>';return}if(route==='pour'&&pourPatch(b))return;b.innerHTML=BODY[route]();if(route==='pour'){if(POMODE==='brew'&&!PSEEN)PSEEN=new Set(pourToday().map(o=>o.id));ptDraw()}{const cs=$('#chkslot');if(cs)cs.innerHTML=chkBtn('open')+chkBtn('close')}fillNames();dockBadge();const xs=$('#exslot');if(xs&&!xs.querySelector('[data-sure]'))xs.innerHTML=exampleDocs().length?'<button class="chip" data-act="clearex">Remove example data</button>':''}
 async function fillNames(){const els=[...document.querySelectorAll('[data-who]')];if(!els.length||!user)return;const ids=[...new Set(els.map(e=>e.dataset.who))];
   const miss=ids.filter(i=>!(i in NAMES));if(miss.length){try{const ps=await user.profiles(miss);miss.forEach(i=>NAMES[i]=(ps&&ps[i]&&ps[i].name)||'')}catch(_){miss.forEach(i=>NAMES[i]='')}}
   document.querySelectorAll('[data-who]').forEach(e=>{const n=NAMES[e.dataset.who];e.textContent=e.dataset.who===myId?'you':(n||'someone')})}
@@ -1825,7 +1914,7 @@ const ICONS={rows:'<path d="M4 6h16M4 12h16M4 18h16"/>',grid:'<rect x="4" y="4" 
  tour:'<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/>',
  table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
  coin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 8.5a2.5 2.5 0 0 0-4.5 1.5v5M8.5 12.5h4.5M8.5 15.5h7"/>',
- plus:'<path d="M12 5v14M5 12h14"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'};
+ plus:'<path d="M12 5v14M5 12h14"/>',pour:'<path d="M4 6h16l-6 8h-4z"/><path d="M10 14v2h4v-2"/><path d="M6 19h12"/><path d="M8 21h8"/><path d="M12 2.5v1.5"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
 function menuDlg(){formCtx=null;const it=(act,icon,t,sub)=>`<button type="button" data-act="${act}">${ic(icon)}<span><b>${t}</b><small>${sub}</small></span></button>`;
   $('#frm').innerHTML=`<h2>Settings</h2><div class="menu-list">
@@ -1922,12 +2011,141 @@ async function setupDlg(prefill){formCtx=null;const {data}=await sbc.from('docs'
   const ks=$('#frm [name=q-kind]'),ts=$('#frm [name=q-target]'),tl=$('#q-tl'),am=$('#frm [name=q-amt]');
   ks.onchange=()=>{const k=ks.value,o=opts(k);tl.hidden=!o.length&&!['stock','retail','merch','gear'].includes(k);ts.innerHTML='<option value="">Pick…</option>'+o.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');am.value=['retail','merch','gear'].includes(k)?1:k==='filter'?15:(S.settings.dose||18)};
   if(!$('#dlg').open)$('#dlg').showModal();if(prefill)$('#frm [name=q-match]').focus()}
+/* ---------- Pourover portal (event bar): Selling + Brewing modes, live tickets, ratio calculator, brew timer ---------- */
+const POURG=16,PABS=1.8;/* every pourover uses 16 g; ~1.8 g of water stays in the grounds per gram of coffee */
+const PMETHODS=['V60 Switch','V60','Kalita Wave','Chemex','Origami','Orea','April','AeroPress','Clever','Other'];
+const PSTR=[['light','Light',17],['normal','Normal',16],['strong','Strong',15]];
+let POMODE=(()=>{try{return localStorage.getItem('sloth-pourmode')||''}catch(_){return ''}})();
+const cupsLeft=x=>Math.max(0,Math.floor((Number(x.kg)||0)*1000/POURG+1e-6));
+function pourList(){const t=today();return S.stock.filter(x=>x.pour&&(cupsLeft(x)>0||x.pourOut===t)).sort((a,b)=>(Number(a.pourOrder)||0)-(Number(b.pourOrder)||0)||String(a.coffee).localeCompare(b.coffee))}
+const pourToday=()=>S.pourorders.filter(o=>o.day===today());
+const pourActive=()=>pourToday().filter(o=>['new','brewing','ready'].includes(o.status)).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+const pourNum=id=>pourList().findIndex(x=>x.id===id)+1;
+const pourRecipe=s=>{const r=s&&recipeFor(s.roasterId,s.coffee);return r&&r.p&&Object.values(r.p).some(v=>v!==''&&v!=null)?r:null};
+const ago=iso=>{const m=Math.max(0,Math.floor((Date.now()-new Date(iso))/60000));return m<1?'just now':m===1?'1 min':m+' min'};
+const potag=o=>`<span class="potag s-${o.status}">${{new:'Waiting',brewing:'Brewing',ready:'Ready',done:'Collected',void:'Cancelled'}[o.status]||''}</span>`;
+function pourStats(){const L=pourToday().filter(o=>o.status!=='void'),cups=L.reduce((a,o)=>a+(Number(o.qty)||1),0),cash=L.reduce((a,o)=>a+(Number(o.price)||0)*(Number(o.qty)||1),0),wait=pourActive().filter(o=>o.status!=='ready').length;
+  return `<div class="postats"><div><b>${cups}</b><span>${cups===1?'cup':'cups'} sold today</span></div>${cash?`<div><b>${money(cash)}</b><span>taken</span></div>`:''}<div><b>${wait}</b><span>${wait===1?'ticket':'tickets'} to brew</span></div></div>`}
+function pourStockRow(){const L=pourList();if(!L.length)return '';
+  return `<div class="postock">${L.map(x=>{const c=cupsLeft(x),i=shelfInfo('stock',x.id);return `<div class="${c?c<=5?'low':'':'out'}"><i>${pourNum(x.id)}</i><span><b>${esc(tidy(i.coffee))}</b><small>${c?c+(c===1?' cup left':' cups left'):'Sold out'}</small></span></div>`}).join('')}</div>`}
+function vPour(){
+  if(!POMODE)return `<div class="pochoose"><p class="meta">Who are you today? You can switch any time.</p><div class="pochg"><button type="button" data-po="mode" data-v="brew">${ic('pour')}<b>I’m brewing</b><span>Order tickets as they come in, brew ratios, recipes and a pour timer</span></button><button type="button" data-po="mode" data-v="sell">${ic('coin')}<b>I’m selling</b><span>Sell cups, see what’s left and when each ticket is ready</span></button></div><p class="meta">Every pourover uses ${POURG} g of coffee. Each sale takes ${POURG} g off that coffee’s stock, so both sides see the same count.</p></div>`;
+  if(!pourList().length&&!pourToday().length)return `<div class="empty">Nothing is on the pourover menu yet. Open a coffee on the Stock page and tap “Add to pourover menu”.</div>`;
+  return `<div id="polive">${pourLive()}</div>${POMODE==='brew'?`<div id="potools">${pourTools()}</div>`:''}`}
+function pourLive(){return POMODE==='sell'?pourSellView():pourBrewLive()}
+function pourSellView(){const L=pourList(),A=pourActive();
+  const tile=x=>{const c=cupsLeft(x),i=shelfInfo('stock',x.id),nl=window.flavourNotes(i.notes),cols=nl.map(window.flavourColor),sold=pourToday().filter(o=>o.stockId===x.id&&o.status!=='void').reduce((a,o)=>a+(Number(o.qty)||1),0),start=c+sold;
+    return `<button type="button" class="potile ${c?c<=5?'low':'':'out'}" data-po="sell" data-id="${x.id}" ${c?'':'disabled'} style="--spec:linear-gradient(90deg,${window.flavourGrad(cols)})"><span class="ponum">${pourNum(x.id)}</span><span class="potx"><b>${esc(tidy(i.coffee))}</b><small>${esc(i.roaster)}</small>${nl.length?`<span class="podots">${nl.slice(0,4).map(n=>`<i style="--c:${window.flavourColor(n)}"></i>${esc(n)}`).join(' ')}</span>`:''}</span><span class="poleft"><b>${c||'Sold out'}</b>${c?`<small>${c===1?'cup':'cups'} left</small>`:''}${Number(x.pourPrice)?`<em>${money(x.pourPrice)}</em>`:''}</span><span class="pobar"><i style="width:${start?Math.round(c/start*100):0}%"></i></span></button>`};
+  return `${pourStats()}<h2 class="sec">Tap a coffee to sell a cup</h2><div class="potiles">${L.map(tile).join('')||'<div class="empty">Nothing left on the pourover menu.</div>'}</div>
+   <h2 class="sec tsec">Tickets</h2>${A.length?`<div class="potix">${A.map(o=>pourTicket(o,'sell')).join('')}</div>`:'<p class="meta">No tickets waiting. Sold cups show here until they’re collected.</p>'}${pourDone()}`}
+function pourTicket(o,mode){const s=find('stock',o.stockId),n=pourNum(o.stockId),r=mode==='brew'&&pourRecipe(s),q=Number(o.qty)||1;
+  const acts=mode==='brew'?(o.status==='new'?`<button class="btn" data-po="st" data-v="brewing" data-id="${o.id}">Start brewing</button>`:o.status==='brewing'?`<button class="btn ok" data-po="st" data-v="ready" data-id="${o.id}">It’s ready</button>`:`<button class="btn ghost" data-po="st" data-v="done" data-id="${o.id}">Collected</button>`)+`<button class="btn ghost" data-po="load" data-id="${o.id}">Ratio for ${q*POURG} g</button>`
+    :(o.status==='ready'?`<button class="btn ok" data-po="st" data-v="done" data-id="${o.id}">Collected</button>`:'')+(o.status==='new'?`<button class="btn ghost" data-po="void" data-id="${o.id}">Cancel</button>`:'');
+  return `<article class="poticket s-${o.status}${PFRESH.has(o.id)?' fresh':''}" data-tid="${o.id}"><div class="pohd"><span class="potno">#${o.n}</span>${potag(o)}<time data-since="${esc(o.status==='ready'?o.readyAt||o.at:o.at)}">${ago(o.status==='ready'?o.readyAt||o.at:o.at)}</time></div>
+   <h3>${q>1?`<span class="poq">${q} ×</span> `:''}${n?`<span class="pon">${n}</span>`:''}${esc(o.coffee)}</h3>${o.name||o.note?`<p class="ponote">${o.name?`For <b>${esc(o.name)}</b>`:''}${o.name&&o.note?' · ':''}${esc(o.note||'')}</p>`:''}
+   ${r?`<p class="porec">${esc(pourLine(r.p,q))}</p>`:''}<div class="row poacts">${acts}</div></article>`}
+function pourDone(){const D=pourToday().filter(o=>o.status==='done').sort((a,b)=>String(b.at).localeCompare(String(a.at)));if(!D.length)return '';
+  const by={};D.forEach(o=>{by[o.coffee]=(by[o.coffee]||0)+(Number(o.qty)||1)});
+  return `<details class="pofold"><summary>Collected today · ${D.length}</summary><p class="meta">${Object.entries(by).map(([c,n])=>esc(c)+' ×'+n).join(' · ')}</p><div class="list">${D.slice(0,30).map(o=>`<div class="att"><div><b>#${o.n} ${esc(o.coffee)}${Number(o.qty)>1?' ×'+o.qty:''}</b><div class="meta">${o.name?esc(o.name)+' · ':''}${new Date(o.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</div></div></div>`).join('')}</div></details>`}
+function pourBrewLive(){const A=pourActive(),Q=A.filter(o=>o.status!=='ready'),R=A.filter(o=>o.status==='ready');
+  return `${pourStockRow()}<div class="pobrew"><section><div class="secrow"><h2 class="sec">Order tickets</h2>${pourSoundBtn()}</div>${Q.length?`<div class="potix">${Q.map(o=>pourTicket(o,'brew')).join('')}</div>`:'<div class="poidle"><b>All caught up</b><span>New tickets pop in here the moment they’re sold.</span></div>'}
+   ${R.length?`<h2 class="sec tsec">Ready for pickup</h2><div class="potix">${R.map(o=>pourTicket(o,'brew')).join('')}</div>`:''}${pourStats()}</section></div>`}
+const pourSoundBtn=()=>`<button type="button" class="btn ghost sm" data-po="sound" aria-pressed="${PSOUND}">${PSOUND?'Sound on':'Sound off'}</button>`;
+let PSOUND=(()=>{try{return localStorage.getItem('sloth-poursound')!=='0'}catch(_){return true}})();
+/* brew tools: calculator + timer + saved recipes. Rendered once; live data never rebuilds it, so typing and the timer carry on. */
+const PC={dose:POURG,ratio:16,method:'V60 Switch',lock:true,bloomg:'',bloomt:45,pours:3,time:180,label:''};
+const pWater=()=>PC.dose*PC.ratio,pBrew=()=>Math.max(0,pWater()-PABS*PC.dose),pStr=()=>PC.ratio>=16.75?'light':PC.ratio<15.5?'strong':'normal';
+const r1=n=>String(Math.round(n*10)/10);
+function pourTools(){return `<section class="pocalc" aria-label="Brew ratio calculator"><div class="poeye">Overview${PC.label?` · <span id="pclabel">${esc(PC.label)}</span>`:''}</div>
+  <p class="posent">Brew <input id="pc-brew" class="pobox" type="number" inputmode="decimal" min="0" step="1" value="${Math.round(pBrew())}" aria-label="Coffee in the cup (g)"> <span class="pobox u">g</span> of <select id="pc-str" class="pobox hot" aria-label="Strength">${PSTR.map(([k,l])=>`<option value="${k}" ${pStr()===k?'selected':''}>${l}</option>`).join('')}</select> coffee using the <select id="pc-method" class="pobox" aria-label="Method">${PMETHODS.map(m=>`<option ${m===PC.method?'selected':''}>${m}</option>`).join('')}</select> method</p>
+  <div class="pocups">${[1,2,3].map(n=>`<button type="button" class="chip ${PC.dose===n*POURG?'on':''}" data-po="cups" data-v="${n}">${n} ${n===1?'cup':'cups'} · ${n*POURG} g</button>`).join('')}</div>
+  <div class="poeye">Ratio</div>
+  <div class="pord"><label><span>Dose</span><span class="pobw"><input id="pc-dose" class="pobox" type="number" inputmode="decimal" min="0" step="0.1" value="${r1(PC.dose)}"><span class="pobox u">g</span></span></label><label><span>Water</span><span class="pobw"><input id="pc-water" class="pobox" type="number" inputmode="decimal" min="0" step="1" value="${Math.round(pWater())}"><span class="pobox u">g</span></span></label></div>
+  <div class="poscale"><svg viewBox="0 0 400 130" aria-hidden="true"><path d="M200 6v16M40 30h320a10 10 0 0 1 9.6 7.2l22 74A10 10 0 0 1 382 124H18a10 10 0 0 1-9.6-12.8l22-74A10 10 0 0 1 40 30z"/></svg><div class="poratio"><span class="pobox hot">1</span><b>:</b><input id="pc-ratio" class="pobox hot" type="number" inputmode="decimal" min="1" step="0.5" value="${r1(PC.ratio)}" aria-label="Water to coffee ratio"></div>
+   <button type="button" class="polock ${PC.lock?'on':''}" data-po="lock" aria-pressed="${PC.lock}" title="${PC.lock?'Ratio locked: changing dose or water keeps 1:'+r1(PC.ratio):'Ratio unlocked: dose and water set the ratio'}"><svg viewBox="0 0 24 24" aria-hidden="true">${PC.lock?'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>':'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>'}<circle cx="12" cy="16" r="1.2"/></svg><span class="sr">${PC.lock?'Unlock ratio':'Lock ratio'}</span></button></div></section>
+  <section class="potimer"><div class="pthd"><h2 class="sec">Pour timer</h2><span class="meta" id="pt-sum"></span></div><div class="ptclock"><output id="pt-clock">0:00</output><div class="row"><button type="button" class="btn" data-po="tgo" id="pt-go">Start</button><button type="button" class="btn ghost" data-po="treset">Reset</button></div></div><ol class="ptsteps" id="pt-steps"></ol></section>
+  <section><div class="secrow"><h2 class="sec">Pourover recipes</h2><button type="button" class="linkbtn" data-act="recipeadd">+ Add one</button></div><div id="porecs">${pourRecs()}</div></section>`}
+function pourRecs(){const L=S.recipes.filter(r=>r.p&&Object.values(r.p).some(v=>v!==''&&v!=null)).sort((a,b)=>{const on=r=>pourList().some(x=>x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee))?0:1;return on(a)-on(b)||String(a.coffee).localeCompare(String(b.coffee))});
+  if(!L.length)return '<p class="meta">No pourover recipes yet. Open Recipes and fill in the Pourover part, or tap “+ Add one”.</p>';
+  return `<div class="list">${L.map(r=>{const on=pourList().find(x=>x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee));return `<div class="att porecrow"><div><b>${on?`<span class="pon">${pourNum(on.id)}</span>`:''}${esc(tidy(r.coffee))}</b><div class="meta">${esc(rname(r.roasterId))} · ${esc(pourLine(r.p,1))}</div>${r.notes?`<div class="meta"><i>${esc(r.notes)}</i></div>`:''}</div><button type="button" class="btn ghost sm" data-po="use" data-id="${r.id}">Use</button></div>`}).join('')}</div>`}
+const mss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+pad(s%60)};
+const pss=v=>{v=String(v||'').trim();if(!v)return 0;const m=v.match(/^(\d+):(\d{1,2})$/);return m?+m[1]*60+ +m[2]:Number(v)>20?Number(v):Number(v)*60};
+function pourLine(p,q){q=q||1;const pd=Number(p.dose)||POURG,rt=Number(p.water)?Number(p.water)/pd:0,d=POURG*q,w=rt*d;
+  return [p.method,`${r1(d)} g${w?' : '+Math.round(w)+' g (1:'+r1(rt)+')':''}`,p.grind&&'grind '+p.grind,Number(p.temp)&&p.temp+'°C',Number(p.bloomg)&&'bloom '+Math.round(p.bloomg*d/pd)+' g'+(Number(p.bloomt)?' for '+p.bloomt+' s':''),Number(p.pours)&&p.pours+' pours',p.time&&'done by '+p.time].filter(Boolean).join(' · ')}
+/* Luca's V60 Switch method (a take on 4:6): closed bloom, 3 open centre pours to ~65%, closed spiral pour for the rest, open ~20 s later to drain, done ~3:00 */
+function switchSteps(){const W=pWater(),bg=Math.round(Number(PC.bloomg)||PC.dose*3),bt=Number(PC.bloomt)||45,P=Math.max(1,Math.round(Number(PC.pours)||3)),T=Math.max(bt+90,Number(PC.time)||180),tc=T-70,gap=(tc-bt)/P,mid=Math.round(W*.65),L=[{t:0,l:`Switch closed. Bloom to ${bg} g`}];
+  for(let k=1;k<=P;k++)L.push({t:Math.round(bt+(k-1)*gap),l:`${k===1?'Open the switch. ':''}Centre pour to ${Math.round(bg+(mid-bg)*k/P)} g`});
+  L.push({t:Math.round(tc),l:`Close the switch. Spiral pour to ${Math.round(W)} g`},{t:Math.round(tc+20),l:'Open the switch to drain'},{t:T,l:'Drawdown done. Swirl and serve'});return L}
+function pourSteps(){if(/switch/i.test(PC.method))return switchSteps();const W=pWater(),bg=Math.round(Number(PC.bloomg)||PC.dose*3),bt=Number(PC.bloomt)||45,P=Math.max(1,Math.round(Number(PC.pours)||3)),T=Math.max(bt+60,Number(PC.time)||180),gap=(T-bt-50)/P,S0=[{t:0,w:bg,l:`Bloom to ${bg} g`}];
+  for(let k=1;k<=P;k++)S0.push({t:Math.round(bt+(k-1)*gap),w:Math.round(bg+(W-bg)*k/P),l:k===P?`Pour to ${Math.round(W)} g`:`Pour to ${Math.round(bg+(W-bg)*k/P)} g`});S0.push({t:T,l:'Drawdown done. Swirl and serve'});return S0}
+let PT={start:0,run:false,acc:0,step:-1,iv:0};
+const ptNow=()=>PT.acc+(PT.run?(Date.now()-PT.start)/1000:0);
+function ptDraw(){const ol=$('#pt-steps');if(!ol)return;pcFit();const St=pourSteps(),t=ptNow();let cur=-1;St.forEach((s,i)=>{if(t>=s.t)cur=i});if(!PT.run&&!PT.acc)cur=-1;
+  if(cur!==PT.step&&PT.run&&cur>=0){PT.step=cur;pourBeep(cur===St.length-1?2:1);if(navigator.vibrate)navigator.vibrate(cur===St.length-1?[120,80,120]:80)}
+  ol.innerHTML=St.map((s,i)=>`<li class="${i<cur?'done':i===cur?'on':''}"><time>${mss(s.t)}</time><span>${esc(s.l)}</span></li>`).join('');
+  $('#pt-clock').textContent=mss(t);$('#pt-sum').textContent=`${r1(PC.dose)} g : ${Math.round(pWater())} g · ${PC.method}`;const g=$('#pt-go');if(g)g.textContent=PT.run?'Pause':PT.acc?'Carry on':'Start'}
+function pcSync(src){const f=k=>$('#pc-'+k);if(!f('dose'))return;
+  if(src!=='dose')f('dose').value=r1(PC.dose);if(src!=='water')f('water').value=Math.round(pWater());if(src!=='ratio')f('ratio').value=r1(PC.ratio);if(src!=='brew')f('brew').value=Math.round(pBrew());if(src!=='str')f('str').value=pStr();
+  document.querySelectorAll('[data-po="cups"]').forEach(b=>b.classList.toggle('on',PC.dose===Number(b.dataset.v)*POURG));pcFit();ptDraw()}
+const pcFit=()=>document.querySelectorAll('.pocalc input.pobox').forEach(i=>i.style.width=(Math.max(1,String(i.value).length)+.7)+'ch');
+document.addEventListener('input',e=>{const id=e.target.id;if(!/^pc-/.test(id))return;pcFit();const v=Number(e.target.value);if(id==='pc-method'){PC.method=e.target.value;ptDraw();return}
+  if(id==='pc-str'){PC.ratio=(PSTR.find(x=>x[0]===e.target.value)||PSTR[1])[2];pcSync('str');return}if(!(v>0))return;
+  if(id==='pc-dose'){if(PC.lock)PC.dose=v;else{const w=pWater();PC.dose=v;PC.ratio=w/v}pcSync('dose')}
+  else if(id==='pc-water'){if(PC.lock)PC.dose=v/PC.ratio;else PC.ratio=v/PC.dose;pcSync('water')}
+  else if(id==='pc-ratio'){PC.ratio=v;pcSync('ratio')}
+  else if(id==='pc-brew'){if(PC.lock)PC.dose=v/(PC.ratio-PABS);else PC.ratio=(v+PABS*PC.dose)/PC.dose;pcSync('brew')}});
+document.addEventListener('change',e=>{if(e.target.id==='pc-method'){PC.method=e.target.value;ptDraw()}});
+function pcLoad(p,q,label){q=q||1;const d=Number(p&&p.dose)||POURG,w=Number(p&&p.water);PC.dose=POURG*q;PC.ratio=w?w/d:16;if(p&&p.method)PC.method=p.method;PC.bloomg=Number(p&&p.bloomg)?Number(p.bloomg)*PC.dose/d:'';PC.bloomt=Number(p&&p.bloomt)||45;PC.pours=Number(p&&p.pours)||3;PC.time=pss(p&&p.time)||180;PC.label=label||'';
+  const t=$('#potools');if(t){t.innerHTML=pourTools();ptDraw();t.querySelector('.pocalc').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}}
+let PACTX=null;function pourBeep(k){if(!PSOUND)return;try{PACTX=PACTX||new (window.AudioContext||window.webkitAudioContext)();const c=PACTX,t0=c.currentTime;(k===3?[784,988,1319]:k===2?[880,1175]:[988]).forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0+i*.13);g.gain.linearRampToValueAtTime(.22,t0+i*.13+.015);g.gain.exponentialRampToValueAtTime(.001,t0+i*.13+.5);o.connect(g).connect(c.destination);o.start(t0+i*.13);o.stop(t0+i*.13+.55)})}catch(_){}}
+/* live refresh: only the tickets/stock part is rebuilt when data changes */
+const PFRESH=new Set();let PSEEN=null;
+function pourPatch(b){const live=b.querySelector('#polive');if(!live||!POMODE)return false;const A=pourActive();
+  if(POMODE==='brew'){if(PSEEN){const nw=A.filter(o=>o.status==='new'&&!PSEEN.has(o.id));if(nw.length){nw.forEach(o=>{PFRESH.add(o.id);setTimeout(()=>{PFRESH.delete(o.id);const el=document.querySelector(`[data-tid="${o.id}"]`);if(el)el.classList.remove('fresh')},6000)});pourBeep(3);if(navigator.vibrate)navigator.vibrate([90,60,90])}}PSEEN=new Set(pourToday().map(o=>o.id))}
+  live.innerHTML=pourLive();const rc=b.querySelector('#porecs');if(rc)rc.innerHTML=pourRecs();return true}
+setInterval(()=>{if(route!=='pour')return;document.querySelectorAll('[data-since]').forEach(t=>t.textContent=ago(t.dataset.since));if(PT.run)ptDraw()},1000);
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-po]');if(!b)return;const a=b.dataset.po,id=b.dataset.id;
+  if(a==='mode'){POMODE=b.dataset.v;try{localStorage.setItem('sloth-pourmode',POMODE)}catch(_){}PSEEN=POMODE==='brew'?new Set(pourToday().map(o=>o.id)):null;if(POMODE==='brew')pourBeep(0);shell();return}
+  if(a==='sound'){PSOUND=!PSOUND;try{localStorage.setItem('sloth-poursound',PSOUND?'1':'0')}catch(_){}b.textContent=PSOUND?'Sound on':'Sound off';b.setAttribute('aria-pressed',PSOUND);if(PSOUND)pourBeep(1);return}
+  if(a==='sell'){pourSellDlg(id);return}
+  if(a==='qty'){const f=$('#frm'),i=f.elements['ps-qty'],mx=Number(i.max)||1;i.value=Math.min(mx,Math.max(1,(Number(i.value)||1)+Number(b.dataset.v)));pourSellSum();return}
+  if(a==='note'){const i=$('#frm').elements['ps-note'];const v=b.dataset.v;i.value=i.value.includes(v)?i.value.replace(new RegExp('(, )?'+v),'').replace(/^, /,''):(i.value?i.value+', ':'')+v;b.classList.toggle('on',i.value.includes(v));return}
+  if(a==='st'){pourStatus(id,b.dataset.v);return}
+  if(a==='void'){pourVoid(id);return}
+  if(a==='load'){const o=find('pourorders',id);if(!o)return;const s=find('stock',o.stockId),r=pourRecipe(s);pcLoad(r&&r.p,Number(o.qty)||1,`#${o.n} ${o.coffee}${r?'':' (no saved recipe)'}`);return}
+  if(a==='use'){const r=find('recipes',id);if(r)pcLoad(r.p,1,tidy(r.coffee));return}
+  if(a==='cups'){PC.dose=Number(b.dataset.v)*POURG;pcSync('');return}
+  if(a==='lock'){PC.lock=!PC.lock;const t=$('#potools');if(t){const sc=scrollY;t.innerHTML=pourTools();ptDraw();scrollTo(0,sc)}return}
+  if(a==='tgo'){if(PT.run){PT.acc=ptNow();PT.run=false}else{PT.start=Date.now();PT.run=true;if(!PT.acc){PT.step=-1;pourBeep(0)}}ptDraw();return}
+  if(a==='treset'){PT={start:0,run:false,acc:0,step:-1};ptDraw();return}});
+function pourSellDlg(id){const s=find('stock',id);if(!s)return;const c=cupsLeft(s),i=shelfInfo('stock',id);if(!c){toast('That one’s sold out');return}formCtx={col:'poursell',id};
+  $('#frm').innerHTML=`<h2><span class="pon">${pourNum(id)}</span>${esc(tidy(i.coffee))}</h2><p class="meta" style="margin:-4px 0 12px">${esc(i.roaster)} · ${c} ${c===1?'cup':'cups'} left</p>
+   <div class="lbl">Cups</div><div class="poqty"><button type="button" class="btn ghost" data-po="qty" data-v="-1" aria-label="One fewer">−</button><input name="ps-qty" type="number" inputmode="numeric" min="1" max="${c}" value="1" aria-label="Cups"><button type="button" class="btn ghost" data-po="qty" data-v="1" aria-label="One more">+</button></div>
+   <label><span>Name for the ticket <small class="meta">optional</small></span><input name="ps-name" autocomplete="off" maxlength="30" placeholder="e.g. Sam"></label>
+   <label><span>Note <small class="meta">optional</small></span><input name="ps-note" autocomplete="off" maxlength="80" placeholder="e.g. takeaway"></label><div class="pocups" style="margin:-4px 0 12px">${['Takeaway','Sit in','Iced'].map(v=>`<button type="button" class="chip" data-po="note" data-v="${v}">${v}</button>`).join('')}</div>
+   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">Send to brewer</button></div>`;
+  $('#dlg').showModal();pourSellSum()}
+function pourSellSum(){const f=$('#frm'),s=find('stock',formCtx&&formCtx.id),q=Number(f.elements['ps-qty'].value)||1,p=Number(s&&s.pourPrice);$('#fsave').textContent=`Send to brewer${q>1?' · '+q+' cups':''}${p?' · '+money(p*q):''}`}
+document.addEventListener('input',e=>{if(e.target.name==='ps-qty')pourSellSum()});
+async function pourSell(e){const el=e.target.elements,id=formCtx.id,s=find('stock',id);if(!s||e.target.dataset.busy)return;const q=Math.max(1,Math.round(Number(el['ps-qty'].value)||1)),c=cupsLeft(s);
+  if(q>c){toast(c?`Only ${c} left`:'That one’s sold out');return}e.target.dataset.busy=1;
+  try{const i=shelfInfo('stock',id),n=Math.max(0,...pourToday().map(o=>Number(o.n)||0))+1,oid=uid(),g=q*POURG/1000,kg=+Math.max(0,(Number(s.kg)||0)-g).toFixed(3);
+    const so={...strip(s),kg,log:[...(s.log||[]),{d:today(),kg:-+g.toFixed(3)}].slice(-60)};if(cupsLeft({kg})===0)so.pourOut=today();
+    if(!await put('stock',id,so))return;
+    const o={day:today(),n,at:new Date().toISOString(),stockId:id,coffee:tidy(i.coffee),roaster:i.roaster,qty:q,name:el['ps-name'].value.trim(),note:el['ps-note'].value.trim(),status:'new',price:Number(s.pourPrice)||''};
+    if(!await put('pourorders',oid,o)){const s2=find('stock',id)||s;await put('stock',id,{...strip(s2),kg:+((Number(s2.kg)||0)+g).toFixed(3),log:[...(s2.log||[]),{d:today(),kg:+g.toFixed(3)}].slice(-60)});return}
+    $('#dlg').close();toastUndo(`Ticket #${n} sent${cupsLeft({kg})<=5?`. ${cupsLeft({kg})||'No'} ${cupsLeft({kg})===1?'cup':'cups'} of it left`:''}`,()=>pourVoid(oid,true))}finally{delete e.target.dataset.busy}}
+async function pourStatus(id,st){const o=find('pourorders',id);if(!o)return;const x={...strip(o),status:st};if(st==='brewing')x.brewAt=new Date().toISOString();if(st==='ready')x.readyAt=new Date().toISOString();if(st==='done')x.doneAt=new Date().toISOString();
+  if(await put('pourorders',id,x)&&st==='done')toastUndo(`#${o.n} collected`,async()=>{const y=find('pourorders',id);if(y)await put('pourorders',id,{...strip(y),status:'ready'})})}
+async function pourVoid(id,quiet){const o=find('pourorders',id);if(!o||o.status==='void')return;if(!quiet&&o.status!=='new'&&!confirm('The brewer has started this one. Cancel it anyway?'))return;
+  const s=find('stock',o.stockId),g=(Number(o.qty)||1)*POURG/1000;if(!await put('pourorders',id,{...strip(o),status:'void'}))return;
+  if(s){const kg=+((Number(s.kg)||0)+g).toFixed(3),so={...strip(s),kg,log:[...(s.log||[]),{d:today(),kg:+g.toFixed(3)}].slice(-60)};if(cupsLeft({kg})>0)delete so.pourOut;await put('stock',o.stockId,so)}toast(`#${o.n} cancelled, ${(Number(o.qty)||1)*POURG} g back in stock`)}
 /* public menu snapshot for the customer page */
 let menuWas='';
 function menuSnapshot(){if(!COLS.every(c=>got[c]))return;const t=today(),until=addDays(t,90);
   const guests=S.rotation.filter(r=>r.end>=t&&r.start<=until).map(r=>{const i=shelfInfo('rotation',r.id);return {id:r.id,brew:brewOf(r),start:r.start,end:r.end,coffee:tidy(i.coffee),roaster:i.roaster,place:i.place,origin:tidy(i.origin),varietal:tidy(i.varietal),process:tidy(i.process),notes:i.notes,
     bags:S.retail.filter(x=>Number(x.qty)>0&&x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee)).map(x=>({size:x.size||'',price:Number(x.price)?money(x.price):''}))}});
-  const pour=S.stock.filter(x=>x.pour&&Number(x.kg)>0).sort((a,b)=>(Number(a.pourOrder)||0)-(Number(b.pourOrder)||0)||String(a.coffee).localeCompare(b.coffee)).map(x=>{const i=shelfInfo('stock',x.id);return {id:x.id,coffee:tidy(i.coffee),roaster:i.roaster,place:i.place,origin:tidy(i.origin),varietal:tidy(i.varietal),process:tidy(i.process),notes:i.notes,price:Number(x.pourPrice)?money(x.pourPrice):''}});
+  const pour=pourList().map(x=>{const i=shelfInfo('stock',x.id),c=cupsLeft(x);return {id:x.id,...(c?c<=5?{few:c}:{}:{out:1}),coffee:tidy(i.coffee),roaster:i.roaster,place:i.place,origin:tidy(i.origin),varietal:tidy(i.varietal),process:tidy(i.process),notes:i.notes,price:Number(x.pourPrice)?money(x.pourPrice):''}});
   const hs=S.settings.house,snap={cafe:S.settings.cafe||'Sloth Coffee Co',filter:usedBrews().length>1,guests,pour,house:hs&&hs.name?{roaster:hs.roaster||'',name:hs.name,season:hs.season||'',origins:hs.origins||'',varietal:hs.varietal||'',process:hs.process||'',notes:hs.notes||''}:null};const j=JSON.stringify(snap);if(j===menuWas)return;menuWas=j;
   clearTimeout(menuSnapshot.t);menuSnapshot.t=setTimeout(()=>sbc.from('public_menu').update({data:snap,updated_at:new Date().toISOString()}).eq('id',1).then(({error})=>{if(error)menuWas=''}),1500)}
 let started=false,keepMsg=false;
