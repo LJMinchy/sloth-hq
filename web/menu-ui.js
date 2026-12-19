@@ -111,3 +111,31 @@ window.menuHTML=function(d){
   return `<div class="wv2${P.length?' haspour':''}">${top}${house}<div class="mgrid wgrid2">${n?G.map(card).join(''):''}</div>
    ${n&&!P.length?'<p class="wask">Want to know more? Ask us at the counter.</p>':''}${pour}${next||fact?`<div class="wfoot">${next}${fact}</div>`:''}</div>`};
 })();
+
+/* Pourover strip: auto-scrolls, can be dragged/flicked, then eases back to auto speed. One loop for any .wptrack on the page (survives re-renders). */
+(function(){if(window.__wbelt)return;window.__wbelt=1;
+  const RM=matchMedia('(prefers-reduced-motion: reduce)');
+  const st={x:0,v:0,drag:null,idle:0,last:0};
+  const period=b=>(b.scrollWidth+14)/2;
+  const wrap=(x,p)=>p>0?((x%p)+p)%p:0;
+  function frame(t){const dt=Math.min(.05,st.last?(t-st.last)/1000:0);st.last=t;
+    const tr=document.querySelector('.wptrack');const b=tr&&tr.querySelector('.wpbelt');
+    if(b){tr.classList.add('wjs');const dup=!!b.querySelector('span[aria-hidden]'),p=dup?period(b):0;
+      const n=Number(getComputedStyle(tr).getPropertyValue('--n'))||3,auto=RM.matches||!dup?0:p/(n*9);
+      if(!st.drag){st.idle+=dt;
+        if(Math.abs(st.v)>auto+1){st.v*=Math.pow(.06,dt)}          /* momentum decays */
+        else if(st.idle>2.5){st.v+=(auto-st.v)*Math.min(1,dt*1.5)}  /* ease back to auto speed */
+        else st.v*=Math.pow(.02,dt);
+        st.x+=st.v*dt}
+      if(dup)st.x=wrap(st.x,p);else{const max=Math.max(0,b.scrollWidth-tr.clientWidth);if(st.x<0||st.x>max){st.x=Math.min(max,Math.max(0,st.x));st.v=0}}
+      b.style.transform=`translate3d(${-st.x}px,0,0)`}
+    requestAnimationFrame(frame)}
+  requestAnimationFrame(frame);
+  document.addEventListener('pointerdown',e=>{const tr=e.target.closest('.wptrack');if(!tr||e.button>0)return;
+    st.drag={id:e.pointerId,px:e.clientX,pt:performance.now(),moved:0,tr};st.v=0;tr.classList.add('wgrab');try{tr.setPointerCapture(e.pointerId)}catch(_){}});
+  document.addEventListener('pointermove',e=>{const d=st.drag;if(!d||e.pointerId!==d.id)return;const now=performance.now(),dx=e.clientX-d.px,dt=Math.max(1,now-d.pt)/1000;
+    st.x-=dx;d.moved+=Math.abs(dx);const iv=-dx/dt;st.v=st.v*.6+iv*.4;d.px=e.clientX;d.pt=now});
+  const up=e=>{const d=st.drag;if(!d||e.pointerId!==d.id)return;if(performance.now()-d.pt>80)st.v=0;st.v=Math.max(-4000,Math.min(4000,st.v));st.idle=0;d.tr.classList.remove('wgrab');st.drag=null};
+  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+  document.addEventListener('wheel',e=>{const tr=e.target.closest('.wptrack');if(!tr||Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();st.x+=e.deltaX;st.v=0;st.idle=0},{passive:false});
+})();
