@@ -680,6 +680,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ptsteps li.on{background:var(--navy);color:var(--navyink)}.ptsteps li.on time{color:inherit}
 .porecrow{justify-content:space-between}
 @media (prefers-reduced-motion:reduce){.potile::before,.poticket.fresh{animation:none}}
+.kgbig .unitbtn{border:0;background:var(--wash);color:inherit;font:600 15px Inter,sans-serif;border-radius:8px;padding:2px 8px;margin-left:6px;vertical-align:.25em;min-height:0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -834,14 +835,15 @@ new MutationObserver(()=>selSearchAll($('#frm'))).observe(document.getElementByI
 /* kg / g switch on weight fields (Add stock, orders): a grams box mirrors the real kg field, so everything is still saved in kg */
 const KGF=['f-kg','f-lowAt'];
 /* weights follow the kg/g switch everywhere (still saved in kg) */
-const inG=()=>{try{return localStorage.getItem('sloth-unit')==='g'}catch(_){return false}};
-const wNum=kg=>inG()?String(Math.round((Number(kg)||0)*1000)):String(+(Number(kg)||0).toFixed(2));
-const wU=()=>inG()?'g':'kg';
-const W=kg=>wNum(kg)+' '+wU();
+/* each coffee can have its own unit (stock.unit 'g'|'kg'); otherwise the last one picked in a form */
+const inG=x=>{if(x&&(x.unit==='g'||x.unit==='kg'))return x.unit==='g';try{return localStorage.getItem('sloth-unit')==='g'}catch(_){return false}};
+const wNum=(kg,x)=>inG(x)?String(Math.round((Number(kg)||0)*1000)):String(+(Number(kg)||0).toFixed(2));
+const wU=x=>inG(x)?'g':'kg';
+const W=(kg,x)=>wNum(kg,x)+' '+wU(x);
 function unitSetup(){const f=$('#frm');if(!f||f.dataset.unit)return;const kg=f.querySelector('[name=f-kg]');if(!kg)return;const lab=kg.closest('label');if(!lab||!/kg/i.test(lab.textContent))return;f.dataset.unit=1;
   const sw=document.createElement('span');sw.className='unitsw';sw.setAttribute('role','group');sw.setAttribute('aria-label','Units');sw.innerHTML='<button type="button" data-unit="kg">kg</button><button type="button" data-unit="g">g</button>';lab.querySelector('span').append(sw);
   KGF.forEach(n=>{const k=f.querySelector(`[name="${n}"]`);if(!k)return;const l=k.closest('label');if(n==='f-lowAt'&&!/kg/i.test(l.textContent))return;const g=document.createElement('input');g.type='number';g.step='any';g.min='0';g.inputMode='numeric';g.className='gmirror';g.dataset.for=n;g.setAttribute('aria-label',l.querySelector('span').childNodes[0].textContent.replace(/kg/i,'g').trim());k.after(g)});
-  unitApply(localStorage.getItem('sloth-unit')==='g'?'g':'kg')}
+  unitApply(inG(formCtx&&formCtx.col==='stock'&&formCtx.id?find('stock',formCtx.id):null)?'g':'kg')}
 function unitApply(u){const f=$('#frm');f.dataset.u=u;f.querySelectorAll('.unitsw button').forEach(b=>b.classList.toggle('on',b.dataset.unit===u));
   f.querySelectorAll('.gmirror').forEach(g=>{const k=f.querySelector(`[name="${g.dataset.for}"]`),sp=k.closest('label').querySelector('span');if(u==='g'){g.value=k.value===''?'':String(Math.round(Number(k.value)*1000));g.hidden=false;k.hidden=true;g.required=k.required}else{g.hidden=true;k.hidden=false;g.required=false}
     const t=sp.childNodes[0];if(t&&t.nodeType===3)t.textContent=u==='g'?t.textContent.replace(/\(kg\)/i,'(g)').replace(/^Kg /,'Grams ').replace(/Amount \(kg\)/,'Amount (g)'):t.textContent.replace(/\(g\)/,'(kg)').replace(/^Grams /,'Kg ')})}
@@ -1071,6 +1073,7 @@ $('#frm').addEventListener('submit',async e=>{
   if((col==='samples'||col==='orders'||col==='stock')&&o.roasterId)await rinfoSave(o.roasterId,RI,col,o);
   if(col==='samples'&&!o.coffee)o.coffee='Roaster’s choice';
   if(col==='samples'&&o.status!=='requested'&&o.status!=='wish'&&!o.arrivedOn)o.arrivedOn=today();
+  if(col==='stock'){const f=$('#frm');if(f.dataset.u==='g'||f.dataset.u==='kg')o.unit=f.dataset.u}
   if(col==='stock'&&id){const old=Number((find('stock',id)||{}).kg)||0;if(o.kg!==''&&Number(o.kg)!==old)o.log=addLog(o,Number(o.kg)-old)}
   if(col==='rotation'&&o.end<o.start){toast('"Until" must be after "On from"');return}
   const wasQuick=formCtx.quick;
@@ -1616,12 +1619,12 @@ function vStock1(){
    return `<details class="card sfold" data-sid="${s.id}" ${SOPEN.has(s.id)?'open':''}><summary><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>${esc(s.coffee)}</h3><span class="row" style="gap:8px;flex:none">${s.pour?'<span class="tag">Pourover</span>':''}${low?'<span class="tag bad">Low</span>':''}<svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
    <div class="meta">${esc(rname(s.roasterId))}${s.roastDate?' · roasted '+nice(s.roastDate):''}${s.pour&&(Number(s.up)||Number(s.down))?` · customers: ${Number(s.up)||0} loved, ${Number(s.down)||0} not for me`:''}</div>
    <div class="meter"><i class="${low?'low':''}" style="width:${pct}%"></i></div>
-   <div class="row" style="justify-content:space-between"><b class="kgbig">${wNum(kg)}<small>${wU()}</small></b><span class="meta">warns below ${W(lo)}</span></div>${freshTrack(s)}</summary>
+   <div class="row" style="justify-content:space-between"><b class="kgbig">${wNum(kg,s)}<button type="button" class="unitbtn" data-act="unit" data-id="${s.id}" aria-label="Show ${inG(s)?'kg':'grams'} for this coffee" title="Switch kg/g for this coffee">${wU(s)}</button></b><span class="meta">${lo?'warns below '+W(lo,s):'no warning set'}</span></div>${freshTrack(s)}</summary>
    ${[s.origin,s.varietal,s.process&&PLAB(s.process)].filter(Boolean).length?`<div class="meta">${esc([s.origin,s.varietal,s.process&&PLAB(s.process)].filter(Boolean).join(' · '))}</div>`:''}
    ${pic(s)}
-   ${(r=>r?`<div class="fc ${r.by<=addDays(today(),2)?'hot':''}">Using about ${inG()?W(r.rate*7):+(r.rate*7).toFixed(1)+' kg'} a week. Runs out around <b>${nice(r.on)}</b>${r.lead?`, so order by <b>${nice(r.by)}</b> (${r.lead}-day lead time)`:''}.</div>`:'<div class="meta" style="margin-top:6px">Tap −1 kg as you open bags and I’ll forecast when it runs out.</div>')(runout(s))}
+   ${(r=>r?`<div class="fc ${r.by<=addDays(today(),2)?'hot':''}">Using about ${inG(s)?W(r.rate*7,s):+(r.rate*7).toFixed(1)+' kg'} a week. Runs out around <b>${nice(r.on)}</b>${r.lead?`, so order by <b>${nice(r.by)}</b> (${r.lead}-day lead time)`:''}.</div>`:'<div class="meta" style="margin-top:6px">Tap '+(inG(s)?'−250 g':'−1 kg')+' as you open bags and I’ll forecast when it runs out.</div>')(runout(s))}
    ${recipeBox(recipeFor(s.roasterId,s.coffee))}${priceLine(s.roasterId,s.coffee)}
-   <div class="acts">${(inG()?[[-0.1,'−100 g'],[-0.25,'−250 g'],[0.25,'+250 g'],[1,'+1000 g']]:[[-1,'−1 kg'],[-0.25,'−250 g'],[1,'+1 kg']]).map(([v,l])=>`<button class="btn ghost sm" data-act="kg" data-v="${v}" data-id="${s.id}">${l}</button>`).join('')}<button class="btn ghost sm" data-act="recipe" data-rid="${esc(s.roasterId)}" data-c="${esc(s.coffee)}">${recipeFor(s.roasterId,s.coffee)?'Edit recipe':'Add recipe'}</button><button class="btn ghost sm" data-act="shelf" data-col="stock" data-id="${s.id}">Shelf card</button><button class="btn ghost sm" data-act="pourtog" data-id="${s.id}">${s.pour?'Take off pourover menu':'Add to pourover menu'}</button><button class="btn ghost sm" data-act="edit" data-col="stock" data-id="${s.id}">Edit</button>${kg<=0.3?`<button class="btn ghost sm" data-act="kg" data-v="${-kg}" data-id="${s.id}">Mark finished</button>`:''}</div>${who(s)}</details>`}).join('')}</div>${fin}`;
+   <div class="acts">${(inG(s)?[[-0.1,'−100 g'],[-0.25,'−250 g'],[0.25,'+250 g'],[1,'+1000 g']]:[[-1,'−1 kg'],[-0.25,'−250 g'],[1,'+1 kg']]).map(([v,l])=>`<button class="btn ghost sm" data-act="kg" data-v="${v}" data-id="${s.id}">${l}</button>`).join('')}<button class="btn ghost sm" data-act="recipe" data-rid="${esc(s.roasterId)}" data-c="${esc(s.coffee)}">${recipeFor(s.roasterId,s.coffee)?'Edit recipe':'Add recipe'}</button><button class="btn ghost sm" data-act="shelf" data-col="stock" data-id="${s.id}">Shelf card</button><button class="btn ghost sm" data-act="pourtog" data-id="${s.id}">${s.pour?'Take off pourover menu':'Add to pourover menu'}</button><button class="btn ghost sm" data-act="edit" data-col="stock" data-id="${s.id}">Edit</button>${kg<=0.3?`<button class="btn ghost sm" data-act="kg" data-v="${-kg}" data-id="${s.id}">Mark finished</button>`:''}</div>${who(s)}</details>`}).join('')}</div>${fin}`;
 }
 
 function vRotation(){
@@ -1747,6 +1750,7 @@ document.addEventListener('click',async e=>{
   if(act==='add')openForm(col);
   else if(act==='edit')openForm(col,id);
   else if(act==='stockrm'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return}if(await del('stock',id))toast('Removed');return}
+  else if(act==='unit'){e.preventDefault();const s=find('stock',id);if(s)await put('stock',id,{...strip(s),unit:inG(s)?'kg':'g'});return}
   else if(act==='email')emailFor(id,b.dataset.c||'');
   else if(act==='glanceedit')glanceDlg();
   else if(act==='chk'){chkDlg(v);return}
