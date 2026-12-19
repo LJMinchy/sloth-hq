@@ -600,6 +600,7 @@ dialog[open]::backdrop{animation:fadeIn .2s ease}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .gname .gloc{display:inline-block;max-width:100%}
 .ssw{margin-bottom:6px}.ssw .ssq{width:100%}.ssl{max-height:260px;overflow-y:auto}.ssl button{align-items:baseline}.ssl small{flex:none;font-size:12px}
+.unitsw{display:inline-flex;margin-left:10px;border:1px solid var(--rule);border-radius:99px;overflow:hidden;vertical-align:middle}.unitsw button{border:0;background:none;color:var(--ink);font:600 12px Inter,sans-serif;padding:3px 10px;min-height:24px;cursor:pointer}.unitsw button.on{background:var(--ink);color:var(--bg)}
 </style>
 </head>
 <body>
@@ -751,6 +752,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('.ssl [data-ssv]'
   q.value='';const box=w.querySelector('.ssl');box.style.display='none';box.innerHTML='';sel.classList.add('filled');setTimeout(()=>sel.classList.remove('filled'),1200)});
 document.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('ssq'))setTimeout(()=>{const w=e.target.closest('.ssw');if(w&&!w.contains(document.activeElement)){const b=w.querySelector('.ssl');b.style.display='none'}},200)});
 new MutationObserver(()=>selSearchAll($('#frm'))).observe(document.getElementById('frm')||document.body,{childList:true,subtree:true});
+/* kg / g switch on weight fields (Add stock, orders): a grams box mirrors the real kg field, so everything is still saved in kg */
+const KGF=['f-kg','f-lowAt'];
+function unitSetup(){const f=$('#frm');if(!f||f.dataset.unit)return;const kg=f.querySelector('[name=f-kg]');if(!kg)return;const lab=kg.closest('label');if(!lab||!/kg/i.test(lab.textContent))return;f.dataset.unit=1;
+  const sw=document.createElement('span');sw.className='unitsw';sw.setAttribute('role','group');sw.setAttribute('aria-label','Units');sw.innerHTML='<button type="button" data-unit="kg">kg</button><button type="button" data-unit="g">g</button>';lab.querySelector('span').append(sw);
+  KGF.forEach(n=>{const k=f.querySelector(`[name="${n}"]`);if(!k)return;const l=k.closest('label');if(n==='f-lowAt'&&!/kg/i.test(l.textContent))return;const g=document.createElement('input');g.type='number';g.step='any';g.min='0';g.inputMode='numeric';g.className='gmirror';g.dataset.for=n;g.setAttribute('aria-label',l.querySelector('span').childNodes[0].textContent.replace(/kg/i,'g').trim());k.after(g)});
+  unitApply(localStorage.getItem('sloth-unit')==='g'?'g':'kg')}
+function unitApply(u){const f=$('#frm');f.dataset.u=u;f.querySelectorAll('.unitsw button').forEach(b=>b.classList.toggle('on',b.dataset.unit===u));
+  f.querySelectorAll('.gmirror').forEach(g=>{const k=f.querySelector(`[name="${g.dataset.for}"]`),sp=k.closest('label').querySelector('span');if(u==='g'){g.value=k.value===''?'':String(Math.round(Number(k.value)*1000));g.hidden=false;k.hidden=true;g.required=k.required}else{g.hidden=true;k.hidden=false;g.required=false}
+    const t=sp.childNodes[0];if(t&&t.nodeType===3)t.textContent=u==='g'?t.textContent.replace(/\(kg\)/i,'(g)').replace(/^Kg /,'Grams ').replace(/Amount \(kg\)/,'Amount (g)'):t.textContent.replace(/\(g\)/,'(kg)').replace(/^Grams /,'Kg ')})}
+document.addEventListener('click',e=>{const b=e.target.closest('#frm .unitsw [data-unit]');if(!b)return;try{localStorage.setItem('sloth-unit',b.dataset.unit)}catch(_){}unitApply(b.dataset.unit)});
+document.addEventListener('input',e=>{const g=e.target;if(!g.classList||!g.classList.contains('gmirror'))return;const k=$('#frm').querySelector(`[name="${g.dataset.for}"]`);k.value=g.value===''?'':String(+(Number(g.value)/1000).toFixed(4));k.dispatchEvent(new Event('input',{bubbles:true}));k.dispatchEvent(new Event('change',{bubbles:true}))});
+new MutationObserver(()=>{const f=$('#frm');if(f&&!f.querySelector('.unitsw'))delete f.dataset.unit;unitSetup()}).observe(document.getElementById('frm')||document.body,{childList:true});
+new MutationObserver(ms=>{const f=$('#frm');if(!f||f.dataset.u!=='g')return;ms.forEach(m=>{const k=m.target;if(KGF.includes(k.name)){const g=f.querySelector(`.gmirror[data-for="${k.name}"]`);if(g&&document.activeElement!==g)g.value=k.value===''?'':String(Math.round(Number(k.value)*1000))}})}).observe(document.getElementById('frm')||document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 /* Masthead sloth: inlined once (no repeat image loads, no broken-image box if the network blips) */
 let SLOTHART=(()=>{try{const t=localStorage.getItem('sloth-art-1')||'';return t.startsWith('<svg')?t:''}catch(_){return ''}})();
 function slothArt(){if(!SLOTHART)loadSlothArt();return SLOTHART?SLOTHART.replace('<svg ','<svg class="msloth" aria-hidden="true" focusable="false" '):'<span class="msloth msph" aria-hidden="true"></span>'}
