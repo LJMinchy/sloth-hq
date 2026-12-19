@@ -571,14 +571,20 @@ dialog[open]::backdrop{animation:fadeIn .2s ease}
  .top small{font-size:13px;margin-top:3px}
  #me{font-size:12px;margin-top:6px;opacity:.6}
  #appslot{order:3}
- #nav{order:2;display:flex;flex-direction:column;gap:2px;margin:26px 0 18px;overflow:visible}
+ #nav{order:2;display:flex;flex-direction:column;gap:4px;margin:26px 0 18px;overflow:visible}
  #nav>a{border-radius:8px;padding:9px 12px;min-height:42px;opacity:.75;font-size:15.5px}
  #nav>a:hover{opacity:1;background:#f0e3d50f}
  #nav>a.on{background:#f0e3d51a;color:#f0e3d5;opacity:1}
  .nsub{display:flex;flex-direction:column;gap:1px;margin:2px 0 10px 21px;padding-left:12px;border-left:1px solid #f0e3d526}
- .nsub a{color:#f0e3d5;text-decoration:none;font-size:14.5px;font-weight:500;padding:6px 10px;border-radius:6px;min-height:40px;display:flex;align-items:center;opacity:.62}
+ .nsub a{color:#f0e3d5;text-decoration:none;font-size:14.5px;font-weight:500;padding:6px 10px;border-radius:6px;min-height:38px;display:flex;align-items:center;opacity:.62}
  .nsub a:hover{opacity:1;background:#f0e3d50f}
- #nav .nsub a.on{opacity:1;background:#f0e3d51a;color:#f0e3d5;font-weight:600}
+ #nav .nsub a.on{opacity:1;background:#f0e3d51a;color:#f0e3d5;font-weight:600;position:relative}
+ #nav .nsub a.on::before{content:'';position:absolute;left:-13px;top:8px;bottom:8px;width:2px;border-radius:2px;background:#e9c98f}
+ #nav .nsub:not(.on){display:none}
+ #nav .nsub.on{animation:nsubin .28s cubic-bezier(.2,.8,.2,1)}
+ @keyframes nsubin{from{opacity:0;transform:translateY(-4px)}}
+ @media(prefers-reduced-motion:reduce){#nav .nsub.on{animation:none}}
+ #nav>a.on+.nsub{margin-top:4px}
  #menubtn{order:4;margin-top:auto;width:100%;justify-content:flex-start;border-color:#f0e3d52e;padding:0 12px}
  .subnav{display:none}
  main.wrap{padding-top:30px;max-width:1120px}
@@ -2270,7 +2276,7 @@ function ekDial(m){const EKA0=ekOurs(m.k),EKA=(EKV!=null?EKV:(EKA0??(m.r[0]+m.r[
    <path d="M141 2h18l-9 15z" class="ekptr"/><circle cx="150" cy="150" r="54" class="ekcap"/><text x="150" y="160" class="ekval">${r1(v0)}</text><text x="150" y="182" class="ekhint">drag to turn</text></svg>`}
 let EKV=null;
 const ekFits=v=>EK.filter(x=>v>=x.r[0]-1e-9&&v<=x.r[1]+1e-9);
-function ekSentence(m,ours){if(EKV==null)return `Set <b class="pobox hot">${ours!=null?r1(ours):ekR(m)}</b> for <b class="pobox">${esc(m.m)}</b><small class="eksrc">${ours!=null?'Our saved setting':m.cafe?'Our café’s setting':m.cn?m.cn+'. The range is an estimate':'Estimate, based on our café’s own settings'}</small>`;
+function ekSentence(m,ours){if(EKV==null)return `Set <b class="pobox hot">${ours!=null?r1(ours):ekR(m)}</b> for <b class="pobox">${esc(m.m.replace(' (our method)',''))}</b><small class="eksrc">${ours!=null?'Our saved setting':m.cafe?'Our café’s setting':m.cn?m.cn+'. The range is an estimate':'Estimate, based on our café’s own settings'}</small>`;
   const f=ekFits(EKV);return `Setting <b class="pobox hot">${r1(EKV)}</b> ${f.length?`suits <b class="pobox">${f.map(x=>esc(x.m.replace(' (our method)',''))).join(', ')}</b>`:`<span class="ekmiss">sits between methods</span>`}`}
 /* Haptics: Android vibrates; iOS Safari (18+) gives a tick when a switch checkbox is toggled via its label */
 const ekTick=(()=>{let lbl,last=0;return ()=>{const n=performance.now();if(n-last<28)return;last=n;
