@@ -712,6 +712,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ekdialbox{max-width:340px;margin:0 auto}.ekdial{width:100%;height:auto;display:block}
 .ekring{fill:none;stroke:#f0e3d50f;stroke-width:24}.ekticks line{stroke:#f0e3d555;stroke-width:1}.ekticks line.m{stroke:#f0e3d588;stroke-width:1.4}.ekticks line.b{stroke:#f0e3d5cc;stroke-width:2.4}
 .eknums text{fill:#f0e3d5;font:700 13px Inter,sans-serif;text-anchor:middle}.ekarc{fill:none;stroke:var(--acc);stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 6px #e9c98f88)}
+.ekdial{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;outline:none}.ekdial.turning{cursor:grabbing}.ekface{transform-origin:150px 150px;transition:transform .45s cubic-bezier(.2,.8,.2,1)}.ekdial.turning .ekface{transition:none}
+.ekptr{fill:#ff7a63}.ekcap{fill:#172036;stroke:#f0e3d51a}.ekval{fill:#f0e3d5;font:800 30px var(--disp);text-anchor:middle;font-variant-numeric:tabular-nums}.ekhint{fill:#f0e3d570;font:600 9px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-anchor:middle}
+.ekrow.fit{border-color:#e9c98f88;background:linear-gradient(90deg,#e9c98f1f,transparent 70%),var(--card)}.eksrc{display:block;font:500 12px Inter,sans-serif;color:#f0e3d580;margin-top:2px}.ekc{font-size:12px;font-weight:700;background:var(--leafbg);color:var(--leaf);border-radius:6px;padding:2px 7px}.ekmiss{font-size:.7em;color:#f0e3d5a0}
+@media(prefers-reduced-motion:reduce){.ekface{transition:none}}
 .ekneedle{stroke:#ff7a63;stroke-width:3;stroke-linecap:round;transition:all .5s}.ekhub{fill:#f0e3d5}.ekours{fill:#ff7a63;stroke:#0f1626;stroke-width:3}
 .eksent{font:600 clamp(22px,5vw,30px)/1.6 var(--disp);text-align:center;margin:8px 0 12px}.eksent .pobox{display:inline-block;background:var(--box);color:var(--acc);border-radius:10px;padding:0 .25em}.eksent .pobox.hot{background:var(--hot)}
 .ekfacts{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;border-top:1px solid #f0e3d51f;padding-top:14px}.ekfacts span{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#f0e3d580;font-weight:600}.ekfacts b{font-weight:600;font-size:14.5px}
@@ -2219,33 +2223,53 @@ async function pourVoid(id,quiet){const o=find('pourorders',id);if(!o||o.status=
 /* ---------- EK43 grind guide ---------- */
 /* Starting points for a stock EK43 (98 mm burrs, 0–16 dial). The dial is only a scale: where "0" sits depends on how the burrs were zeroed, so each café saves its own numbers. */
 const EK=[
- {k:'turkish',m:'Turkish',r:[0,1],g:'Extra fine, like flour',dose:'7–10 g per 70–90 ml',t:'Boil 2–3 times on the heat',ratio:'about 1:10'},
- {k:'espresso',m:'Espresso',r:[1,3],g:'Fine, like icing sugar',dose:'18 g in',t:'25–32 s',ratio:'1:2 to 1:2.5'},
- {k:'moka',m:'Moka pot',r:[3.5,5.5],g:'Fine-medium, like table salt',dose:'Fill the basket level, don’t tamp',t:'Off the heat as it starts to sputter',ratio:'about 1:7'},
- {k:'aeropress',m:'AeroPress',r:[5,8],g:'Medium-fine',dose:'15–18 g',t:'1:30–2:30 total',ratio:'1:12 to 1:16'},
- {k:'switch',m:'V60 Switch (our method)',r:[8.5,10.5],g:'Medium',dose:POURG+' g',t:'about 3:00',ratio:'1:16',own:1},
- {k:'v60',m:'V60',r:[8,10],g:'Medium, like sand',dose:POURG+' g',t:'2:30–3:30',ratio:'1:15 to 1:17'},
- {k:'kalita',m:'Kalita Wave',r:[8.5,10.5],g:'Medium',dose:POURG+'–20 g',t:'3:00–4:00',ratio:'1:15 to 1:17'},
- {k:'chemex',m:'Chemex',r:[9.5,11.5],g:'Medium-coarse',dose:'30–40 g',t:'4:00–5:30',ratio:'1:15 to 1:17'},
- {k:'batch',m:'Batch brew',r:[9,11],g:'Medium',dose:'about 60 g per litre',t:'4:00–6:00, depends on the brewer',ratio:'about 1:16.5'},
- {k:'cupping',m:'Cupping',r:[9.5,11],g:'Medium-coarse',dose:'8.25 g per 150 ml',t:'Break the crust at 4:00, water 93 °C',ratio:'1:18.2 (SCA cupping)'},
- {k:'french',m:'French press',r:[11,13],g:'Coarse, like sea salt',dose:'30 g per 500 ml',t:'4:00 steep',ratio:'1:15 to 1:17'},
- {k:'cold',m:'Cold brew',r:[12,14],g:'Extra coarse',dose:'100 g per 800 ml',t:'12–18 hours in the fridge',ratio:'about 1:8 (concentrate)'}];
+ {k:'turkish',m:'Turkish',r:[4,5],g:'Extra fine, like flour',dose:'7–10 g per 70–90 ml',t:'Boil 2–3 times on the heat',ratio:'about 1:10'},
+ {k:'espresso',m:'Espresso',r:[5,7],g:'Fine, like icing sugar',dose:'18 g in',t:'25–32 s',ratio:'1:2 to 1:2.5'},
+ {k:'moka',m:'Moka pot',r:[7.5,9.5],g:'Fine-medium, like table salt',dose:'Fill the basket level, don’t tamp',t:'Off the heat as it starts to sputter',ratio:'about 1:7'},
+ {k:'aeropress',m:'AeroPress',r:[9,12],g:'Medium-fine',dose:'15–18 g',t:'1:30–2:30 total',ratio:'1:12 to 1:16'},
+ {k:'switch',m:'V60 Switch (our method)',r:[12.5,14],g:'Medium',dose:POURG+' g',t:'about 3:00',ratio:'1:16',own:1},
+ {k:'v60',m:'V60',r:[12,14],g:'Medium, like sand',dose:POURG+' g',t:'2:30–3:30',ratio:'1:15 to 1:17'},
+ {k:'kalita',m:'Kalita Wave',r:[12.5,14.5],g:'Medium',dose:POURG+'–20 g',t:'3:00–4:00',ratio:'1:15 to 1:17'},
+ {k:'chemex',m:'Chemex',r:[13.5,15.5],g:'Medium-coarse',dose:'30–40 g',t:'4:00–5:30',ratio:'1:15 to 1:17'},
+ {k:'batch',m:'Batch brew',r:[13.5,15],cafe:1,g:'Medium',dose:'about 60 g per litre',t:'4:00–6:00, depends on the brewer',ratio:'about 1:16.5'},
+ {k:'cupping',m:'Cupping',r:[13.5,15],g:'Medium-coarse',dose:'8.25 g per 150 ml',t:'Break the crust at 4:00, water 93 °C',ratio:'1:18.2 (SCA cupping)'},
+ {k:'french',m:'French press',r:[15,16],g:'Coarse, like sea salt',dose:'30 g per 500 ml',t:'4:00 steep',ratio:'1:15 to 1:17'},
+ {k:'cold',m:'Cold brew',r:[16,16],cafe:1,g:'Extra coarse',dose:'100 g per 800 ml',t:'12–18 hours in the fridge',ratio:'about 1:8 (concentrate)'}];
 let EKSEL='switch';
+const ekR=m=>m.r[0]===m.r[1]?String(m.r[0]):m.r[0]+'–'+m.r[1];
 const ekOurs=k=>{const v=(S.settings.ek43||{})[k];return v===''||v==null?null:Number(v)};
 function ekDial(m){const c=150,R=118,pt=(v,r)=>{const a=(v/16.8)*2*Math.PI-Math.PI/2;return [c+r*Math.cos(a),c+r*Math.sin(a)]},ours=ekOurs(m.k);let ticks='';
   for(let i=0;i<=16*10;i++){const v=i/10;if(v>16.5)break;const big=i%10===0,mid=i%5===0,[x0,y0]=pt(v,R),[x1,y1]=pt(v,R-(big?16:mid?10:6));ticks+=`<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" class="${big?'b':mid?'m':''}"/>`}
   const nums=Array.from({length:17},(_,i)=>{const [x,y]=pt(i,R-32);return `<text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}">${i}</text>`}).join('');
   const arc=(a,b,r)=>{const [x0,y0]=pt(a,r),[x1,y1]=pt(b,r),large=(b-a)/16.8>.5?1:0;return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`};
-  const mid=(m.r[0]+m.r[1])/2,[nx,ny]=pt(ours??mid,R-50);
-  return `<svg class="ekdial" viewBox="0 0 300 300" role="img" aria-label="${esc(m.m)}: dial ${m.r[0]} to ${m.r[1]}${ours!=null?', ours '+ours:''}"><circle cx="150" cy="150" r="${R+12}" class="ekring"/><g class="ekticks">${ticks}</g><path d="${arc(m.r[0],m.r[1],R+6)}" class="ekarc"/><g class="eknums">${nums}</g>
-   <line x1="150" y1="150" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" class="ekneedle"/><circle cx="150" cy="150" r="9" class="ekhub"/>${ours!=null?(()=>{const [ox,oy]=pt(ours,R+6);return `<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="7" class="ekours"/>`})():''}</svg>`}
+  const v0=EKV!=null?EKV:(ours??(m.r[0]+m.r[1])/2);
+  return `<svg class="ekdial" viewBox="0 0 300 300" role="slider" tabindex="0" aria-label="EK43 dial. Drag to turn" aria-valuemin="0" aria-valuemax="16" aria-valuenow="${r1(v0)}"><circle cx="150" cy="150" r="${R+12}" class="ekring"/><g class="ekface" style="transform:rotate(${(-v0/16.8*360).toFixed(2)}deg)"><g class="ekticks">${ticks}</g><path d="${arc(m.r[0]-(m.r[0]===m.r[1]?.15:0),m.r[1]+(m.r[0]===m.r[1]?.15:0),R+6)}" class="ekarc"/><g class="eknums">${nums}</g>${ours!=null?(()=>{const [ox,oy]=pt(ours,R+6);return `<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="7" class="ekours"/>`})():''}</g>
+   <path d="M141 2h18l-9 15z" class="ekptr"/><circle cx="150" cy="150" r="54" class="ekcap"/><text x="150" y="160" class="ekval">${r1(v0)}</text><text x="150" y="182" class="ekhint">drag to turn</text></svg>`}
+let EKV=null;
+const ekFits=v=>EK.filter(x=>v>=x.r[0]-1e-9&&v<=x.r[1]+1e-9);
+function ekSentence(m,ours){if(EKV==null)return `Set <b class="pobox hot">${ours!=null?r1(ours):ekR(m)}</b> for <b class="pobox">${esc(m.m)}</b><small class="eksrc">${ours!=null?'Our saved setting':m.cafe?'Our café’s setting':'Estimate, based on our batch and cold brew settings'}</small>`;
+  const f=ekFits(EKV);return `Setting <b class="pobox hot">${r1(EKV)}</b> ${f.length?`suits <b class="pobox">${f.map(x=>esc(x.m.replace(' (our method)',''))).join(', ')}</b>`:`<span class="ekmiss">sits between methods</span>`}`}
+/* Haptics: Android vibrates; iOS Safari (18+) gives a tick when a switch checkbox is toggled via its label */
+const ekTick=(()=>{let lbl,last=0;return ()=>{const n=performance.now();if(n-last<28)return;last=n;
+  if(navigator.vibrate){try{navigator.vibrate(6)}catch(_){}return}
+  if(!lbl){lbl=document.createElement('label');lbl.setAttribute('aria-hidden','true');lbl.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0';lbl.innerHTML='<input type="checkbox" switch tabindex="-1">';document.body.append(lbl)}lbl.click()}})();
+function ekSet(v,snap){const svg=$('.ekdial');if(!svg)return;v=Math.max(0,Math.min(16,v));const q=Math.round(v*10)/10,prev=EKV;EKV=snap?q:v;
+  svg.querySelector('.ekface').style.transform=`rotate(${(-EKV/16.8*360).toFixed(2)}deg)`;svg.querySelector('.ekval').textContent=r1(q);svg.setAttribute('aria-valuenow',r1(q));
+  if(prev==null||Math.round(prev*10)!==Math.round(v*10)){ekTick();const m=EK.find(x=>x.k===EKSEL)||EK[0];const se=$('#eksent');if(se){const keep=EKV;EKV=q;se.innerHTML=ekSentence(m,ekOurs(m.k));EKV=keep}
+    const fit=new Set(ekFits(q).map(x=>x.k));document.querySelectorAll('.ekrow').forEach(r=>r.classList.toggle('fit',fit.has(r.dataset.v)));const inp=$('#ek-ours');if(inp)inp.value=r1(q)}}
+(()=>{let d=null;const ang=(e,svg)=>{const b=svg.getBoundingClientRect();return Math.atan2(e.clientY-(b.top+b.height/2),e.clientX-(b.left+b.width/2))*180/Math.PI};
+  document.addEventListener('pointerdown',e=>{const svg=e.target.closest('.ekdial');if(!svg)return;e.preventDefault();const m=EK.find(x=>x.k===EKSEL)||EK[0];
+    if(EKV==null)EKV=ekOurs(m.k)??(m.r[0]+m.r[1])/2;d={id:e.pointerId,a:ang(e,svg),svg};svg.classList.add('turning');try{svg.setPointerCapture(e.pointerId)}catch(_){}});
+  document.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;let a=ang(e,d.svg),da=a-d.a;if(da>180)da-=360;if(da<-180)da+=360;d.a=a;ekSet(EKV-da*16.8/360)});
+  const up=e=>{if(!d||e.pointerId!==d.id)return;d.svg.classList.remove('turning');d=null;ekSet(EKV,true)};
+  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+  document.addEventListener('keydown',e=>{if(!e.target.closest||!e.target.closest('.ekdial'))return;const k={ArrowRight:.1,ArrowUp:.1,ArrowLeft:-.1,ArrowDown:-.1}[e.key];if(k==null)return;e.preventDefault();const m=EK.find(x=>x.k===EKSEL)||EK[0];if(EKV==null)EKV=ekOurs(m.k)??(m.r[0]+m.r[1])/2;ekSet(EKV+k,true)})})();
 function vEk43(){const m=EK.find(x=>x.k===EKSEL)||EK[0],ours=ekOurs(m.k);
   return `<div class="ekwrap"><section class="ekpanel"><div class="poeye">Mahlkönig EK43 · 0–16 dial</div><div class="ekdialbox">${ekDial(m)}</div>
-   <p class="eksent">Set <b class="pobox hot">${ours!=null?r1(ours):m.r[0]+'–'+m.r[1]}</b> for <b class="pobox">${esc(m.m)}</b></p>
+   <p class="eksent" id="eksent">${ekSentence(m,ours)}</p>
    <div class="ekfacts"><div><span>Grind</span><b>${esc(m.g)}</b></div><div><span>Dose</span><b>${esc(m.dose)}</b></div><div><span>Ratio</span><b>${esc(m.ratio)}</b></div><div><span>Time</span><b>${esc(m.t)}</b></div></div>
-   <label class="ekours"><span>Our setting on this EK43</span><input id="ek-ours" type="number" inputmode="decimal" min="0" max="16" step="0.1" value="${ours??''}" placeholder="${m.r[0]}–${m.r[1]}"><button type="button" class="btn sm" data-ek="save">Save</button></label></section>
-   <section><h2 class="sec">Brew methods</h2><div class="eklist">${EK.map(x=>{const o=ekOurs(x.k);return `<button type="button" class="ekrow ${x.k===m.k?'on':''}" data-ek="pick" data-v="${x.k}"><b>${esc(x.m)}</b><span class="ekr">${x.r[0]}–${x.r[1]}</span>${o!=null?`<span class="eko">ours ${r1(o)}</span>`:''}</button>`}).join('')}</div>
+   <label class="ekours"><span>Our setting on this EK43</span><input id="ek-ours" type="number" inputmode="decimal" min="0" max="16" step="0.1" value="${ours??''}" placeholder="${ekR(m)}"><button type="button" class="btn sm" data-ek="save">Save</button></label></section>
+   <section><h2 class="sec">Brew methods</h2><div class="eklist">${EK.map(x=>{const o=ekOurs(x.k);return `<button type="button" class="ekrow ${x.k===m.k?'on':''} ${EKV!=null&&ekFits(Math.round(EKV*10)/10).includes(x)?'fit':''}" data-ek="pick" data-v="${x.k}"><b>${esc(x.m)}</b><span class="ekr">${ekR(x)}</span>${x.cafe&&ekOurs(x.k)==null?'<span class="ekc">ours</span>':''}${o!=null?`<span class="eko">ours ${r1(o)}</span>`:''}</button>`}).join('')}</div>
    <h2 class="sec tsec">Dialling in</h2><ol class="eksteps">
     <li><b>Weigh the beans first.</b> The EK43 is used as a single-dose grinder here: weigh the dose, then grind it all.</li>
     <li><b>Turn the dial with the motor running,</b> especially when going finer, so beans aren’t trapped between the burrs.</li>
@@ -2253,8 +2277,8 @@ function vEk43(){const m=EK.find(x=>x.k===EKSEL)||EK[0],ours=ekOurs(m.k);
     <li><b>Knock the chute</b> after each dose to clear the last grounds.</li>
     <li><b>Taste, then move in small steps:</b> sour, thin or fast → go finer; bitter, dry or slow to drain → go coarser. About 0.25–0.5 on the dial for filter, 0.1–0.2 for espresso.</li>
     <li><b>Save it.</b> When a coffee tastes right, save the number above so everyone starts from it.</li></ol>
-   <p class="meta">The numbers on the left are starting points for a standard EK43 with its stock 98 mm burrs. The dial is only a scale: where zero sits depends on how the burrs were last calibrated, so the same number can grind differently on another EK43. Lighter roasts usually want a touch finer, darker roasts a touch coarser.</p></section></div>`}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-ek]');if(!b)return;if(b.dataset.ek==='pick'){EKSEL=b.dataset.v;body();return}
+   <p class="meta">Batch brew (13.5–15) and cold brew (16) are the café’s own settings on this EK43. The other ranges are estimates worked out from them: our dial reads about 4 coarser than the generic guides, because where zero sits depends on how the burrs were calibrated. Treat espresso and Turkish especially as a place to start, and save the number that tastes right so everyone starts from it.</p></section></div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ek]');if(!b)return;if(b.dataset.ek==='pick'){EKSEL=b.dataset.v;EKV=null;body();const pn=$('.ekpanel');if(pn&&pn.getBoundingClientRect().top<0)pn.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
   if(b.dataset.ek==='save'){const v=$('#ek-ours').value.trim(),n=v===''?'':Math.max(0,Math.min(16,Number(v)));if(v!==''&&isNaN(n)){toast('Type a number from 0 to 16');return}const ek={...(S.settings.ek43||{}),[EKSEL]:n};if(await put('settings','main',{...S.settings,ek43:ek})){S.settings.ek43=ek;body();toast(n===''?'Cleared':'Saved for everyone')}}});
 
 /* ---------- Event recap ---------- */

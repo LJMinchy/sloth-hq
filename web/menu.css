@@ -752,7 +752,8 @@ html.ppapp .menu{padding-top:max(20px,env(safe-area-inset-top))}
 @media (max-width:760px){.menu .wpour{flex-direction:column}}
 /* landscape customer screen: compact two-column guest tiles so the pourover strip fits underneath */
 @media (orientation:landscape) and (min-width:900px){
- .menu .wv2.haspour .wgrid2{flex:none}
+ .menu .wv2.haspour .wgrid2{flex:1 1 auto;min-height:0}
+ .menu .wv2.haspour .wcard{align-content:center}
  .menu .wv2.haspour .wcard{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:clamp(14px,1.8vw,26px);padding:clamp(14px,2.2vh,24px) clamp(18px,2vw,28px)}
  .menu .wv2.haspour .wcard>*{grid-column:1}
  .menu .wv2.haspour .wcard>.wtop{grid-column:1/-1}
@@ -763,10 +764,13 @@ html.ppapp .menu{padding-top:max(20px,env(safe-area-inset-top))}
  .menu .wv2.haspour .wtaste{margin-top:clamp(8px,1.4vh,14px)}.menu .wv2.haspour .wtaste .wnotes li{font-size:clamp(15px,min(1.6vw,2.6vh),21px)}
  .menu .wv2.haspour .wmapsvg{max-height:none}
  .menu .wv2.haspour .wfacts{margin-top:10px}.menu .wv2.haspour .wfacts dd{font-size:clamp(12px,1.7vh,14.5px)}
- .menu .wv2.haspour .wpour{flex:1 1 auto;min-height:0;max-height:30vh}
- .menu .wv2.haspour .wpqrc svg{width:clamp(96px,16vh,150px)}
- .menu .wv2.haspour .wpc{align-items:center;width:clamp(270px,28vw,360px);padding:16px 20px}
+ .menu .wv2.haspour .wpour{flex:none}
+ .menu .wv2.haspour .wpqr{flex-direction:column;justify-content:center;text-align:center;gap:6px;width:clamp(130px,13vw,160px);padding:10px}
+ .menu .wv2.haspour .wpqr b{font-size:clamp(13px,1.7vh,15px);margin-top:2px}.menu .wv2.haspour .wpqr small{display:none}
+ .menu .wv2.haspour .wpqrc svg{width:clamp(72px,10vh,96px)}
+ .menu .wv2.haspour .wpc{align-items:center;width:clamp(270px,28vw,360px);padding:12px 20px 10px}
  .menu .wv2.haspour .wpn{font-size:clamp(30px,5vh,44px)}.menu .wv2.haspour .wpm b{font-size:clamp(19px,2.8vh,24px)}
  .menu .wv2.haspour .wpm .wnotes li{font-size:clamp(13px,1.9vh,16px)}.menu .wv2.haspour .wpm small{font-size:clamp(13px,1.8vh,15px)}
  .menu .wv2.haspour .wfoot{margin-top:auto}
 }
+.menu .wptrack.wjs{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden}.menu .wptrack.wjs .wpbelt{animation:none;will-change:transform}.menu .wptrack.wgrab{cursor:grabbing}
