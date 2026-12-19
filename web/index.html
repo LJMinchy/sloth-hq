@@ -2254,7 +2254,7 @@ function vEk43(){const m=EK.find(x=>x.k===EKSEL)||EK[0],ours=ekOurs(m.k);
     <li><b>Taste, then move in small steps:</b> sour, thin or fast → go finer; bitter, dry or slow to drain → go coarser. About 0.25–0.5 on the dial for filter, 0.1–0.2 for espresso.</li>
     <li><b>Save it.</b> When a coffee tastes right, save the number above so everyone starts from it.</li></ol>
    <p class="meta">The numbers on the left are starting points for a standard EK43 with its stock 98 mm burrs. The dial is only a scale: where zero sits depends on how the burrs were last calibrated, so the same number can grind differently on another EK43. Lighter roasts usually want a touch finer, darker roasts a touch coarser.</p></section></div>`}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-ek]');if(!b)return;if(b.dataset.ek==='pick'){EKSEL=b.dataset.v;body();return}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ek]');if(!b)return;if(b.dataset.ek==='pick'){EKSEL=b.dataset.v;body();const pn=$('.ekpanel');if(pn&&pn.getBoundingClientRect().top<0)pn.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
   if(b.dataset.ek==='save'){const v=$('#ek-ours').value.trim(),n=v===''?'':Math.max(0,Math.min(16,Number(v)));if(v!==''&&isNaN(n)){toast('Type a number from 0 to 16');return}const ek={...(S.settings.ek43||{}),[EKSEL]:n};if(await put('settings','main',{...S.settings,ek43:ek})){S.settings.ek43=ek;body();toast(n===''?'Cleared':'Saved for everyone')}}});
 
 /* ---------- Event recap ---------- */
