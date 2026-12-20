@@ -750,6 +750,68 @@ label.ekours{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:w
 .tkt2{font-size:13px;color:#f0e3d5a8;margin:4px 0 0 80px}.tktbar{height:4px;border-radius:4px;background:#f0e3d51a;margin-top:8px;overflow:hidden}.tktbar i{display:block;height:100%;background:#e9c98f;transition:width 1s linear}.tkt.done{border-color:#7fd39a88}.tkt.done .tktbar i{background:#7fd39a}
 @media(max-width:420px){.tkt2{margin-left:0}}
 #shview{position:fixed;inset:0;z-index:200;background:#0b1120;display:flex;flex-direction:column;color:#f0e3d5}#shview .blbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#1d2740}#shview .shimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:16px}#shview img{max-width:100%;max-height:100%;border-radius:14px;box-shadow:0 20px 50px -20px #000}#shview .shtip{text-align:center;font-size:13px;opacity:.7;margin:0 0 calc(14px + env(safe-area-inset-bottom))}#shview .shtip a{color:inherit}
+/* guest calendar */
+.calnow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.cnc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:8px}
+.cnc:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,var(--line))}
+.cnc.empty{border-style:dashed}
+.cnh{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
+.cnc .k{font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:6px}
+.cnc .k .ic{width:14px;height:14px}
+.cnc b{font:700 18px/1.15 var(--disp);margin-top:4px;overflow-wrap:anywhere}
+.cnc .r{font-size:13px;color:var(--mute)}
+.cnc .left{font-size:12.5px;margin-top:4px}
+.cfb{display:flex;gap:6px;margin-top:auto}
+.cfb .btn{flex:1;justify-content:center;gap:5px}
+.cfb .ic{width:16px;height:16px}
+.cswap{width:100%;justify-content:center}
+.gacts .gswap{grid-column:1/-1;flex-basis:100%;justify-content:center}
+.calh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px}
+.cwk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 10px 12px;margin-bottom:10px}
+.cwh{display:flex;justify-content:space-between;align-items:baseline;margin:2px 4px 8px;gap:8px}
+.cwh b{font:700 16px var(--disp)}
+.cwh span{font-size:12.5px;color:var(--mute)}.cwarn,.cwh span.cwarn{color:var(--cherry)}
+.cgrid{display:grid;grid-template-columns:26px repeat(7,minmax(0,1fr));column-gap:3px;row-gap:6px;align-items:stretch}
+.cdh{text-align:center;font-size:11px;color:var(--mute);line-height:1.15;padding:3px 0;border-radius:8px}
+.cdh i{display:block;font:600 14px Inter,sans-serif;color:var(--ink)}
+.cdh.today{background:var(--ink);color:var(--bg)}.cdh.today i{color:var(--bg)}
+.cdh.past{opacity:.45}
+.clane{display:flex;align-items:center;justify-content:center;color:var(--mute)}.clane .ic{width:17px;height:17px}
+.cg{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;border-radius:10px;background:var(--c);color:#14192a;padding:4px 8px;display:flex;flex-direction:column;justify-content:center;min-width:0;font-size:12px}
+.cg b{font:700 13px/1.15 Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cg s{text-decoration:none;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}
+.cg.cl{border-top-left-radius:3px;border-bottom-left-radius:3px}.cg.cr{border-top-right-radius:3px;border-bottom-right-radius:3px}
+.cg.done{opacity:.5}
+.cg:focus-visible,.cgap:focus-visible,.cnh:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cstack{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cg.mini{min-height:19px;padding:1px 5px;border-radius:6px}.cg.mini b{font-size:11px}
+.cgap{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;border:1.5px dashed var(--rule);border-radius:10px;display:flex;align-items:center;justify-content:center;gap:4px;color:var(--mute);font:600 12.5px Inter,sans-serif}
+.cgap.hot{border-color:var(--cherry);color:var(--cherry)}
+.cgap.past{cursor:default;border-color:transparent;background:var(--wash);opacity:.35}
+.cgap .ic{width:14px;height:14px}
+.cwk:not(.now) .cdh.past{opacity:.45}
+.cpill{display:inline-flex;align-items:center;gap:6px;font:600 12px Inter,sans-serif;padding:4px 10px;border-radius:99px;background:var(--wash)}
+.cpill i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.cdates{display:flex;gap:8px;margin:14px 0 4px}
+.cdates>div,.cdates>label{flex:1;background:var(--wash);border-radius:12px;padding:9px 12px;margin:0;min-width:0}
+.cdates span{display:block;font-size:11.5px;color:var(--mute);border:0!important;padding:0!important;margin:0 0 2px}
+.cdates b{font:600 16px Inter,sans-serif}
+.cdates input{background:transparent;border:0;padding:0;font:600 16px Inter,sans-serif;color:var(--ink);width:100%;min-height:0}
+.chips .chip{min-height:36px}
+.clbl{font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:18px 2px 8px}
+.cacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 4px}.cacts .btn{width:100%;justify-content:center}
+.cseg{display:flex;background:var(--wash);border-radius:12px;padding:3px;gap:3px}
+.cseg button{flex:1;border:0;background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;padding:8px 4px;border-radius:9px;cursor:pointer}
+.cseg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.copts{display:flex;flex-direction:column;gap:8px}
+.copt{display:flex!important;align-items:center;gap:10px;background:var(--wash);border-radius:12px;padding:10px 12px;cursor:pointer;margin:0!important;border:2px solid transparent}
+.copt:has(input:checked){border-color:var(--ink)}
+.copt input{position:absolute;opacity:0;width:1px;height:1px}
+.copt i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.copt span{flex:1;min-width:0;border:0!important;padding:0!important;margin:0!important}.copt b{display:block;font-size:14.5px}.copt small{display:block;font-size:12.5px;color:var(--mute)}
+.copt em{font-style:normal;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--card);white-space:nowrap}
+.copt:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+@media(max-width:600px){#dlg.sheet{margin:auto 0 0;width:100vw;max-width:100vw;border-radius:22px 22px 0 0;max-height:90vh;padding-bottom:env(safe-area-inset-bottom)}}
 </style>
 </head>
 <body>
@@ -873,7 +935,7 @@ const ALLREG=()=>[...REGIONS,...COUNTRIES];
 const regOpts=()=>`<optgroup label="UK">${REGIONS.map(x=>`<option>${esc(x)}</option>`).join('')}</optgroup><optgroup label="Outside the UK">${COUNTRIES.map(x=>`<option>${esc(x)}</option>`).join('')}</optgroup>`;
 const REGIONS=['London','South East','East of England','South West','Midlands','North of England','Wales','Scotland','Northern Ireland','Channel Islands'];
 const VARIETALS=["74110", "74112", "74148", "74158", "Abyssinia", "Acaia", "Agaro", "Anacafe 14", "Andungsari", "Arabigo", "Aramosa", "Arara", "Ateng", "Batian", "Bernardina", "Blue Mountain", "Bourbon", "Bourbon Aji", "Bourbon Pointu", "Bourbon Rosado", "Caripe", "Castillo", "Catigua", "Catimor", "Catisic", "Catuai", "Caturra", "Cenicafe 1", "Centroamericano", "Chiroso", "Cioccie", "Colombia", "Costa Rica 95", "Dega", "Ethiosar", "Eugenioides", "Excelsa", "Gayo 1", "Gesha", "Gesha 1931", "H1 (Centroamericano)", "Harar", "Heirloom", "IAPAR 59", "Icatu", "Jaadi", "Java", "Jember", "K7", "Kartika", "Kent", "Kudhume", "Kurume", "Laurina", "Lempira", "Liberica", "Maracaturra", "Maragogipe", "Marsellesa", "Mibirizi", "Mocha", "Mokka", "Mokkita", "Mundo Novo", "Nyasaland", "Obata", "Obatã", "Ombligon", "Orange Bourbon", "Pacamara", "Pacas", "Papayo", "Parainema", "Paraneima", "Pink Bourbon", "Purple Caturra", "Red Bourbon", "Red Catuai", "Robusta", "Ruiru 11", "Rume Sudan", "S795", "Sarchimor", "Sidra", "Sigararutang", "SL14", "SL28", "SL34", "SL9", "Starmaya", "Striped Bourbon", "Sudan Rume", "Tabi", "Tekisic", "Typica", "Typica Mejorado", "Villa Sarchi", "Wolisho", "Wush Wush", "Yellow Bourbon", "Yellow Catuai", "Yellow Caturra", "Yemenia"];
-const BREWS=[['espresso','Espresso'],['filter','Filter']];const brewOf=r=>r.brew==='filter'?'filter':'espresso';const brewL=r=>brewOf(r)==='filter'?'Filter':'Espresso';const usedBrews=()=>S.rotation.some(r=>r.brew==='filter')?['espresso','filter']:['espresso'];
+const BREWS=[['espresso','Espresso'],['filter','Filter']];const brewOf=r=>r.brew==='filter'?'filter':'espresso';const brewL=r=>brewOf(r)==='filter'?'Filter':'Espresso';const live=(r,d)=>r.start<=d&&r.end>=d&&!(r.out&&r.out<=d);const curGuest=(bw,d)=>S.rotation.filter(r=>brewOf(r)===bw&&live(r,d)).sort((a,b)=>b.start.localeCompare(a.start))[0];const usedBrews=()=>S.rotation.some(r=>r.brew==='filter')?['espresso','filter']:['espresso'];
 const PROC=[['',''],['washed','Washed'],['natural','Natural'],['honey','Honey'],['whitehoney','White honey'],['yellowhoney','Yellow honey'],['redhoney','Red honey'],['blackhoney','Black honey'],['pulped','Pulped natural'],['wethulled','Wet-hulled (Giling Basah)'],['semiwashed','Semi-washed'],
  ['anaerobic','Anaerobic'],['anaerobicnat','Anaerobic natural'],['anaerobicwashed','Anaerobic washed'],['carbonic','Carbonic maceration'],['doubleferm','Double fermentation'],['extended','Extended fermentation'],['yeast','Yeast inoculated'],['yeastnat','Yeast inoculated natural'],['yeastwashed','Yeast inoculated washed'],['koji','Koji fermentation'],['mosto','Mosto fermentation'],['cold','Cold fermentation'],['experimental','Experimental'],['lactic','Lactic fermentation'],['thermal','Thermal shock'],['coferment','Co-fermented'],['infused','Infused'],['decaf','Decaf'],['other','Other']];
 const COMMON_ORIGINS=["Angola", "Australia", "Bali", "Belize", "Bolivia", "Brazil", "Burundi", "Cameroon", "China", "Colombia", "Congo", "Costa Rica", "Cuba", "Dominican Republic", "DR Congo", "East Timor", "Ecuador", "El Salvador", "Ethiopia", "Flores", "Galápagos", "Guatemala", "Guinea", "Haiti", "Hawaii", "Honduras", "India", "Indonesia", "Ivory Coast", "Jamaica", "Japan", "Java", "Kenya", "Kona", "Laos", "Liberia", "Madagascar", "Malawi", "Malaysia", "Mexico", "Mozambique", "Myanmar", "Nepal", "Nicaragua", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Puerto Rico", "Rwanda", "Saint Helena", "Sierra Leone", "South Sudan", "Sri Lanka", "Sulawesi", "Sumatra", "Taiwan", "Tanzania", "Thailand", "Togo", "Uganda", "Venezuela", "Vietnam", "Yemen", "Yunnan", "Zambia", "Zimbabwe"];
@@ -1124,7 +1186,7 @@ $('#frm').addEventListener('change',e=>{if(e.target.name==='rp-roaster'||e.targe
 $('#frm').addEventListener('input',e=>{if(e.target.name==='ri-location'){const g=regionFor(e.target.value),rs=$('#frm [name=ri-region]');if(g&&rs&&(rs.value===''||rs.dataset.auto)){rs.value=g;rs.dataset.auto=1}}if(e.target.name==='f-location'&&formCtx&&formCtx.col==='roasters'){const g=regionFor(e.target.value),rs=FE().region;if(g&&rs&&(rs.value===''||rs.dataset.auto)){rs.value=g;rs.dataset.auto=1}}if(formCtx&&formCtx.col==='recipe')ratioMsg();if(formCtx&&formCtx.col==='price')priceOut()});
 $('#frm').addEventListener('change',e=>{if(formCtx&&formCtx.col==='price'){if(e.target.name==='p-pick')pricePick();priceOut();return}const n=(e.target.name||'').replace(/^f-/,'');if(n&&formCtx)autoFill(formCtx.col,n)});
 $('#frm').addEventListener('submit',async e=>{
-  e.preventDefault();if(!formCtx)return;if(formCtx.col==='chk'){saveChk(e);return}if(formCtx.col==='cupsheet'){saveCup(e);return}if(formCtx.col==='recipe'){saveRecipe(e);return}if(formCtx.col==='poursell'){pourSell(e);return}if(formCtx.col==='price'){savePrice(e);return}if(formCtx.col==='house'){saveHouse(e);return}if(formCtx.col==='pin'){savePin(e);return}if(formCtx.col==='taste'){saveTaste(e);return}const {col,id}=formCtx,def=F[col];
+  e.preventDefault();if(!formCtx)return;if(formCtx.col==='chk'){saveChk(e);return}if(formCtx.col==='cupsheet'){saveCup(e);return}if(formCtx.col==='recipe'){saveRecipe(e);return}if(formCtx.col==='poursell'){pourSell(e);return}if(formCtx.col==='price'){savePrice(e);return}if(formCtx.col==='house'){saveHouse(e);return}if(formCtx.col==='pin'){savePin(e);return}if(formCtx.col==='taste'){saveTaste(e);return}if(formCtx.col==='gapplan'){saveGap(e);return}if(formCtx.col==='swapdo'){saveSwap(e);return}if(formCtx.col==='gsheet')return;const {col,id}=formCtx,def=F[col];
   const o=id?{...strip(find(col,id)||{})}:{createdOn:today()};
   for(const f of def.f){if(f.t==='photo')continue;if(f.t==='colours'){o.colours=[0,1].map(i=>{const sl=document.querySelector(`#frm [name=col-${i}]`);return sl&&sl.closest('.cslot').dataset.on==='1'?sl.value:''}).filter(Boolean);continue}if(f.t==='sizes'){const R=[...document.querySelectorAll('#szrows .szrow')].map(r=>[r.querySelector('[name=sz-s]').value.trim(),Math.max(0,Math.round(Number(r.querySelector('[name=sz-q]').value)||0))]).filter(r=>r[0]);o.sizes=R;continue}let x=FE()[f.k].value.trim();if(['coffee','origin','varietal','name','location'].includes(f.k))x=x.replace(/[\s.]+$/,'');if(f.t==='stars')x=Number(x)||'';else if(f.t==='number')x=x===''?'':Number(x);o[f.k]=x}
   if(Array.isArray(o.sizes)&&o.sizes.length){o.qty=o.sizes.reduce((a,r)=>a+r[1],0);o.size=''}
@@ -1211,17 +1273,17 @@ const recipeBox=r=>{const L=recipeLines(r);return L.length?`<div class="rec">${L
 let recQ='',recF='';
 function vRecipes(){return HEAD._recbar()+'<div id="reclist">'+recList()+'</div>'}
 function recList(){const t=today(),q=recQ.trim().toLowerCase(),has=o=>o&&Object.values(o).some(v=>v!==''&&v!=null);
-  const L=S.recipes.filter(r=>(!q||[r.coffee,rname(r.roasterId),r.notes,(r.e||{}).notes,(r.f||{}).notes,(r.p||{}).method].join(' ').toLowerCase().includes(q))&&(!recF||(recF==='e'?has(r.e):recF==='f'?has(r.f):recF==='p'?has(r.p):S.rotation.some(g=>g.start<=t&&g.end>=t&&g.roasterId===r.roasterId&&ckey(g.coffee)===ckey(r.coffee))))).sort((a,b)=>String(a.coffee).localeCompare(String(b.coffee)));
+  const L=S.recipes.filter(r=>(!q||[r.coffee,rname(r.roasterId),r.notes,(r.e||{}).notes,(r.f||{}).notes,(r.p||{}).method].join(' ').toLowerCase().includes(q))&&(!recF||(recF==='e'?has(r.e):recF==='f'?has(r.f):recF==='p'?has(r.p):S.rotation.some(g=>live(g,t)&&g.roasterId===r.roasterId&&ckey(g.coffee)===ckey(r.coffee))))).sort((a,b)=>String(a.coffee).localeCompare(String(b.coffee)));
   if(!L.length&&S.recipes.length)return '<div class="empty">No recipes match that. Try another word or tap All.</div>';
   if(!L.length)return '<div class="empty">No recipes yet. Tap “+ Add recipe”, or add one from a coffee’s stock card or the guest card on Today.</div>';
-  const on=r=>S.rotation.some(g=>g.start<=t&&g.end>=t&&g.roasterId===r.roasterId&&ckey(g.coffee)===ckey(r.coffee));
+  const on=r=>S.rotation.some(g=>live(g,t)&&g.roasterId===r.roasterId&&ckey(g.coffee)===ckey(r.coffee));
   const card=r=>`<details class="card sfold" data-sid="rc${r.id}" ${SOPEN.has('rc'+r.id)||q?'open':''}><summary><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>${esc(tidy(r.coffee))}</h3><span class="row" style="gap:6px;flex:none">${on(r)?'<span class="tag good">On now</span>':''}${has(r.e)?'<span class="tag">Espresso</span>':''}${has(r.f)?'<span class="tag">Filter</span>':''}${has(r.p)?'<span class="tag">Pourover</span>':''}<svg class="chev" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>${r.changedOn?`<div class="meta">Updated ${nice(r.changedOn)}</div>`:''}</summary>${recipeBox(r)||'<p class="meta">Nothing filled in yet.</p>'}
    <div class="acts"><button class="btn ghost sm" data-act="recipe" data-rid="${esc(r.roasterId)}" data-c="${esc(r.coffee)}">Edit</button><button class="btn ghost sm" data-act="recipedel" data-id="${r.id}">Delete</button></div>${who(r)}</details>`;
   const G={};L.forEach(r=>{const k=rname(r.roasterId)||'Unknown roaster';(G[k]=G[k]||[]).push(r)});
   return Object.keys(G).sort((a,b)=>a.localeCompare(b)).map(k=>`<h2 class="sec">${esc(k)} <span class="meta" style="font-size:14px;font-weight:500">${G[k].length}</span></h2><div class="grid" style="margin-bottom:20px">${G[k].map(card).join('')}</div>`).join('')}
 function recipeDlg(rid,coffee,pick){if(!coffee&&!pick){toast('Add the coffee’s name first');return}const r=pick?{}:recipeFor(rid,coffee)||{},e=r.e||{},f=r.f||{},pp=r.p||{};formCtx={col:'recipe',rid,coffee,pick:!!pick,id:r.roasterId===rid?r.id:null};
   const num=(n,l,v,ph)=>`<label><span>${l}</span><input name="${n}" type="number" step="any" min="0" inputmode="decimal" value="${esc(v??'')}" placeholder="${ph}"></label>`;
-  const t0=today(),cur=S.rotation.find(g=>g.start<=t0&&g.end>=t0&&!recipeFor(g.roasterId,g.coffee)),prid=pick?(cur?cur.roasterId:''):rid;
+  const t0=today(),cur=S.rotation.find(g=>live(g,t0)&&!recipeFor(g.roasterId,g.coffee)),prid=pick?(cur?cur.roasterId:''):rid;
   $('#frm').innerHTML=`<h2>${pick?'New recipe':'Recipe'}</h2>${pick?`<p class="meta">Pick the coffee, then add the espresso and/or filter dial-in.</p><div class="f2"><label><span>Roaster</span><select name="rp-roaster" required><option value="">Choose…</option>${rOpts().map(([v,l])=>`<option value="${esc(v)}" ${v===prid?'selected':''}>${esc(l)}</option>`).join('')}</select></label><label><span>Coffee</span><input name="rp-coffee" autocomplete="off" list="dl-rpc" required value="${esc(pick&&cur?tidy(cur.coffee):'')}" placeholder="e.g. Halo Beriti"><datalist id="dl-rpc">${DL.coffees(prid).map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label></div>`:`<p class="meta">${esc(coffee)} · ${esc(rname(rid))}. The team sees the latest dial-in on the stock card and the Today page.</p>`}
    <h3 class="rh">Espresso</h3><div class="f2">${num('r-edose','Dose in (g)',e.dose,'e.g. 18')}<label><span>Grind size</span><input name="r-egrind" autocomplete="off" value="${esc(e.grind??'')}" placeholder="e.g. 2.4"></label>
    ${num('r-etime','Extraction time (seconds)',e.time,'e.g. 28')}${num('r-eyield','Yield out (g)',e.yield,'e.g. 40')}</div>
@@ -1351,7 +1413,7 @@ function attention(){
   S.samples.filter(s=>s.status==='arrived').forEach(s=>A.push(['a',`Waiting to be cupped: ${s.coffee}`,`From ${rname(s.roasterId)}, arrived ${nice(s.arrivedOn)}.`,'samples']));
   S.samples.filter(s=>s.status==='cupped').forEach(s=>A.push(['a',`Decide on ${s.coffee}`,`Cupped${sc5(s.score)?' and rated '+sc5(s.score)+' stars':''}. Approve it or pass.`,'samples']));
   S.samples.filter(s=>s.status==='requested'&&s.requestedOn&&daysBetween(s.requestedOn,t)>10).forEach(s=>A.push(['a',`Sample not here yet: ${s.coffee}`,`Requested from ${rname(s.roasterId)} ${daysBetween(s.requestedOn,t)} days ago.`,'samples']));
-  for(const bw of usedBrews())for(let w=0;w<3;w++){const d=addDays(t,w*7),L=usedBrews().length>1?bw+' ':'';if(!S.rotation.some(r=>brewOf(r)===bw&&r.start<=d&&r.end>=d)){A.push([w?'a':'r',w?`No ${L}guest planned for ${nice(d)}`:`No ${L}guest coffee on right now`,w?'Pick one from approved samples or a roaster you haven’t tried.':'Add one to the guest calendar.','rotation']);break}}
+  for(const bw of usedBrews())for(let w=0;w<3;w++){const d=addDays(t,w*7),L=usedBrews().length>1?bw+' ':'';if(!S.rotation.some(r=>brewOf(r)===bw&&live(r,d))){A.push([w?'a':'r',w?`No ${L}guest planned for ${nice(d)}`:`No ${L}guest coffee on right now`,w?'Pick one from approved samples or a roaster you haven’t tried.':'Add one to the guest calendar.','rotation']);break}}
   S.checks.filter(c=>c.date===today()&&c.tempBad&&c.tempBad.length).forEach(c=>A.push(['r','Temperature out of range',`${c.tempBad.join(', ')} at ${c.type==='open'?'opening':'closing'} (${c.name||'someone'}). Check it again and move stock if needed.`,'today']));
   {const h=new Date().getHours(),day=new Date().getDay();if(h>=10&&h<17&&!chkToday('open')&&S.checks.length)A.push(['a','Opening checklist not done yet','Nobody has ticked it off in Sloth HQ today.','today'])}
   return A;
@@ -1459,7 +1521,7 @@ function vToday(){loadCmts();
   const A=attention(),t=today();
   const usedR=new Set([...S.rotation,...S.orders,...S.stock,...S.samples].map(x=>x.roasterId).filter(Boolean)),newR=S.roasters.filter(r=>r.status==='new'&&!usedR.has(r.id));
   const pick=newR.length?newR[(new Date().getDate())%newR.length]:(()=>{const have=new Set(S.roasters.map(r=>r.name.toLowerCase().replace(/ \(example\)$/,''))),K=KNOWN.filter(k=>!have.has(k[0].toLowerCase()));if(!K.length)return null;const d=Math.floor(Date.now()/864e5),k=K[(d*7919)%K.length];return {id:'kn:'+k[0],name:k[0],location:[k[1],k[2]].filter(Boolean).join(', ')}})();
-  const nowSlot=S.rotation.filter(r=>r.start<=t&&r.end>=t).sort((a,b)=>brewOf(a).localeCompare(brewOf(b)));
+  const nowSlot=S.rotation.filter(r=>live(r,t)).sort((a,b)=>brewOf(a).localeCompare(brewOf(b)));
   const usage={};S.rotation.forEach(r=>usage[r.roasterId]=(usage[r.roasterId]||0)+1);S.orders.forEach(o=>usage[o.roasterId]=(usage[o.roasterId]||0)+1);
   const tot=Object.values(usage).reduce((a,b)=>a+b,0);
   const top=Object.entries(usage).sort((a,b)=>b[1]-a[1])[0];
@@ -1476,7 +1538,7 @@ function vToday(){loadCmts();
      ${i.notes?`<div class="tn"><div class="k">Tasting notes</div><p>${esc((window.menuClean||(x=>x))(i.notes))}</p><button class="linkbtn" data-act="taste" data-id="${n.id}">Edit</button></div>`:`<button class="btn ghost sm tadd" data-act="taste" data-id="${n.id}">+ Add tasting notes</button>`}
      ${cmtList(n.id)}${tasteList(n.id)}
      ${recipeBox(recipeFor(n.roasterId,n.coffee))}
-     <div class="gacts"><button class="btn ghost sm" data-act="fb" data-v="up" data-id="${n.id}" aria-label="Liked it">${ic('up')}<b>${Number(n.up)||0}</b></button><button class="btn ghost sm" data-act="fb" data-v="down" data-id="${n.id}" aria-label="Not keen">${ic('down')}<b>${Number(n.down)||0}</b></button><button class="btn ghost sm" data-act="recipe" data-rid="${esc(n.roasterId)}" data-c="${esc(n.coffee||'')}">${ic('coffee')}<span>Recipe</span></button><button class="btn ghost sm" data-act="shelf" data-col="rotation" data-id="${n.id}">${ic('tag')}<span>Shelf</span></button></div></div></details>`};
+     <div class="gacts"><button class="btn ghost sm" data-act="fb" data-v="up" data-id="${n.id}" aria-label="Liked it">${ic('up')}<b>${Number(n.up)||0}</b></button><button class="btn ghost sm" data-act="fb" data-v="down" data-id="${n.id}" aria-label="Not keen">${ic('down')}<b>${Number(n.down)||0}</b></button><button class="btn ghost sm" data-act="recipe" data-rid="${esc(n.roasterId)}" data-c="${esc(n.coffee||'')}">${ic('coffee')}<span>Recipe</span></button><button class="btn ghost sm" data-act="shelf" data-col="rotation" data-id="${n.id}">${ic('tag')}<span>Shelf</span></button><button class="btn ghost sm gswap" data-act="swap" data-id="${n.id}"><span>Ran out? Swap it</span></button></div></div></details>`};
   const hs=S.settings.house,stale=hs&&hs.season&&!hs.season.startsWith(seasonNow());
   {const urg=A.filter(x=>x[0]==='r').length,todo=A.filter(x=>x[0]==='a').length,g=nowSlot.length,bits=[g?(g===1?'One guest':g===2?'Two guests':g+' guests')+' on the bar':'No guest on the bar',urg?urg+' urgent':'',todo?todo+' to do':''].filter(Boolean),html=bits.map(b=>`<span>${esc(b)}</span>`).join('')+(urg||todo?'':'<span>All calm</span>');setTimeout(()=>{const m=$('#msum');if(m)m.innerHTML=html},0)}
   const gl=glanceHTML(nowSlot,t);
@@ -1510,7 +1572,7 @@ function variety(){
   return `<details class="fold vfold tsecf" data-fold="v" ${AOPEN.v?'open':''}><summary><h2 class="sec">Variety</h2><span class="vsum">${cnt} this year</span>${ic('chev')}</summary><div class="card">${parts.join('')}
    <div class="meta">Taken from the guest calendar. Fill in origin, varietal and process when you plan a guest, or they’re copied from the matching sample.</div></div></details>`;
 }
-function vMenu(){const t=today(),now=usedBrews().map(bw=>S.rotation.filter(r=>brewOf(r)===bw&&r.start<=t&&r.end>=t).sort((a,b)=>b.start.localeCompare(a.start))[0]).filter(Boolean);
+function vMenu(){const t=today(),now=usedBrews().map(bw=>curGuest(bw,t)).filter(Boolean);
   const next=S.rotation.filter(r=>r.start>t).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,3),two=usedBrews().length>1;
   const nm=x=>x.replace(/ \(example\)$/,'');
   return '<div class="menu">'+menuHTML({cafe:S.settings.cafe,house:S.settings.house,logoId:'klogo',
@@ -1698,15 +1760,97 @@ function vStock1(){
    <div class="acts">${(inG(s)?[[-0.1,'−100 g'],[-0.25,'−250 g'],[0.25,'+250 g'],[1,'+1000 g']]:[[-1,'−1 kg'],[-0.25,'−250 g'],[1,'+1 kg']]).map(([v,l])=>`<button class="btn ghost sm" data-act="kg" data-v="${v}" data-id="${s.id}">${l}</button>`).join('')}<button class="btn ghost sm" data-act="recipe" data-rid="${esc(s.roasterId)}" data-c="${esc(s.coffee)}">${recipeFor(s.roasterId,s.coffee)?'Edit recipe':'Add recipe'}</button><button class="btn ghost sm" data-act="shelf" data-col="stock" data-id="${s.id}">Shelf card</button><button class="btn ghost sm" data-act="pourtog" data-id="${s.id}">${s.pour?'Take off pourover menu':'Add to pourover menu'}</button><button class="btn ghost sm" data-act="edit" data-col="stock" data-id="${s.id}">Edit</button>${kg<=0.3?`<button class="btn ghost sm" data-act="kg" data-v="${-kg}" data-id="${s.id}">Mark finished</button>`:''}</div>${who(s)}</details>`}).join('')}</div>${fin}`;
 }
 
-function vRotation(){
-  const t=today(),d0=pd(t);d0.setDate(d0.getDate()-((d0.getDay()+6)%7));
-  const weeks=[];for(let i=-1;i<10;i++){const s=new Date(d0);s.setDate(s.getDate()+i*7);weeks.push(ds(s))}
-  const rows=weeks.map(w=>{const we=addDays(w,6),on=S.rotation.filter(r=>r.start<=we&&r.end>=w),isNow=w<=t&&we>=t;
-   const sum=on.length?on.map(r=>(usedBrews().length>1?(brewOf(r)==='filter'?'F: ':'E: '):'')+esc(tidy(r.coffee)||'Guest coffee')).join(' · '):'<span class="gap">Nothing planned</span>',op=w in WOPEN?WOPEN[w]:isNow;
-   return `<details class="wk ${isNow?'now':''}" data-w="${w}" ${op?'open':''}><summary><span class="d">${isNow?'This week':'w/c '+nice(w)}</span><span class="ws">${sum}</span>${ic('chev')}</summary><div class="wb">${on.length?on.map(r=>`<div class="row" style="justify-content:space-between;margin-bottom:4px"><div>${usedBrews().length>1?`<span class="tag">${brewL(r)}</span> `:''}<b>${esc(tidy(r.coffee)||'Guest coffee')}</b> <span class="meta">${esc(rname(r.roasterId))} · ${nice(r.start)}–${nice(r.end)}</span></div><div class="row">${r.start<=t?fbBtns(r):''}<button class="btn ghost sm" data-act="shelf" data-col="rotation" data-id="${r.id}">Shelf card</button><button class="btn ghost sm" data-act="edit" data-col="rotation" data-id="${r.id}">Edit</button></div></div>`).join('')+(on.length?usedBrews().filter(bw=>!on.some(r=>brewOf(r)===bw)).map(bw=>`<span class="gap">No ${bw} guest</span> <button class="btn ghost sm" data-act="slot" data-v="${w}" data-b="${bw}">Plan one</button>`).join(' '):''):`<span class="gap">Nothing planned</span> <button class="btn ghost sm" data-act="slot" data-v="${w}">Plan a guest</button>`}</div></details>`}).join('');
-  const past=S.rotation.filter(r=>r.end<weeks[0]).sort((a,b)=>b.start.localeCompare(a.start)).slice(0,8);
-  return `<div class="list">${rows}</div>${past.length?`<h2 class="sec">Earlier guests</h2><div class="list">${past.map(r=>`<div class="att"><div><b>${esc(r.coffee||'Guest coffee')}</b><div class="meta">${esc(rname(r.roasterId))} · ${nice(r.start)}–${nice(r.end)}${(Number(r.up)||0)+(Number(r.down)||0)?` · ${Number(r.up)||0} liked, ${Number(r.down)||0} not keen`:''}</div></div></div>`).join('')}</div>`:''}`;
-}
+/* ---------- guest calendar (week grid) ---------- */
+const CALC=['#f2c48d','#9fd3c7','#c9b6f2','#f5a3a3','#b8d98f','#8fc1f0','#f0b5d6','#e6d38a','#a9c7a0','#f3b07c'];
+const gcol=r=>{const k0=ckey(r.coffee)+'|'+(r.roasterId||''),M={};let n=0;[...S.rotation].sort((a,b)=>String(a.start).localeCompare(String(b.start))).forEach(g=>{const q=ckey(g.coffee)+'|'+(g.roasterId||'');if(!(q in M))M[q]=n++});if(k0 in M)return CALC[M[k0]%CALC.length];let h=0;for(const c of ckey(r.coffee)+'|'+(r.roasterId||''))h=(h*31+c.charCodeAt(0))>>>0;return CALC[h%CALC.length]};
+const wdS=s=>pd(s).toLocaleDateString('en-GB',{weekday:'short'});
+const dayN=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const brewName=bw=>bw==='filter'?'Filter':'Espresso';
+const BREWIC={espresso:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M4 21h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ filter:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 8v5l-4 2v-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+const THUMB=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" ${d?'style="transform:scaleY(-1)"':''}><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 3 2l-1 5h5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const PLUS='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+let CALPAST=false;
+const laneAt=(bw,d,not)=>S.rotation.filter(g=>brewOf(g)===bw&&g.id!==not&&live(g,d)).sort((a,b)=>b.start.localeCompare(a.start))[0];
+function calNow(){const t=today();return `<div class="calnow">${usedBrews().map(bw=>{const r=curGuest(bw,t);
+  if(!r){const nx=S.rotation.filter(g=>brewOf(g)===bw&&g.start>t).sort((a,b)=>a.start.localeCompare(b.start))[0];
+   return `<div class="cnc empty"><div class="k">${BREWIC[bw]}${brewName(bw)}</div><b>Nothing on</b><div class="left cwarn">${nx?'Next: '+esc(tidy(nx.coffee)||'Guest coffee')+' from '+wdS(nx.start)+' '+nice(nx.start):'Nothing planned yet'}</div><div class="cfb"><button type="button" class="btn sm" data-act="gapsheet" data-v="${t}" data-b="${bw}">Plan one</button></div></div>`}
+  const l=dayN(t,r.end),nx=laneAt(bw,addDays(r.end,1),r.id);
+  const left=l<=0?'Last day today':l===1?'Last day tomorrow':'Until '+wdS(r.end)+' '+nice(r.end);
+  return `<div class="cnc" style="--c:${gcol(r)}"><button type="button" class="cnh" data-act="gsheet" data-id="${r.id}"><span class="k">${BREWIC[bw]}${brewName(bw)}</span><b>${esc(tidy(r.coffee)||'Guest coffee')}</b><span class="r">${esc(rname(r.roasterId))}</span>
+   <span class="left">${left} · ${nx?'then '+esc(tidy(nx.coffee)||'a guest'):'<span class="cwarn">nothing after</span>'}</span></button>
+   <div class="cfb"><button type="button" class="btn ghost sm" data-act="fb" data-v="up" data-id="${r.id}" aria-label="A customer liked it">${THUMB()}${Number(r.up)||0}</button><button type="button" class="btn ghost sm" data-act="fb" data-v="down" data-id="${r.id}" aria-label="A customer wasn’t keen">${THUMB(1)}${Number(r.down)||0}</button></div>
+   <button type="button" class="btn ghost sm cswap" data-act="swap" data-id="${r.id}">Ran out? Swap it</button></div>`}).join('')}</div>`}
+const calBar=(r,span,cl,cr,t,mini)=>{const nm=esc(tidy(r.coffee)||'Guest coffee'),done=r.end<t||(r.out&&r.out<=t);
+  return `<button type="button" class="cg${cl?' cl':''}${cr?' cr':''}${done?' done':''}${mini?' mini':''}" data-act="gsheet" data-id="${r.id}" style="${mini?'':'grid-column:span '+span+';'}--c:${gcol(r)}" title="${nm} · ${esc(rname(r.roasterId))}"><b>${nm}</b>${span>=3&&!mini?`<s>${esc(rname(r.roasterId))}</s>`:''}</button>`};
+function calWeek(w,t,w0){const D=[...Array(7)].map((_,i)=>addDays(w,i));let gaps=0,h='<div></div>'+D.map(d=>`<div class="cdh${d===t?' today':d<t?' past':''}">${wdS(d).slice(0,1)}<i>${pd(d).getDate()}</i></div>`).join('');
+  for(const bw of usedBrews()){h+=`<div class="clane" title="${brewName(bw)}">${BREWIC[bw]}</div>`;
+   const on=D.map(d=>S.rotation.filter(r=>brewOf(r)===bw&&r.start<=d&&r.end>=d).sort((a,b)=>(a.out?0:1)-(b.out?0:1)||a.start.localeCompare(b.start)));
+   let i=0;while(i<7){const k=on[i].map(r=>r.id).join();let j=i;while(j<6&&on[j+1].map(r=>r.id).join()===k)j++;const span=j-i+1,L=on[i];
+    if(!L.length){if(D[j]<t)h+=`<div class="cgap past" style="grid-column:span ${span}"></div>`;else{gaps++;const from=D[i]<t?t:D[i];h+=`<button type="button" class="cgap${dayN(t,from)<7?' hot':''}" data-act="gapsheet" data-v="${from}" data-b="${bw}" style="grid-column:span ${span}" aria-label="Plan a ${bw} guest from ${nice(from)}">${PLUS}${span>=3?'Plan '+bw:''}</button>`}}
+    else if(L.length===1)h+=calBar(L[0],span,L[0].start<D[i],L[0].end>D[j],t);
+    else h+=`<div class="cstack" style="grid-column:span ${span}">${L.map(r=>calBar(r,1,0,0,t,1)).join('')}</div>`;
+    i=j+1}}
+  const lbl=w===w0?'This week':w===addDays(w0,7)?'Next week':'w/c '+nice(w);
+  return `<section class="cwk${w===w0?' now':''}"><div class="cwh"><b>${lbl}</b>${w<w0?'':`<span class="${gaps?'cwarn':''}">${gaps?gaps+(gaps>1?' gaps':' gap'):'All planned'}</span>`}</div><div class="cgrid">${h}</div></section>`}
+function vRotation(){const t=today(),d0=pd(t);d0.setDate(d0.getDate()-((d0.getDay()+6)%7));const w0=ds(d0),weeks=[];
+  const last=S.rotation.reduce((m,r)=>r.end>m?r.end:m,t),n=Math.min(12,Math.max(4,Math.floor(dayN(w0,last)/7)+2));for(let i=CALPAST?-6:0;i<n;i++)weeks.push(addDays(w0,i*7));
+  return `${calNow()}<div class="calh"><h2 class="sec">Coming up</h2><button type="button" class="btn ghost sm" data-act="calpast">${CALPAST?'Hide earlier weeks':'Show earlier weeks'}</button></div>${weeks.map(w=>calWeek(w,t,w0)).join('')}`}
+/* sheets */
+const asSheet=()=>{$('#dlg').classList.add('sheet');if(!$('#dlg').open)$('#dlg').showModal()};
+$('#dlg').addEventListener('close',()=>$('#dlg').classList.remove('sheet'));
+function gSheet(id,o){const r=o||find('rotation',id);if(!r){if($('#dlg').open)$('#dlg').close();return}const t=today(),i=shelfInfo('rotation',r.id),isNow=live(r,t),n=(CMT[r.id]||[]).length;formCtx={col:'gsheet',id:r.id};
+  $('#frm').innerHTML=`<span class="cpill" style="--c:${gcol(r)}"><i></i>${brewName(brewOf(r))} guest</span><h2 style="margin:8px 0 2px">${esc(tidy(r.coffee)||'Guest coffee')}</h2><p class="meta" style="margin:0">${[rname(r.roasterId),tidy(i.origin),tidy(i.process)].filter(Boolean).map(esc).join(' · ')}</p>
+   <div class="cdates"><div><span>From</span><b>${wdS(r.start)} ${nice(r.start)}</b></div><div><span>Until</span><b>${r.out?'Ran out ':''}${wdS(r.end)} ${nice(r.end)}</b></div></div>
+   <div class="chips" style="margin-top:8px">${[['-1','− 1 day'],['+1','+ 1 day'],...(isNow&&r.end>t?[['t','End today']]:[]),['+7','Run another week']].map(([v,l])=>`<button type="button" class="chip" data-act="gdate" data-v="${v}" data-id="${r.id}">${l}</button>`).join('')}</div>
+   ${r.start<=t?`<div class="clbl">Customers</div><div class="cfb"><button type="button" class="btn ghost sm" data-act="fb" data-v="up" data-id="${r.id}">${THUMB()}Liked it · ${Number(r.up)||0}</button><button type="button" class="btn ghost sm" data-act="fb" data-v="down" data-id="${r.id}">${THUMB(1)}Not keen · ${Number(r.down)||0}</button></div>${n?`<button type="button" class="btn ghost sm" style="margin-top:8px" data-act="cmts" data-id="${r.id}">${n} comment${n>1?'s':''}</button>`:''}`:''}
+   <div class="cacts">${isNow?`<button type="button" class="btn" data-act="swap" data-id="${r.id}" style="grid-column:1/-1">Ran out? Swap it</button>`:''}<button type="button" class="btn ghost" data-act="shelf" data-col="rotation" data-id="${r.id}">Shelf card</button><button type="button" class="btn ghost" data-act="taste" data-id="${r.id}">Tasting notes</button><button type="button" class="btn ghost" data-act="edit" data-col="rotation" data-id="${r.id}">Edit details</button><button type="button" class="btn ghost no" data-act="gdel" data-id="${r.id}">Remove</button></div>
+   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Close</button></div>`;asSheet()}
+function calOpts(bw,from,swapId){const t=today(),O=[],seen=new Set(),plan=new Set(S.rotation.filter(g=>g.end>=t&&g.id!==swapId).map(g=>g.roasterId+'|'+ckey(g.coffee)));
+  const tried=new Set(S.rotation.map(g=>g.roasterId));if(swapId){const w=find('rotation',swapId);if(w)seen.add(w.roasterId+'|'+ckey(w.coffee))}
+  if(swapId)S.rotation.filter(g=>brewOf(g)===bw&&g.start>t&&g.id!==swapId).sort((a,b)=>a.start.localeCompare(b.start)).slice(0,2).forEach(g=>{seen.add(g.roasterId+'|'+ckey(g.coffee));O.push({v:'early:'+g.id,c:g,name:tidy(g.coffee),sub:rname(g.roasterId)+' · due '+wdS(g.start)+' '+nice(g.start),tag:'Start early'})});
+  else{const prev=laneAt(bw,addDays(from,-1));if(prev&&prev.end===addDays(from,-1)&&!prev.out){seen.add(prev.roasterId+'|'+ckey(prev.coffee));O.push({v:'keep:'+prev.id,c:prev,name:tidy(prev.coffee),sub:rname(prev.roasterId)+' · on before this',tag:'Keep it on'})}}
+  S.stock.filter(s=>Number(s.kg)>0&&s.coffee&&s.roasterId).sort((a,b)=>Number(b.kg)-Number(a.kg)).forEach(s=>{const k=s.roasterId+'|'+ckey(s.coffee);if(seen.has(k)||plan.has(k))return;seen.add(k);O.push({v:'stock:'+s.id,c:s,name:tidy(s.coffee),sub:rname(s.roasterId)+' · '+(inG(s)?Math.round(Number(s.kg)*1000)+' g':+Number(s.kg).toFixed(2)+' kg')+' in stock',tag:'In stock'})});
+  S.samples.filter(s=>s.status==='approved'&&s.coffee&&s.roasterId).forEach(s=>{const k=s.roasterId+'|'+ckey(s.coffee);if(seen.has(k)||plan.has(k))return;seen.add(k);O.push({v:'sample:'+s.id,c:s,name:tidy(s.coffee),sub:rname(s.roasterId)+' · approved sample',tag:tried.has(s.roasterId)?'':'New roaster'})});
+  return O.slice(0,6)}
+const optList=O=>`<div class="copts">${O.map((o,i)=>`<label class="copt" style="--c:${gcol(o.c)}"><input type="radio" name="g-pick" value="${esc(o.v)}" ${i?'':'checked'}><i></i><span><b>${esc(o.name)}</b><small>${esc(o.sub)}</small></span>${o.tag?`<em>${esc(o.tag)}</em>`:''}</label>`).join('')}<label class="copt" style="--c:var(--line)"><input type="radio" name="g-pick" value="other" ${O.length?'':'checked'}><i></i><span><b>Something else…</b><small>Pick any roaster or coffee</small></span></label></div>`;
+function gapSheet(bw,from){const nx=S.rotation.filter(g=>brewOf(g)===bw&&g.start>from).sort((a,b)=>a.start.localeCompare(b.start))[0],gEnd=nx?addDays(nx.start,-1):'',gLen=gEnd?dayN(from,gEnd)+1:0;
+  const L=[[3,'3 days'],[7,'1 week'],[14,'2 weeks']];if(gLen&&!L.some(x=>x[0]===gLen))L.push([gLen,'Fill gap']);L.sort((a,b)=>a[0]-b[0]);const def=gLen&&gLen<=14?gLen:7;
+  formCtx={col:'gapplan',bw};
+  $('#frm').innerHTML=`<span class="cpill" style="--c:var(--mute)"><i></i>Free ${bw} slot</span><h2 style="margin:8px 0 10px">Plan a ${bw} guest</h2>
+   <div class="cseg" role="group" aria-label="How long">${L.map(([n,l])=>`<button type="button" data-glen="${n}" class="${n===def?'on':''}">${l}</button>`).join('')}</div>
+   <div class="cdates"><label><span>From</span><input type="date" name="g-start" value="${from}" required></label><label><span>Until</span><input type="date" name="g-end" value="${addDays(from,def-1)}" required></label></div>
+   ${nx?`<p class="meta" style="margin:4px 0 0">${esc(tidy(nx.coffee)||'The next guest')} starts ${wdS(nx.start)} ${nice(nx.start)}.</p>`:''}
+   <div class="clbl">Ready to go</div>${optList(calOpts(bw,from))}
+   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">Put it on</button></div>`;asSheet()}
+function swapSheet(id){const r=find('rotation',id);if(!r)return;const t=today(),bw=brewOf(r);formCtx={col:'swapdo',id};
+  $('#frm').innerHTML=`<span class="cpill" style="--c:${gcol(r)}"><i></i>${brewName(bw)} · ran out</span><h2 style="margin:8px 0 2px">Swap ${esc(tidy(r.coffee)||'the guest')}</h2><p class="meta" style="margin:0">It comes off today and the new coffee goes straight on the menu.</p>
+   <div class="clbl">Put on instead</div>${optList(calOpts(bw,t,id))}
+   <div class="cdates"><label><span>New one runs until</span><input type="date" name="g-end" value="${r.end>t?r.end:t}" min="${t}" required></label></div>
+   <p class="meta" style="margin:4px 0 0">Starting an upcoming guest early keeps its own end date.</p>
+   <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" id="fcancel">Cancel</button><button class="btn" id="fsave">Swap now</button></div>`;asSheet()}
+const fromSrc=c=>{const o={roasterId:c.roasterId,coffee:c.coffee};for(const k of ['origin','varietal','process','altitude'])if(c[k])o[k]=c[k];if(c.taste)o.taste=c.taste;return o};
+async function saveGap(e){const el=e.target.elements,st=el['g-start'].value,en=el['g-end'].value,pk=(el['g-pick']||{}).value||'other',bw=formCtx.bw;
+  if(!st||!en||en<st){toast('The end date needs to be on or after the start');return}
+  if(pk==='other'){$('#dlg').close();openForm('rotation',null,{start:st,end:en,brew:bw});return}
+  const [k,id]=pk.split(':');
+  if(k==='keep'){const r=find('rotation',id);if(r&&await put('rotation',id,{...strip(r),end:en})){$('#dlg').close();toast(`${tidy(r.coffee)} now runs until ${nice(en)}`)}return}
+  const c=find(k==='stock'?'stock':'samples',id);if(!c)return;const nid=uid();
+  if(await put('rotation',nid,{...fromSrc(c),brew:bw,start:st,end:en,createdOn:today()})){$('#dlg').close();toastUndo(`${tidy(c.coffee)} is on from ${nice(st)}`,async()=>{if(await del('rotation',nid))toast('Undone')})}}
+async function saveSwap(e){const el=e.target.elements,t=today(),r=find('rotation',formCtx.id),en=el['g-end'].value,pk=(el['g-pick']||{}).value||'other';if(!r)return;
+  if(!en||en<t){toast('Pick an end date from today on');return}
+  const prev=strip(r);if(!await put('rotation',r.id,{...prev,end:t,out:t}))return;
+  if(pk==='other'){$('#dlg').close();openForm('rotation',null,{start:t,end:en,brew:brewOf(r)});toast(`${tidy(r.coffee)} is off. Pick what goes on`);return}
+  const [k,id]=pk.split(':');let undo;
+  if(k==='early'){const u=find('rotation',id);if(!u)return;const up=strip(u);if(!await put('rotation',id,{...up,start:t}))return;undo=async()=>{await put('rotation',id,up)};toastSwap(r,u.coffee,prev,undo);return}
+  const c=find(k==='stock'?'stock':'samples',id);if(!c)return;const nid=uid();
+  if(await put('rotation',nid,{...fromSrc(c),brew:brewOf(r),start:t,end:en,createdOn:t}))toastSwap(r,c.coffee,prev,async()=>{await del('rotation',nid)})}
+function toastSwap(r,name,prev,undo){$('#dlg').close();toastUndo(`Swapped to ${tidy(name)}. The menu is updated`,async()=>{await undo();await put('rotation',r.id,prev);toast('Swap undone')})}
+async function gDate(id,v){const r=find('rotation',id);if(!r)return;const t=today(),o=strip(r);
+  if(v==='t')o.end=t;else o.end=addDays(r.end,Number(v));if(o.end<r.start){toast('It can’t end before it starts. Use Remove instead');return}
+  if(r.out&&o.end>r.out)delete o.out;if(await put('rotation',id,o)){gSheet(id,{...o,id});toast(`Now until ${wdS(o.end)} ${nice(o.end)}`)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-glen]');if(!b)return;const f=$('#frm'),st=f.elements['g-start'].value;if(st)f.elements['g-end'].value=addDays(st,Number(b.dataset.glen)-1);f.querySelectorAll('[data-glen]').forEach(x=>x.classList.toggle('on',x===b))});
+
 
 const HEAD={
  recipes:()=>`<div class="bar"><h2>Recipes</h2><button class="btn" data-act="recipeadd">+ Add recipe</button></div>`,
@@ -1751,7 +1895,7 @@ function shell(){
   $('#main').innerHTML=(grp[2].length>1?`<nav class="subnav" aria-label="${esc(grp[1])}">${grp[2].map(([k,l])=>`<a href="#${k}" class="${route===k?'on':''}" ${route===k?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`:'')+(offline?'<div class="warn">Saving isn’t available in this view. Open this page on claude.ai while signed in to save changes.</div>':'')+HEAD[route]()+'<div id="body"></div><p class="note"><span id="exslot"></span></p></p>'+`${window.slothFact?`<p class="sfact"><b>Sloth fact of the day</b> ${esc(window.slothFact())}</p>`:''}`;{const a=$('.subnav a.on'),n=$('.subnav');if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2)}
   body();
 }
-function body(){const b=$('#body');if(!b)return;if(!COLS.every(c=>got[c])&&!offline){b.innerHTML='<div class="splash"><span>Brewing…</span></div>';return}if(route==='pour'&&pourPatch(b))return;b.innerHTML=BODY[route]();if(route==='pour'){if(POMODE==='brew'&&!PSEEN)PSEEN=new Set(pourToday().map(o=>o.id));if(POMODE==='sell'&&!PRDY)pourReadyCheck();ptDraw()}{const cs=$('#chkslot');if(cs)cs.innerHTML=chkBtn('open')+chkBtn('close')}fillNames();dockBadge();const xs=$('#exslot');if(xs&&!xs.querySelector('[data-sure]'))xs.innerHTML=exampleDocs().length?'<button class="chip" data-act="clearex">Remove example data</button>':''}
+function body(){const b=$('#body');if(!b)return;if(formCtx&&formCtx.col==='gsheet'&&$('#dlg').open&&find('rotation',formCtx.id))setTimeout(()=>{if(formCtx&&formCtx.col==='gsheet'&&$('#dlg').open)gSheet(formCtx.id)},0);if(!COLS.every(c=>got[c])&&!offline){b.innerHTML='<div class="splash"><span>Brewing…</span></div>';return}if(route==='pour'&&pourPatch(b))return;b.innerHTML=BODY[route]();if(route==='pour'){if(POMODE==='brew'&&!PSEEN)PSEEN=new Set(pourToday().map(o=>o.id));if(POMODE==='sell'&&!PRDY)pourReadyCheck();ptDraw()}{const cs=$('#chkslot');if(cs)cs.innerHTML=chkBtn('open')+chkBtn('close')}fillNames();dockBadge();const xs=$('#exslot');if(xs&&!xs.querySelector('[data-sure]'))xs.innerHTML=exampleDocs().length?'<button class="chip" data-act="clearex">Remove example data</button>':''}
 async function fillNames(){const els=[...document.querySelectorAll('[data-who]')];if(!els.length||!user)return;const ids=[...new Set(els.map(e=>e.dataset.who))];
   const miss=ids.filter(i=>!(i in NAMES));if(miss.length){try{const ps=await user.profiles(miss);miss.forEach(i=>NAMES[i]=(ps&&ps[i]&&ps[i].name)||'')}catch(_){miss.forEach(i=>NAMES[i]='')}}
   document.querySelectorAll('[data-who]').forEach(e=>{const n=NAMES[e.dataset.who];e.textContent=e.dataset.who===myId?'you':(n||'someone')})}
@@ -1848,6 +1992,12 @@ document.addEventListener('click',async e=>{
     const r=find('roasters',s.roasterId);if(r&&r.status==='new')await put('roasters',r.id,{...strip(r),status:'tried'})}}
   else if(act==='orderfrom'){const s=find('samples',id);const r=find('roasters',s.roasterId);const exp=r&&r.lead?addDays(today(),Number(r.lead)):'';openForm('orders',null,{roasterId:s.roasterId,coffee:s.coffee,kg:r&&r.moq?r.moq:'',expectedOn:exp})}
   else if(act==='slotfrom'){const s=find('samples',id);const st=nextFree();openForm('rotation',null,{roasterId:s.roasterId,coffee:s.coffee,start:st,end:addDays(st,13)})}
+  else if(act==='gsheet')gSheet(id);
+  else if(act==='gapsheet')gapSheet(b.dataset.b||'espresso',v);
+  else if(act==='swap')swapSheet(id);
+  else if(act==='gdate')gDate(id,v);
+  else if(act==='calpast'){CALPAST=!CALPAST;body();return}
+  else if(act==='gdel'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return}const r=find('rotation',id);if(r&&await del('rotation',id)){$('#dlg').close();const prev=strip(r);toastUndo('Removed '+(tidy(r.coffee)||'the guest'),async()=>{if(await put('rotation',id,prev))toast('Put back')})}return}
   else if(act==='slot')openForm('rotation',null,{start:v<today()?today():v,end:addDays(v,13),brew:b.dataset.b||'espresso'});
   else if(act==='deliver'){const o=find('orders',id);if(!await put('orders',id,{...strip(o),status:'delivered',deliveredOn:today()}))return;if(o.roasterId)rinfoSave(o.roasterId,null,'orders',{...o,status:'delivered',deliveredOn:today()});
     const ex=S.stock.find(s=>s.roasterId===o.roasterId&&String(s.coffee).toLowerCase().trim()===String(o.coffee).toLowerCase().trim());
@@ -2443,7 +2593,7 @@ function beanLabels(){const L=pourList();if(!L.length){toast('Nothing on the pou
 /* public menu snapshot for the customer page */
 let menuWas='';
 function menuSnapshot(){if(!COLS.every(c=>got[c]))return;const t=today(),until=addDays(t,90);
-  const guests=S.rotation.filter(r=>r.end>=t&&r.start<=until).map(r=>{const i=shelfInfo('rotation',r.id);return {id:r.id,brew:brewOf(r),start:r.start,end:r.end,coffee:tidy(i.coffee),roaster:i.roaster,place:i.place,origin:tidy(i.origin),varietal:tidy(i.varietal),process:tidy(i.process),altitude:i.altitude,notes:i.notes,
+  const guests=S.rotation.filter(r=>r.end>=t&&r.start<=until&&!(r.out&&r.out<=t)).map(r=>{const i=shelfInfo('rotation',r.id);return {id:r.id,brew:brewOf(r),start:r.start,end:r.end,coffee:tidy(i.coffee),roaster:i.roaster,place:i.place,origin:tidy(i.origin),varietal:tidy(i.varietal),process:tidy(i.process),altitude:i.altitude,notes:i.notes,
     bags:S.retail.filter(x=>Number(x.qty)>0&&x.roasterId===r.roasterId&&ckey(x.coffee)===ckey(r.coffee)).map(x=>({size:x.size||'',price:Number(x.price)?money(x.price):''}))}});
   const pour=pourList().map(x=>{const i=shelfInfo('stock',x.id),c=cupsLeft(x);return {id:x.id,...(c?c<=5?{few:c}:{}:{out:1}),coffee:tidy(i.coffee),roaster:i.roaster,place:i.place,origin:tidy(i.origin),varietal:tidy(i.varietal),process:tidy(i.process),altitude:i.altitude,notes:i.notes,price:Number(x.pourPrice)?money(x.pourPrice):''}});
   const hs=S.settings.house,snap={cafe:S.settings.cafe||'Sloth Coffee Co',filter:usedBrews().length>1,guests,pour,house:hs&&hs.name?{roaster:hs.roaster||'',name:hs.name,season:hs.season||'',origins:hs.origins||'',varietal:hs.varietal||'',process:hs.process||'',notes:hs.notes||''}:null};const j=JSON.stringify(snap);if(j===menuWas)return;menuWas=j;
