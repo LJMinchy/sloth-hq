@@ -428,3 +428,6 @@ revoke all on function public.taste_guest(text, text[], int, text) from public;
 grant execute on function public.taste_guest(text, text[], int, text) to anon, authenticated;
 -- Sloth HQ: lets tills sign up for "pourover ready" push notifications. Safe to run more than once.
 alter table public.push_subs add column if not exists pour boolean not null default false;
+
+-- Newer additions (roles, sloth avatars, message board) live in supabase/migrations/.
+-- They run automatically on merge via .github/workflows/db.yml; run them after this file on a fresh project.

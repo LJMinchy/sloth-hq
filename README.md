@@ -28,6 +28,13 @@ New here? Sign in and the app gives you a one-minute tour. You can replay it fro
 
 ---
 
+## Message board, roles and sloths
+
+- **Board** tab: messages, jobs (assign, claim with “I’ll do it”, mark done), stock requests (requested → ordered → arrived), shout-outs and pinned announcements. Jobs for you and open stock requests also show on Today.
+- **Roles** (Settings → Team → Roles & permissions): Owner, Manager, Shift lead, Barista, Trainee, plus any you add. Board rules are checked by the database; the rest of the app hides or blocks what a role can’t do.
+- **Sloth avatars**: everyone makes one on first sign-in; tap your sloth (top of the app) → Edit my sloth.
+- Database changes in `supabase/migrations/` run automatically when merged (`.github/workflows/db.yml`, uses the `SUPABASE_ACCESS_TOKEN` secret). Push alerts for the board come from the `board-push` Edge Function, deployed by `functions.yml`.
+
 ## Alerts and Square
 
 A scheduled job checks every 30 minutes, between about 6am and 10pm. It does three things:
