@@ -1723,7 +1723,7 @@ const HEAD={
  menu:()=>'',
  pourrecap:()=>`<div class="bar"><h2>Event recap</h2><div class="row" style="gap:8px"><button class="btn ghost" data-act="pshare" data-v="link">Share link</button><button class="btn ghost" data-act="pshare" data-v="menu">Menu card</button><button class="btn ghost" data-act="pshare" data-v="qr">QR card</button><button class="btn ghost" data-act="labels">Bean labels</button></div></div>`,
  ek43:()=>`<div class="bar"><h2>EK43 grind guide</h2></div>`,
- pour:()=>`<div class="bar"><h2>Pourover portal</h2>${POMODE?`<div class="seg poseg" role="group" aria-label="I’m">${[['brew','Brewing'],['sell','Selling']].map(([k,l])=>`<button type="button" data-po="mode" data-v="${k}" class="${POMODE===k?'on':''}" aria-pressed="${POMODE===k}">${l}</button>`).join('')}</div>`:''}</div>`,
+ pour:()=>`<div class="bar"><h2>Pourover portal</h2><button type="button" class="btn ghost sm" data-act="qr">QR &amp; share</button>${POMODE?`<div class="seg poseg" role="group" aria-label="I’m">${[['brew','Brewing'],['sell','Selling']].map(([k,l])=>`<button type="button" data-po="mode" data-v="${k}" class="${POMODE===k?'on':''}" aria-pressed="${POMODE===k}">${l}</button>`).join('')}</div>`:''}</div>`,
  merch:()=>`<div class="bar"><h2>Merch</h2>${viewBtn()}<button class="btn" data-act="add" data-col="merch">Add merch</button></div>`,
  gear:()=>`<div class="bar"><h2>Equipment</h2>${viewBtn()}<button class="btn" data-act="add" data-col="gear">Add equipment</button></div>`,
  cups:()=>`<div class="bar"><h2>HKliving cups &amp; mugs</h2>${viewBtn()}<button class="btn" data-act="add" data-col="cups">Add a colourway</button></div>`,
@@ -1837,7 +1837,7 @@ document.addEventListener('click',async e=>{
   else if(act==='stockrm'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return}if(await del('stock',id))toast('Removed');return}
   else if(act==='unit'){e.preventDefault();const s=find('stock',id);if(s)await put('stock',id,{...strip(s),unit:inG(s)?'kg':'g'});return}
   else if(act==='labels'){beanLabels();return}
-  else if(act==='pshare'){pourShare(b.dataset.v);return}
+  else if(act==='pshare'){if($('#dlg').open)$('#dlg').close();pourShare(b.dataset.v);return}
   else if(act==='email')emailFor(id,b.dataset.c||'');
   else if(act==='glanceedit')glanceDlg();
   else if(act==='chk'){chkDlg(v);return}
@@ -2070,9 +2070,9 @@ function pourLink(){return siteBase()+'pour/'}
 function pourViewLink(){return siteBase()+'pourmenu/'}
 function qrDlg(){formCtx=null;const one=(u,name,file,what)=>`<div style="flex:1;min-width:220px"><h3 style="margin:0 0 6px">${name}</h3><div style="background:#fff;padding:8px;border-radius:12px;line-height:0;display:inline-block">${qrSvg(u,200)}</div>
     <p class="meta" style="margin:8px 0 2px">${what}</p><a href="${esc(u)}?from=hq" target="_blank" rel="noopener" style="word-break:break-all;font-weight:600">${esc(u)}</a>
-    <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn sm" data-act="qrprint" data-v="${file}">Print</button><a class="btn ghost sm" href="${'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(qrSvg(u,1200))}" download="sloth-${file}-qr.svg">Download</a></div></div>`;
-  $('#frm').innerHTML=`<h2>QR codes for customers</h2><p class="meta">Each one opens a customer page with the coffee passport. They never show HQ.</p>
-   <div style="display:flex;flex-wrap:wrap;gap:22px;margin:12px 0 14px">${one(menuLink(),'Guest coffee','guest','What’s on now, what’s coming up, and “Loved it / Not for me”.')}${one(pourLink(),'Pourover menu','pour','Every coffee marked “On the pourover menu” in Stock, with stamps and votes.')}</div>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${file==='view'?`<button type="button" class="btn sm" data-act="pshare" data-v="link">Share link</button><button type="button" class="btn ghost sm" data-act="pshare" data-v="menu">Menu card</button><button type="button" class="btn ghost sm" data-act="pshare" data-v="qr">QR card</button>`:`<button type="button" class="btn sm" data-act="qrprint" data-v="${file}">Print</button><a class="btn ghost sm" href="${'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(qrSvg(u,1200))}" download="sloth-${file}-qr.svg">Download</a>`}</div></div>`;
+  $('#frm').innerHTML=`<h2>QR codes and sharing</h2><p class="meta">Each one opens a customer page. They never show HQ.</p>
+   <div style="display:flex;flex-wrap:wrap;gap:22px;margin:12px 0 14px">${one(menuLink(),'Guest coffee','guest','What’s on now, what’s coming up, and “Loved it / Not for me”.')}${one(pourLink(),'Pourover menu','pour','Every coffee marked “On the pourover menu” in Stock, with stamps and votes.')}${one(pourViewLink(),'Share online','view','The pourover menu without stamps or votes, for Instagram. Menu card and QR card make ready-to-post images.')}</div>
    <p class="meta">The codes stay the same as long as this address does. Once your own domain is set up, put it below and print the new codes once.</p>
    <label><span>Address of this app</span><input name="q-url" value="${esc(S.settings.siteUrl||'')}" placeholder="${esc(siteBase())}"></label>
    <div class="acts"><button type="button" class="btn ghost" id="fcancel">Close</button><button type="button" class="btn" data-act="qrsave">Save address</button></div>`;if(!$('#dlg').open)$('#dlg').showModal()}
