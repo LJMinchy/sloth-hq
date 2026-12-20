@@ -774,3 +774,12 @@ html.ppapp .menu{padding-top:max(20px,env(safe-area-inset-top))}
  .menu .wv2.haspour .wfoot{margin-top:auto}
 }
 .menu .wptrack.wjs{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;overflow:hidden}.menu .wptrack.wjs .wpbelt{animation:none;will-change:transform}.menu .wptrack.wgrab{cursor:grabbing}
+
+/* Home-screen app tab bar (passport + read-only menus) */
+html.ppapp body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+html.ppapp .menu .pnav{display:none}
+#appnav{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:flex;gap:4px;padding:6px;border-radius:999px;background:rgba(22,30,50,.72);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);border:1px solid rgba(240,227,213,.16);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#appnav a{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:78px;padding:7px 12px 6px;border-radius:999px;color:rgba(240,227,213,.66);text-decoration:none;font:600 11px/1.1 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+#appnav a.on{background:rgba(240,227,213,.14);color:#f0e3d5}
+#appnav a.on svg{stroke:#e9c98f}
+#appnav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
