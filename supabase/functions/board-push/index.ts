@@ -1,5 +1,5 @@
 // Sloth HQ: push notifications for the team message board.
-// The app calls it after posting a job, announcement, stock request, shout-out or reply.
+// The app calls it after posting a job (or a shift task to everyone on shift), handover, announcement, stock request, shout-out or reply.
 // Goes to devices that turned on alerts (Settings > Alerts & Square). Deployed by .github/workflows/functions.yml.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
@@ -48,7 +48,9 @@ Deno.serve(async (req) => {
       title = `${who} replied`; body = cut(r?.body || p.body || '');
     } else {
       if (p.author !== me.id) return json({ error: 'not your post' }, 403);
-      if (p.kind === 'job' && p.assignee && p.assignee !== me.id) { to = [p.assignee]; title = `New job from ${who}`; body = cut(p.body + (p.due ? ` · by ${p.due}` : '')); }
+      if (p.kind === 'job' && p.meta?.shift) { to = (p.meta.to || []).filter((u: string) => everyone().includes(u)); title = `Shift task from ${who}`; body = cut(p.body + (p.due ? ` · by ${p.due}` : '')); }
+      else if (p.kind === 'handover') { to = everyone(); title = `Handover from ${who}`; body = cut(p.body); }
+      else if (p.kind === 'job' && p.assignee && p.assignee !== me.id) { to = [p.assignee]; title = `New job from ${who}`; body = cut(p.body + (p.due ? ` · by ${p.due}` : '')); }
       else if (p.kind === 'announce') { to = everyone(); title = `📌 ${who}`; body = cut(p.body); }
       else if (p.kind === 'stock') { to = idsWith('stock_orders'); title = `${p.urgency === 'urgent' ? '🚨 ' : ''}Stock request: ${p.item || ''}`; body = cut(`${p.qty ? p.qty + ' · ' : ''}from ${who}${p.body ? ' · ' + p.body : ''}`); }
       else if (p.kind === 'kudos' && p.meta?.to) { to = [p.meta.to]; title = `🦥 ${who} gave you a shout-out`; body = cut(p.body); }

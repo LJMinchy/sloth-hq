@@ -910,6 +910,15 @@ label .trange{display:flex;align-items:center;gap:8px;margin:0}.trange input{fle
 .blast span:last-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:600px){.blast{margin-left:0;width:100%}}
 .bempty{text-align:center;padding:30px 10px}.bempty .av{box-shadow:none}
+.bshift{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px;margin-bottom:10px}
+.bslab{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--leaf);display:flex;align-items:center;gap:6px}.bslab::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--leaf);box-shadow:0 0 0 3px var(--leafbg)}
+.bsavs{flex:1;display:flex;gap:10px;flex-wrap:wrap;align-items:center}.bsone{display:flex;flex-direction:column;align-items:center;gap:1px}.bsone small{font-size:11px;color:var(--mute);line-height:1}
+.bstack{display:inline-flex}.bstack .av{margin-left:-6px}.bstack .av:first-child{margin-left:0}.bsh{font-weight:600}
+.k-handover{border-color:light-dark(#9fb7a0,#3d5a44)}.k-handover .bkind{color:var(--leaf)}
+.bho{margin:8px 0 0 50px;padding:8px 12px;border-radius:12px;background:var(--wash)}.bho b{font-size:13px}.bho p{margin:2px 0 0;white-space:pre-wrap;font-size:14.5px}.bho.low{background:var(--amberbg)}.bho.low b{color:var(--amber)}
+.bhack{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0 50px}.bhack .btn{margin-left:auto}
+.k-job .bkind:is(:empty){}
+@media(max-width:600px){.bho,.bhack{margin-left:0}}
 .bthread .bpost{border:0;padding:0;background:transparent;box-shadow:none}
 .breps{border-top:1px solid var(--line);margin:12px 0;padding-top:10px;max-height:40vh;overflow:auto}
 .brep{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.brep>div{flex:1}.brep p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -2704,7 +2713,7 @@ function beanLabels(){const L=pourList();if(!L.length){toast('Nothing on the pou
   const close=()=>{o.remove();document.body.style.overflow='';document.removeEventListener('keydown',esc_)},esc_=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc_);
   o.addEventListener('click',e=>{const t=e.target.closest('[data-bl]');if(!t)return;if(t.dataset.bl==='x')close();else{const f=o.querySelector('iframe').contentWindow;f.focus();f.print()}})}
 /* ===== Roles, sloth avatars and the team message board ===== */
-const PERMS=[['team','Manage the team','Add people, change roles, backups, customer screen PIN'],['settings','Change settings','House coffee, alerts and Square'],['plan','Plan coffee','Edit roasters, orders, the guest calendar and recipes'],['delete','Delete things','Remove items anywhere in the app'],['announce','Announcements','Post and pin announcements on the board'],['assign','Give out jobs','Assign board jobs to other people'],['stock_orders','Handle stock requests','Mark requests ordered, arrived or declined'],['moderate','Moderate the board','Edit or delete anyone’s posts']];
+const PERMS=[['team','Manage the team','Add people, change roles, backups, customer screen PIN'],['settings','Change settings','House coffee, alerts and Square'],['plan','Plan coffee','Edit roasters, orders, the guest calendar and recipes'],['delete','Delete things','Remove items anywhere in the app'],['announce','Announcements','Post and pin announcements on the board'],['assign','Give out jobs','Assign board jobs to other people'],['stock_orders','Handle stock requests','Mark requests ordered, arrived or declined'],['moderate','Moderate the board','Edit or delete anyone’s posts'],['shift_push','Shift tasks','Send push tasks to everyone on shift']];
 let ME={role:'',perms:null},ROLES=[],TEAM={},BOARD_OK=null,NEED_AV=false,MYAV=null,BSEEN='';
 const can=p=>ME.perms===null||ME.perms.includes(p);
 const roleOf=k=>ROLES.find(r=>r.key===k);
@@ -2777,7 +2786,7 @@ async function roleAdd(){const i=$('[name=r-new]');const l=(i&&i.value||'').trim
 
 /* ---------- Message board ---------- */
 let BP=[],BR={},BX={},BF='all',BC={kind:'note'},BLOAD=false;
-const BKINDS=[['note','Message'],['job','Job'],['stock','Stock request'],['kudos','Shout-out'],['announce','Announcement']];
+const BKINDS=[['note','Message'],['handover','Handover'],['job','Job'],['stock','Stock request'],['kudos','Shout-out'],['announce','Announcement']];
 const BEMO=['☕','👍','❤️','😂','🦥','🙏'];
 async function loadBoard(){if(BOARD_OK!==true)return;try{
   const {data:p,error}=await sbc.from('board_posts').select('*').order('created_at',{ascending:false}).limit(300);if(error)throw error;
@@ -2789,39 +2798,52 @@ async function loadBoard(){if(BOARD_OK!==true)return;try{
 let bLive=null;function boardLive(){if(bLive||BOARD_OK!==true)return;let t=0;const go=()=>{clearTimeout(t);t=setTimeout(loadBoard,400)};
   bLive=sbc.channel('board-live').on('postgres_changes',{event:'*',schema:'public',table:'board_posts'},go).on('postgres_changes',{event:'*',schema:'public',table:'board_replies'},go).on('postgres_changes',{event:'*',schema:'public',table:'board_reacts'},go).subscribe();
   addEventListener('focus',go);document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()})}
+const onShift=id=>{const t=TEAM[id];return !!(t&&t.on_shift_until&&new Date(t.on_shift_until)>new Date())};
+const shiftIds=()=>Object.keys(TEAM).filter(onShift);
+const isShiftJob=p=>p.kind==='job'&&p.meta&&p.meta.shift;
+const lastHandover=()=>BP.find(p=>p.kind==='handover'&&Date.now()-new Date(p.created_at)<36*3600e3);
+const GOTIT='✅';
+async function setShift(on){const until=on?(()=>{const d=new Date(),c=new Date();c.setHours(Number(S.settings.closeHour)||18,0,0,0);return c-d>3600e3?c:new Date(d.getTime()+4*3600e3)})():null;
+  const {error}=await sbc.from('profiles').update({on_shift_until:until&&until.toISOString(),shift_src:on?'app':null}).eq('id',myId);if(error)return toast('Couldn’t update: '+error.message);
+  if(TEAM[myId]){TEAM[myId].on_shift_until=until&&until.toISOString();TEAM[myId].shift_src=on?'app':null}toast(on?'You’re on shift until '+until.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'Clocked off. Enjoy the sofa');body()}
+function shiftBar(){const ids=shiftIds(),me=onShift(myId),sq=TEAM[myId]&&TEAM[myId].shift_src==='square';
+  return `<div class="bshift"><span class="bslab">On shift</span><div class="bsavs">${ids.length?ids.map(i=>`<span class="bsone" title="${esc(whoName(i))}${TEAM[i].shift_src==='square'?' (Square)':''}">${avHTML(i,30)}<small>${esc(firstName(i))}</small></span>`).join(''):'<span class="meta">Nobody yet</span>'}</div>${sq&&me?'<span class="meta">from Square</span>':`<button type="button" class="btn ${me?'ghost':''} sm" data-bshift="${me?'off':'on'}">${me?'Clock off':'I’m on shift'}</button>`}</div>`}
 function unread(){return BP.filter(p=>p.author!==myId&&(!BSEEN||p.created_at>BSEEN)).length}
-function myJobs(){return BP.filter(p=>p.kind==='job'&&p.assignee===myId&&p.status!=='done')}
+function myJobs(){return BP.filter(p=>p.kind==='job'&&p.status!=='done'&&(p.assignee===myId||(isShiftJob(p)&&!p.assignee&&(p.meta.to||[]).includes(myId))))}
 function navBadges(){const a=document.querySelector('#nav>a[href="#board"]');if(!a)return;let b=a.querySelector('.nbadge');const n=route==='board'?0:unread()+myJobs().filter(p=>!BSEEN||p.created_at>BSEEN).length;
   if(!n){if(b)b.remove();return}if(!b){b=document.createElement('i');b.className='nbadge';a.append(b)}b.textContent=n>9?'9+':n;b.setAttribute('aria-label',n+' new')}
 function bSeen(){if(!BP.length)return;const t=BP[0].created_at;if(BSEEN&&BSEEN>=t)return;BSEEN=t;navBadges();clearTimeout(bSeen.t);bSeen.t=setTimeout(()=>sbc.from('profiles').update({board_seen:new Date().toISOString()}).eq('id',myId).then(()=>{}),800)}
 function boardAttention(){const A=[];if(BOARD_OK!==true)return A;const t=today();
   myJobs().forEach(p=>A.push([p.due&&p.due<=t?'r':'a',`Job for you: ${p.body.split('\n')[0].slice(0,70)}`,`From ${whoName(p.author)}${p.due?' · due '+(p.due===t?'today':nice(p.due)):''}${p.status==='doing'?' · you’ve started':''}`,'board']));
+  {const hv=lastHandover();if(hv&&hv.author!==myId&&!((BX[hv.id]||{})[GOTIT]||[]).includes(myId))A.push(['a',`Handover from ${firstName(hv.author)}`,hv.body.split('\n')[0].slice(0,90)||'Read it before you start','board'])}
   if(can('stock_orders'))BP.filter(p=>p.kind==='stock'&&p.status==='requested').forEach(p=>A.push([p.urgency==='urgent'?'r':'a',`Stock request: ${p.item||'something'}${p.qty?' ('+p.qty+')':''}`,`Asked by ${whoName(p.author)} ${bAgo(p.created_at)}. Mark it ordered on the board.`,'board']));
   return A}
 function teamOpts(sel,incl){const L=Object.values(TEAM).sort((a,b)=>a.id===myId?-1:b.id===myId?1:String(a.name).localeCompare(b.name));return (incl||'')+L.map(t=>`<option value="${t.id}" ${t.id===sel?'selected':''}>${esc(t.id===myId?'Me':t.name)}</option>`).join('')}
 function stockNames(){const s=new Set();['supplies','stock','retail','merch','cups'].forEach(c=>(S[c]||[]).forEach(x=>{const n=x.name||x.coffee||x.item||x.type;if(n)s.add(String(n))}));return [...s].sort()}
 function bCompose(){const k=BC.kind,K=BKINDS.filter(([v])=>v!=='announce'||can('announce'));
   let f='';
-  if(k==='job')f=`<div class="f2"><label><span>Who’s doing it</span><select name="b-as">${can('assign')?teamOpts(BC.as||'','<option value="">Anyone (up for grabs)</option>'):`<option value="">Anyone (up for grabs)</option><option value="${myId}" ${BC.as===myId?'selected':''}>Me</option>`}</select></label><label><span>Due <small class="meta">optional</small></span><input type="date" name="b-due" min="${today()}" value="${esc(BC.due||'')}"></label></div>`;
+  if(k==='job')f=`<div class="f2"><label><span>Who’s doing it</span><select name="b-as">${can('assign')?teamOpts(BC.as||'',(can('shift_push')?`<option value="@shift" ${BC.as==='@shift'?'selected':''}>Everyone on shift (${shiftIds().length}) · push alert</option>`:'')+'<option value="">Anyone (up for grabs)</option>'):`<option value="">Anyone (up for grabs)</option><option value="${myId}" ${BC.as===myId?'selected':''}>Me</option>`}</select></label><label><span>Due <small class="meta">optional</small></span><input type="date" name="b-due" min="${today()}" value="${esc(BC.due||'')}"></label></div>`;
   if(k==='stock')f=`<div class="f2"><label><span>What’s needed</span><input name="b-item" list="bitems" autocomplete="off" placeholder="e.g. Oat milk" value="${esc(BC.item||'')}" maxlength="200"></label><label><span>How much <small class="meta">optional</small></span><input name="b-qty" autocomplete="off" placeholder="e.g. 2 cases" value="${esc(BC.qty||'')}" maxlength="60"></label></div><datalist id="bitems">${stockNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
     <div class="cseg burg" role="group" aria-label="How soon">${[['whenever','Whenever'],['soon','This week'],['urgent','Urgent']].map(([v,l])=>`<button type="button" data-burg="${v}" class="${(BC.urg||'soon')===v?'on':''}" aria-pressed="${(BC.urg||'soon')===v}">${l}</button>`).join('')}</div>`;
+  if(k==='handover')f=`<div class="f2"><label><span>Ran out or running low <small class="meta">optional</small></span><textarea name="b-low" rows="2" maxlength="500" placeholder="e.g. Oat milk, 8oz lids">${esc(BC.low||'')}</textarea></label><label><span>Still to do <small class="meta">optional</small></span><textarea name="b-todo" rows="2" maxlength="500" placeholder="e.g. Mop the back, restock retail">${esc(BC.todo||'')}</textarea></label></div>`;
   if(k==='kudos')f=`<label><span>Who’s it for</span><select name="b-to">${teamOpts(BC.to||'','<option value="">Pick someone</option>').replace(`<option value="${myId}"`,`<option value="${myId}" disabled`)}</select></label>`;
-  const ph={note:'Say something to the team…',job:'What needs doing? e.g. Descale the boiler',stock:'Any details? e.g. the Oatly Barista one',kudos:'What did they smash?',announce:'Something everyone needs to see'}[k];
+  const ph={handover:'How did the shift go? What does the next shift need to know?',note:'Say something to the team…',job:'What needs doing? e.g. Descale the boiler',stock:'Any details? e.g. the Oatly Barista one',kudos:'What did they smash?',announce:'Something everyone needs to see'}[k];
   return `<div class="bcomp card" id="bcomp"><div class="bkinds" role="group" aria-label="Post type">${K.map(([v,l])=>`<button type="button" data-bk="${v}" class="bk-${v} ${k===v?'on':''}" aria-pressed="${k===v}">${l}</button>`).join('')}</div>
    <div class="bcrow">${avHTML(myId,40)}<textarea name="b-body" rows="2" maxlength="2000" placeholder="${ph}" aria-label="Post">${esc(BC.body||'')}</textarea></div>${f}
-   <div class="bcact">${k==='announce'?'<span class="meta">Pinned to the top for everyone</span>':k==='job'&&!can('assign')?'<span class="meta">Your role can post jobs for anyone to grab</span>':'<span></span>'}<button type="button" class="btn" data-bpost>${{note:'Post',job:'Add job',stock:'Request it',kudos:'Send shout-out',announce:'Announce'}[k]}</button></div></div>`}
-function bSaveDraft(){const c=$('#bcomp');if(!c)return;const v=n=>{const e=c.querySelector(`[name=${n}]`);return e?e.value:undefined};['body','as','due','item','qty','to'].forEach(n=>{const x=v('b-'+n);if(x!==undefined)BC[n]=x})}
+   <div class="bcact">${k==='announce'?'<span class="meta">Pinned to the top for everyone</span>':k==='job'&&!can('assign')?'<span class="meta">Your role can post jobs for anyone to grab</span>':'<span></span>'}<button type="button" class="btn" data-bpost>${{handover:'Post handover',note:'Post',job:BC.as==='@shift'&&can('shift_push')?'Send to shift':'Add job',stock:'Request it',kudos:'Send shout-out',announce:'Announce'}[k]}</button></div></div>`}
+function bSaveDraft(){const c=$('#bcomp');if(!c)return;const v=n=>{const e=c.querySelector(`[name=${n}]`);return e?e.value:undefined};['body','as','due','item','qty','to','low','todo'].forEach(n=>{const x=v('b-'+n);if(x!==undefined)BC[n]=x})}
 HEAD.board=()=>`<div class="bar"><h2>Message board</h2></div>${BOARD_OK===true?bCompose():''}`;
 function bCard(p,full){const R=BR[p.id]||[],X=BX[p.id]||{},mine=p.author===myId,t=today();
-  const kindTag={job:'Job',stock:'Stock request',kudos:'Shout-out',announce:'Announcement'}[p.kind];
+  const kindTag={handover:'Handover',job:isShiftJob(p)?'Shift task':'Job',stock:'Stock request',kudos:'Shout-out',announce:'Announcement'}[p.kind];
   let x='';
   if(p.kind==='job'){const done=p.status==='done',mineJob=p.assignee===myId,may=mineJob||mine||can('assign')||!p.assignee;
-    x=`<div class="bjob ${p.status}"><div class="bjwho">${p.assignee?`${avHTML(p.assignee,24)}<span>${esc(whoName(p.assignee))}</span>`:'<span class="meta">Up for grabs</span>'}${p.due?`<span class="tag ${!done&&p.due<t?'bad':!done&&p.due===t?'new':''}">${p.due===t?'Due today':p.due<t&&!done?'Overdue · '+nice(p.due):'Due '+nice(p.due)}</span>`:''}<span class="bstat s-${p.status}">${{open:'To do',doing:'In progress',done:'Done'}[p.status]||p.status}</span></div>
+    x=`<div class="bjob ${p.status}"><div class="bjwho">${p.assignee?`${avHTML(p.assignee,24)}<span>${esc(whoName(p.assignee))}</span>`:isShiftJob(p)?`<span class="bsh">Everyone on shift</span><span class="bstack">${(p.meta.to||[]).slice(0,6).map(i=>avHTML(i,22)).join('')}</span>`:'<span class="meta">Up for grabs</span>'}${p.due?`<span class="tag ${!done&&p.due<t?'bad':!done&&p.due===t?'new':''}">${p.due===t?'Due today':p.due<t&&!done?'Overdue · '+nice(p.due):'Due '+nice(p.due)}</span>`:''}<span class="bstat s-${p.status}">${{open:'To do',doing:'In progress',done:'Done'}[p.status]||p.status}</span></div>
      ${done?`<p class="meta bdone">${ic('check')} Done by ${esc(whoName(p.done_by))} ${p.done_at?bAgo(p.done_at):''}${may?` · <button type="button" class="linkbtn" data-bst="open" data-id="${p.id}">Reopen</button>`:''}</p>`:`<div class="bbtns">${!p.assignee?`<button type="button" class="btn sm" data-bclaim="${p.id}">I’ll do it</button>`:''}${may&&p.status==='open'&&p.assignee?`<button type="button" class="btn ghost sm" data-bst="doing" data-id="${p.id}">Start</button>`:''}${may?`<button type="button" class="btn ok sm" data-bst="done" data-id="${p.id}">${ic('check')} Done</button>`:''}${mineJob?`<button type="button" class="linkbtn" data-bdrop="${p.id}">Hand back</button>`:''}</div>`}</div>`}
   if(p.kind==='stock'){const st=p.status,steps=[['requested','Requested'],['ordered','Ordered'],['arrived','Arrived']],i=steps.findIndex(s=>s[0]===st);
     x=`<div class="bstock"><div class="bsitem"><b>${esc(p.item||'Something')}</b>${p.qty?`<span>${esc(p.qty)}</span>`:''}${p.urgency==='urgent'?'<span class="tag bad">Urgent</span>':p.urgency==='whenever'?'<span class="tag">Whenever</span>':'<span class="tag new">This week</span>'}</div>
      ${st==='declined'||st==='cancelled'?`<p class="meta">${st==='declined'?'Not ordering this':'Cancelled'} · ${esc(whoName(p.done_by))}</p>`:`<ol class="bsteps">${steps.map(([k,l],j)=>`<li class="${j<=i?'on':''}">${l}</li>`).join('')}</ol>`}
      <div class="bbtns">${can('stock_orders')&&st==='requested'?`<button type="button" class="btn sm" data-bst="ordered" data-id="${p.id}">Ordered</button><button type="button" class="btn ghost sm" data-bst="declined" data-id="${p.id}">Not needed</button>`:''}${can('stock_orders')&&st==='ordered'?`<button type="button" class="btn ok sm" data-bst="arrived" data-id="${p.id}">Arrived</button>`:''}${mine&&st==='requested'&&!can('stock_orders')?`<button type="button" class="linkbtn" data-bst="cancelled" data-id="${p.id}">Cancel request</button>`:''}${can('stock_orders')&&['declined','arrived','cancelled'].includes(st)?`<button type="button" class="linkbtn" data-bst="requested" data-id="${p.id}">Reopen</button>`:''}</div></div>`}
+  if(p.kind==='handover'){const m=p.meta||{},got=(X[GOTIT]||[]).filter(u=>u!==p.author);x=`${m.low?`<div class="bho low"><b>Ran out / running low</b><p>${esc(m.low)}</p></div>`:''}${m.todo?`<div class="bho todo"><b>Still to do</b><p>${esc(m.todo)}</p></div>`:''}<div class="bhack">${got.length?`<span class="bstack">${got.slice(0,8).map(i=>avHTML(i,22)).join('')}</span><small class="meta">Read by ${esc(got.map(firstName).join(', '))}</small>`:'<small class="meta">Nobody’s read it yet</small>'}${p.author!==myId&&!got.includes(myId)?`<button type="button" class="btn sm" data-brx="${GOTIT}" data-id="${p.id}">Got it</button>`:''}</div>`}
   if(p.kind==='kudos'&&p.meta&&p.meta.to)x=`<div class="bkudo">${avHTML(p.meta.to,44)}<div><small>Shout-out to</small><b>${esc(whoName(p.meta.to))}</b></div><span class="bkstar" aria-hidden="true">★</span></div>`;
   const reacts=BEMO.map(e=>{const u=X[e]||[];return u.length||full?`<button type="button" class="brx ${u.includes(myId)?'on':''}" data-brx="${e}" data-id="${p.id}" aria-pressed="${u.includes(myId)}" title="${esc(u.map(whoName).join(', '))}">${e}${u.length?`<span>${u.length}</span>`:''}</button>`:''}).join('');
   const modOk=mine||can('moderate');
@@ -2835,15 +2857,16 @@ function vBoard(){
   if(BOARD_OK===false)return `<div class="card"><h3>Almost ready</h3><p class="meta">The message board turns on once the database update has run. It runs by itself when the update is merged on GitHub (the “Update database” action). Then reload this page.</p></div>`;
   if(BOARD_OK===null||!BLOAD)return '<p class="meta">Loading the board…</p>';
   const t=today(),pin=BP.filter(p=>p.pinned);
-  const F=[['all','Everything'],['job','Jobs'],['stock','Stock'],['kudos','Shout-outs'],['mine','For me']];
+  const F=[['all','Everything'],['handover','Handovers'],['job','Jobs'],['stock','Stock'],['kudos','Shout-outs'],['mine','For me']];
   let L=BP.filter(p=>!p.pinned);
   if(BF==='mine')L=BP.filter(p=>p.assignee===myId||(p.meta&&p.meta.to===myId)||p.author===myId||(BR[p.id]||[]).some(r=>r.author===myId));else if(BF!=='all')L=L.filter(p=>p.kind===BF);
   if(BF==='job'||BF==='stock'){const o=p=>['done','arrived','declined','cancelled'].includes(p.status)?1:0;L=[...L].sort((a,b)=>o(a)-o(b))}
   const jobs=BP.filter(p=>p.kind==='job'&&p.status!=='done'),done=BP.filter(p=>p.kind==='job'&&p.status==='done'&&p.done_at&&p.done_at.slice(0,10)===t),sreq=BP.filter(p=>p.kind==='stock'&&(p.status==='requested'||p.status==='ordered'));
   const mini=(p,lab)=>`<button type="button" class="bmini" data-bth="${p.id}">${p.assignee||p.kind==='stock'?avHTML(p.kind==='stock'?p.author:p.assignee,24):'<span class="av open" style="--s:24px"></span>'}<span><b>${esc(p.kind==='stock'?(p.item||'Something'):p.body.split('\n')[0].slice(0,60))}</b><small>${lab}</small></span></button>`;
-  const side=`<aside class="bside"><div class="card"><h3>Jobs <span class="cnt">${jobs.length}</span></h3>${jobs.length?jobs.sort((a,b)=>(a.due||'9')>(b.due||'9')?1:-1).map(p=>mini(p,`${p.assignee?firstName(p.assignee):'Anyone'}${p.status==='doing'?' · in progress':''}${p.due?' · '+(p.due===t?'today':p.due<t?'overdue':nice(p.due)):''}`)).join(''):'<p class="meta">Nothing to do. Very sloth.</p>'}${done.length?`<p class="meta bdt">${ic('check')} ${done.length} done today</p>`:''}</div>
+  const side=`<aside class="bside"><div class="card"><h3>Jobs <span class="cnt">${jobs.length}</span></h3>${jobs.length?jobs.sort((a,b)=>(a.due||'9')>(b.due||'9')?1:-1).map(p=>mini(p,`${p.assignee?firstName(p.assignee):isShiftJob(p)?'On shift':'Anyone'}${p.status==='doing'?' · in progress':''}${p.due?' · '+(p.due===t?'today':p.due<t?'overdue':nice(p.due)):''}`)).join(''):'<p class="meta">Nothing to do. Very sloth.</p>'}${done.length?`<p class="meta bdt">${ic('check')} ${done.length} done today</p>`:''}</div>
    <div class="card"><h3>Stock requests <span class="cnt">${sreq.length}</span></h3>${sreq.length?sreq.map(p=>mini(p,`${p.status==='ordered'?'Ordered':'Requested'}${p.qty?' · '+p.qty:''}${p.urgency==='urgent'?' · urgent':''}`)).join(''):'<p class="meta">Nothing requested.</p>'}</div></aside>`;
-  return `<div class="board"><div class="bfeed">${pin.map(p=>bCard(p)).join('')}
+  const hv=lastHandover();if(hv&&!hv.pinned&&(BF==='all'||BF==='mine'))L=L.filter(p=>p!==hv);
+  return `<div class="board"><div class="bfeed">${shiftBar()}${pin.map(p=>bCard(p)).join('')}${hv&&!hv.pinned&&(BF==='all'||BF==='mine')?bCard(hv):''}
    <div class="chips bfil" role="group" aria-label="Show">${F.map(([k,l])=>`<button type="button" class="chip ${BF===k?'on':''}" data-bf="${k}" aria-pressed="${BF===k}">${l}${k==='mine'&&myJobs().length?` <span class="cnt">${myJobs().length}</span>`:''}</button>`).join('')}</div>
    ${L.length?L.map(p=>bCard(p)).join(''):`<div class="bempty"><span class="av" style="--s:72px">${window.slothAvatarSvg({...window.SLOTH_AV.fromSeed('quiet'),eyes:'sleepy',extra:'zzz'})}</span><p class="meta">${BF==='all'?'Nothing here yet. Say hello, or give someone a job.':'Nothing here.'}</p></div>`}</div>${side}</div>`}
 BODY.board=vBoard;
@@ -2855,17 +2878,18 @@ function bThread(id,refresh){const p=BP.find(x=>x.id===id);if(!p){if($('#dlg').o
   if(!$('#dlg').open)$('#dlg').showModal()}
 const bPush=(id,reply)=>{try{if(navigator.onLine)sbc.functions.invoke('board-push',{body:{id,reply:!!reply}}).catch(()=>{})}catch(_){}};
 async function bUpd(id,patch,msg){const {error}=await sbc.from('board_posts').update(patch).eq('id',id);if(error){toast(error.message);return false}const p=BP.find(x=>x.id===id);if(p)Object.assign(p,patch);if(msg)toast(msg);loadBoard();return true}
-document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#bcomp'))bSaveDraft()});
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-bk],[data-burg],[data-bpost],[data-bf],[data-bst],[data-bclaim],[data-bdrop],[data-brx],[data-brxadd],[data-bth],[data-bpinit],[data-bdel],[data-brsend],[data-brdel]');if(!t)return;const d=t.dataset;
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#bcomp')){bSaveDraft();if(e.target.name==='b-as'){const b=$('[data-bpost]');if(b)b.textContent=BC.as==='@shift'?'Send to shift':'Add job'}}});
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-bshift],[data-bk],[data-burg],[data-bpost],[data-bf],[data-bst],[data-bclaim],[data-bdrop],[data-brx],[data-brxadd],[data-bth],[data-bpinit],[data-bdel],[data-brsend],[data-brdel]');if(!t)return;const d=t.dataset;
   if(d.bk){bSaveDraft();BC.kind=d.bk;$('#bcomp').outerHTML=bCompose();const ta=$('#bcomp textarea');if(ta)ta.focus();return}
   if(d.burg){BC.urg=d.burg;document.querySelectorAll('[data-burg]').forEach(b=>{b.classList.toggle('on',b===t);b.setAttribute('aria-pressed',b===t)});return}
   if(d.bf){BF=d.bf;body();return}
   if(t.hasAttribute('data-bpost')){bSaveDraft();const k=BC.kind,bd=(BC.body||'').trim();
     if(k==='stock'&&!(BC.item||'').trim())return toast('Say what’s needed');if(k==='kudos'&&!BC.to)return toast('Pick who it’s for');if(k!=='stock'&&!bd)return toast(k==='job'?'Say what needs doing':'Write something first');
-    const row={kind:k,body:bd,pinned:k==='announce'};if(k==='job'){row.assignee=BC.as||null;row.due=BC.due||null}if(k==='stock'){row.item=BC.item.trim();row.qty=(BC.qty||'').trim()||null;row.urgency=BC.urg||'soon'}if(k==='kudos')row.meta={to:BC.to};
+    const row={kind:k,body:bd,pinned:k==='announce'};if(k==='job'){row.assignee=BC.as||null;row.due=BC.due||null}if(k==='stock'){row.item=BC.item.trim();row.qty=(BC.qty||'').trim()||null;row.urgency=BC.urg||'soon'}if(k==='kudos')row.meta={to:BC.to};if(k==='job'&&BC.as==='@shift'){const ids=shiftIds().filter(i=>i!==myId);if(!ids.length)return toast('Nobody else is on shift right now');row.assignee=null;row.meta={shift:true,to:ids}}if(k==='handover'){row.meta={low:(BC.low||'').trim(),todo:(BC.todo||'').trim()}}
     t.disabled=true;const {data,error}=await sbc.from('board_posts').insert(row).select('id').single();t.disabled=false;if(error){toast('Couldn’t post: '+error.message);return}
-    BC={kind:k==='announce'?'note':k};$('#bcomp').outerHTML=bCompose();toast({job:row.assignee&&row.assignee!==myId?'Job sent to '+firstName(row.assignee):'Job added',stock:'Stock request sent',kudos:'Shout-out sent 🦥',announce:'Announced and pinned'}[k]||'Posted');
+    BC={kind:k==='announce'?'note':k};$('#bcomp').outerHTML=bCompose();toast({handover:'Handover posted',job:row.meta&&row.meta.shift?'Sent to '+row.meta.to.length+' on shift':row.assignee&&row.assignee!==myId?'Job sent to '+firstName(row.assignee):'Job added',stock:'Stock request sent',kudos:'Shout-out sent 🦥',announce:'Announced and pinned'}[k]||'Posted');
     if(k!=='note')bPush(data.id);if(k==='kudos'){const nb=$('[data-bpost]');if(nb)burstAt(nb)}loadBoard();return}
+  if(d.bshift){setShift(d.bshift==='on');return}
   if(d.bclaim){bUpd(d.bclaim,{assignee:myId,status:'doing'},'It’s yours');return}
   if(d.bdrop){bUpd(d.bdrop,{assignee:null,status:'open'},'Handed back. It’s up for grabs');return}
   if(d.bst){const m={done:'Nice one. Job done',doing:'Started',ordered:'Marked as ordered',arrived:'Marked as arrived',declined:'Marked as not needed',cancelled:'Request cancelled',requested:'Reopened',open:'Reopened'};const ok=await bUpd(d.id,{status:d.bst},m[d.bst]);if(ok&&d.bst==='done'){const c=t.closest('.bpost');if(c)c.classList.add('justdone')}return}

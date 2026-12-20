@@ -9,12 +9,13 @@ create table if not exists public.roles (
   perms text[] not null default '{}'
 );
 insert into public.roles (key,label,rank,perms) values
-  ('owner','Owner',100,'{team,settings,plan,delete,announce,assign,stock_orders,moderate}'),
-  ('manager','Manager',80,'{team,settings,plan,delete,announce,assign,stock_orders,moderate}'),
+  ('owner','Owner',100,'{team,settings,plan,delete,announce,assign,stock_orders,moderate,shift_push}'),
+  ('manager','Manager',80,'{team,settings,plan,delete,announce,assign,stock_orders,moderate,shift_push}'),
   ('lead','Shift lead',60,'{plan,delete,announce,assign,stock_orders}'),
   ('barista','Barista',40,'{plan,delete,assign}'),
   ('trainee','Trainee',20,'{}')
 on conflict (key) do nothing;
+update public.roles set perms = array_append(perms,'shift_push') where key in ('owner','manager') and not ('shift_push' = any(perms)) and 'team' = any(perms);
 alter table public.roles enable row level security;
 drop policy if exists "staff read roles" on public.roles;
 create policy "staff read roles" on public.roles for select using (public.is_staff());
@@ -68,11 +69,15 @@ $$;
 -- AVATARS + when you last opened the board
 alter table public.profiles add column if not exists avatar jsonb;
 alter table public.profiles add column if not exists board_seen timestamptz;
+-- ON SHIFT: set by "I'm on shift" in the app, or by the Square job from open Square timecards / scheduled shifts
+alter table public.profiles add column if not exists on_shift_until timestamptz;
+alter table public.profiles add column if not exists shift_src text;
 
 -- Team list for the board: id, name, avatar, role (signed-in staff only)
-create or replace function public.team_list() returns table (id uuid, name text, email text, avatar jsonb, role text)
+drop function if exists public.team_list();
+create or replace function public.team_list() returns table (id uuid, name text, email text, avatar jsonb, role text, on_shift_until timestamptz, shift_src text)
 language sql stable security definer set search_path = public as $$
-  select u.id, coalesce(nullif(p.name,''), nullif(s.name,''), split_part(s.email,'@',1)), s.email, p.avatar, s.role
+  select u.id, coalesce(nullif(p.name,''), nullif(s.name,''), split_part(s.email,'@',1)), s.email, p.avatar, s.role, p.on_shift_until, p.shift_src
   from staff s join auth.users u on lower(u.email) = lower(s.email) left join profiles p on p.id = u.id
   where public.is_staff();
 $$;
@@ -80,7 +85,7 @@ $$;
 -- MESSAGE BOARD
 create table if not exists public.board_posts (
   id uuid primary key default gen_random_uuid(),
-  kind text not null default 'note' check (kind in ('note','announce','job','stock','kudos')),
+  kind text not null default 'note' check (kind in ('note','announce','job','stock','kudos','handover')),
   body text not null default '' check (length(body) <= 2000),
   author uuid not null default auth.uid() references auth.users on delete cascade,
   created_at timestamptz not null default now(),
@@ -96,6 +101,8 @@ create table if not exists public.board_posts (
   done_at timestamptz,
   meta jsonb not null default '{}'::jsonb
 );
+alter table public.board_posts drop constraint if exists board_posts_kind_check;
+alter table public.board_posts add constraint board_posts_kind_check check (kind in ('note','announce','job','stock','kudos','handover'));
 create index if not exists board_posts_created on public.board_posts (created_at desc);
 create table if not exists public.board_replies (
   id uuid primary key default gen_random_uuid(),
@@ -121,6 +128,7 @@ begin
     new.author := auth.uid(); new.created_at := now();
     if (new.kind = 'announce' or new.pinned) and not has_perm('announce') then raise exception 'Your role can’t post announcements'; end if;
     if new.kind = 'job' and new.assignee is not null and new.assignee <> auth.uid() and not has_perm('assign') then raise exception 'Your role can’t give jobs to other people'; end if;
+    if new.kind = 'job' and coalesce(new.meta ->> 'shift', '') = 'true' and not has_perm('shift_push') then raise exception 'Only Owners and Managers can send tasks to the shift'; end if;
     new.status := case new.kind when 'stock' then 'requested' else 'open' end;
     return new;
   end if;
