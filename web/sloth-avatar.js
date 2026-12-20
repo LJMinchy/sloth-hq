@@ -14,12 +14,12 @@
     glasses: [['none', 'None'], ['round', 'Round'], ['square', 'Square'], ['sunnies', 'Sunnies'], ['heart', 'Hearts'], ['monocle', 'Monocle']],
     cheeks: [['none', 'None'], ['blush', 'Blush'], ['freckles', 'Freckles'], ['both', 'Both']],
     top: [['apron', 'Apron'], ['tee', 'T-shirt'], ['hoodie', 'Hoodie'], ['scarf', 'Scarf'], ['bowtie', 'Bow tie'], ['none', 'Just me']],
-    extra: [['none', 'None'], ['coffee', 'Coffee'], ['leaf', 'Leaf snack'], ['pencil', 'Ear pencil'], ['zzz', 'Zzz'], ['star', 'Gold star']]
+    extra: [['none', 'None'], ['coffee', 'Coffee'], ['leaf', 'Leaf snack'], ['badge', 'Pin badge'], ['zzz', 'Zzz'], ['star', 'Gold star']]
   };
   const DEF = { fur: 0, face: 0, patch: 0, bg: 2, eyes: 'round', mouth: 'smile', hair: 'tuft', hc: -1, hat: 'none', hatc: 0, glasses: 'none', cheeks: 'blush', top: 'apron', tc: 2, extra: 'none' };
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const val = (L, i, fb) => L[((Number.isInteger(+i) ? +i : -1) % L.length + L.length) % L.length] || fb;
-  function norm(a) { const o = { ...DEF, ...(a && typeof a === 'object' ? a : {}) }; for (const k in OPTS) if (!OPTS[k].some(x => x[0] === o[k])) o[k] = DEF[k]; return o; }
+  function norm(a) { const o = { ...DEF, ...(a && typeof a === 'object' ? a : {}) }; if (o.extra === 'pencil') o.extra = 'badge'; for (const k in OPTS) if (!OPTS[k].some(x => x[0] === o[k])) o[k] = DEF[k]; return o; }
   function shade(hex, f) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255; const t = f < 0 ? 0 : 255, p = Math.abs(f); r = Math.round((t - r) * p + r); g = Math.round((t - g) * p + g); b = Math.round((t - b) * p + b); return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1); }
   const light = hex => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 160; };
   let seq = 0;
@@ -101,7 +101,7 @@
     /* extras */
     const X = { coffee: `<g transform="translate(84 104) scale(.85)"><path d="M-9 -8 H9 L7 10 Q0 13 -7 10Z" fill="#f0e3d5" stroke="#1d2740" stroke-width="1.6"/><rect x="-9.5" y="-2" width="19" height="6" fill="#1d2740"/><path d="M9 -4 q6 0 5 5 q-1 4 -6 3" fill="none" stroke="#1d2740" stroke-width="1.8"/><path d="M-3 -12 q-2 -4 1 -7 M3 -12 q-2 -4 1 -7" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".85"/></g>`,
       leaf: `<g transform="translate(70 80) rotate(-20)"><path d="M0 0 Q12 -9 24 0 Q12 9 0 0Z" fill="#5da061" stroke="#2f6b37" stroke-width="1.2"/><path d="M0 0 H22" stroke="#2f6b37" stroke-width="1"/></g>`,
-      pencil: `<g transform="translate(106 42) rotate(55) scale(.8)"><rect x="-2.6" y="-16" width="5.2" height="26" fill="#e0a526" stroke="#7a5a12" stroke-width="1"/><path d="M-2.6 10 L0 16 L2.6 10Z" fill="#f2d7a8"/><rect x="-2.6" y="-19" width="5.2" height="4" fill="#e07a9a"/></g>`,
+      badge: `<g transform="translate(70 111) scale(.9)"><circle r="7.5" fill="#f0e3d5" stroke="#b8902e" stroke-width="1.8"/><ellipse rx="3.2" ry="4.4" fill="#6b4a33" transform="rotate(30)"/><path d="M-1.6 -3.4 Q1.4 0 -1 3.6" stroke="#f0e3d5" stroke-width="1" fill="none" transform="rotate(30)"/></g>`,
       zzz: `<g font-family="Outfit,Inter,sans-serif" font-weight="700" fill="${light(bg) ? '#1d2740' : '#f0e3d5'}" stroke="${bg}" stroke-width="3" paint-order="stroke">${(['cap', 'bandana'].includes(a.hat) ? [[17, 47, 12], [12, 38, 9.5], [10, 31, 7.5]] : [[94, 47, 12], [101, 38, 9.5], [106, 31, 7.5]]).map(([x, y, f]) => `<text x="${x}" y="${y}" font-size="${f}">z</text>`).join('')}</g>`,
       star: `<path transform="translate(96 26)" d="M0 -10 L2.9 -3.1 L10 -3.1 L4.3 1.4 L6.4 9 L0 4.6 L-6.4 9 L-4.3 1.4 L-10 -3.1 L-2.9 -3.1Z" fill="#f5c542" stroke="#b8902e" stroke-width="1.2" stroke-linejoin="round"/>` };
     if (a.extra !== 'none') P.push(X[a.extra] || '');
