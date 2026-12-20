@@ -71,7 +71,7 @@
       shaggy: `<path d="M22 54 Q22 24 60 21 Q98 24 98 54 Q92 42 86 46 Q82 34 73 42 Q67 30 60 40 Q53 30 47 42 Q38 34 34 46 Q28 42 22 54Z" fill="${hair}"/>`,
       mohawk: `<path d="M52 25 Q53 9 60 5 Q67 9 68 25 Q60 21 52 25Z" fill="${hair}"/><path d="M60 8 V22" stroke="${shade(hair, -0.2)}" stroke-width="1.5"/>`,
       curl: `<path d="M60 24 Q52 13 59 9 Q67 7 66 15 Q65 20 60 18" fill="none" stroke="${hair}" stroke-width="4" stroke-linecap="round"/>`,
-      swoop: `<path d="M28 40 Q40 14 74 18 Q94 22 96 40 Q80 26 62 30 Q44 32 28 40Z" fill="${hair}"/>`,
+      swoop: `<path d="M25 47 Q30 22 62 21.5 Q92 23 95 45 Q84 31 64 33 Q42 35 25 47Z" fill="${hair}"/>`,
       bun: `<circle cx="60" cy="16" r="10" fill="${hair}"/><path d="M50 20 Q60 26 70 20" stroke="${shade(hair, -0.2)}" stroke-width="2" fill="none"/>` };
     const hatHides = { beanie: 1, cap: 1, bucket: 1, beret: 0, bandana: 0 };
     if (a.hair !== 'none' && !(hatHides[a.hat] && a.hair !== 'shaggy')) P.push(HR[a.hair] || '');
@@ -96,13 +96,13 @@
       monocle: `<circle cx="73.5" cy="60.5" r="8.4" fill="#fff" fill-opacity=".16" stroke="#b8902e" stroke-width="2.4"/><path d="M80 66 Q86 80 80 94" fill="none" stroke="#b8902e" stroke-width="1.4"/>` };
     if (a.glasses !== 'none') P.push(G[a.glasses] || '');
     /* neckwear tops drawn over the chin */
-    if (a.top === 'scarf') P.push(`<path d="M26 92 Q60 108 94 92 L96 102 Q60 120 24 102Z" fill="${tc}"/><path d="M76 102 l6 18 l8 -3 l-5 -17z" fill="${shade(tc, -0.2)}"/>`);
+    if (a.top === 'scarf') P.push(`<path d="M27 98 Q60 112 93 98 L95 107 Q60 123 25 107Z" fill="${tc}"/><path d="M75 108 l5 14 l8 -3 l-4 -13z" fill="${shade(tc, -0.2)}"/>`);
     if (a.top === 'bowtie') P.push(`<g transform="translate(60 101)"><path d="M0 0 L-13 -7 L-13 7Z M0 0 L13 -7 L13 7Z" fill="${tc}" stroke="${shade(tc, -0.3)}" stroke-width="1.2" stroke-linejoin="round"/><rect x="-3" y="-3.5" width="6" height="7" rx="1.5" fill="${shade(tc, -0.2)}"/></g>`);
     /* extras */
-    const X = { coffee: `<g transform="translate(92 96)"><path d="M-9 -8 H9 L7 10 Q0 13 -7 10Z" fill="#f0e3d5" stroke="#1d2740" stroke-width="1.6"/><rect x="-9.5" y="-2" width="19" height="6" fill="#1d2740"/><path d="M9 -4 q6 0 5 5 q-1 4 -6 3" fill="none" stroke="#1d2740" stroke-width="1.8"/><path d="M-3 -12 q-2 -4 1 -7 M3 -12 q-2 -4 1 -7" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".85"/></g>`,
+    const X = { coffee: `<g transform="translate(84 104) scale(.85)"><path d="M-9 -8 H9 L7 10 Q0 13 -7 10Z" fill="#f0e3d5" stroke="#1d2740" stroke-width="1.6"/><rect x="-9.5" y="-2" width="19" height="6" fill="#1d2740"/><path d="M9 -4 q6 0 5 5 q-1 4 -6 3" fill="none" stroke="#1d2740" stroke-width="1.8"/><path d="M-3 -12 q-2 -4 1 -7 M3 -12 q-2 -4 1 -7" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".85"/></g>`,
       leaf: `<g transform="translate(70 80) rotate(-20)"><path d="M0 0 Q12 -9 24 0 Q12 9 0 0Z" fill="#5da061" stroke="#2f6b37" stroke-width="1.2"/><path d="M0 0 H22" stroke="#2f6b37" stroke-width="1"/></g>`,
-      pencil: `<g transform="translate(98 44) rotate(62)"><rect x="-2.6" y="-16" width="5.2" height="26" fill="#e0a526" stroke="#7a5a12" stroke-width="1"/><path d="M-2.6 10 L0 16 L2.6 10Z" fill="#f2d7a8"/><rect x="-2.6" y="-19" width="5.2" height="4" fill="#e07a9a"/></g>`,
-      zzz: `<g font-family="Outfit,Inter,sans-serif" font-weight="700" fill="${light(bg) ? '#1d2740' : '#f0e3d5'}"><text x="84" y="31" font-size="13">z</text><text x="94" y="22" font-size="10">z</text><text x="101" y="15" font-size="8">z</text></g>`,
+      pencil: `<g transform="translate(106 42) rotate(55) scale(.8)"><rect x="-2.6" y="-16" width="5.2" height="26" fill="#e0a526" stroke="#7a5a12" stroke-width="1"/><path d="M-2.6 10 L0 16 L2.6 10Z" fill="#f2d7a8"/><rect x="-2.6" y="-19" width="5.2" height="4" fill="#e07a9a"/></g>`,
+      zzz: `<g font-family="Outfit,Inter,sans-serif" font-weight="700" fill="${light(bg) ? '#1d2740' : '#f0e3d5'}" stroke="${bg}" stroke-width="3" paint-order="stroke">${(['cap', 'bandana'].includes(a.hat) ? [[17, 47, 12], [12, 38, 9.5], [10, 31, 7.5]] : [[94, 47, 12], [101, 38, 9.5], [106, 31, 7.5]]).map(([x, y, f]) => `<text x="${x}" y="${y}" font-size="${f}">z</text>`).join('')}</g>`,
       star: `<path transform="translate(96 26)" d="M0 -10 L2.9 -3.1 L10 -3.1 L4.3 1.4 L6.4 9 L0 4.6 L-6.4 9 L-4.3 1.4 L-10 -3.1 L-2.9 -3.1Z" fill="#f5c542" stroke="#b8902e" stroke-width="1.2" stroke-linejoin="round"/>` };
     if (a.extra !== 'none') P.push(X[a.extra] || '');
     const lab = opt.label ? `<title>${String(opt.label).replace(/[<&>]/g, '')}</title>` : '';

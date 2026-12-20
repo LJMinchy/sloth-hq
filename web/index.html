@@ -824,6 +824,7 @@ label .trange{display:flex;align-items:center;gap:8px;margin:0}.trange input{fle
 @media(min-width:960px){#menubtn.avbtn{justify-content:flex-start;padding:6px 10px;min-height:52px;border-radius:12px}#menubtn.avbtn span{display:inline}}
 .meprof{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}.meprof>div{flex:1}.meprof h2{font-size:24px}.mset{font-size:15px;color:var(--mute);margin:4px 0 8px;font-family:Inter,sans-serif;font-weight:600}
 .brole{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--wash);color:var(--mute);white-space:nowrap}
+.brole.radm{background:var(--navy);color:var(--navyink)}
 .rolesel{width:auto;min-height:36px;padding:4px 8px;font-size:14px}
 /* avatar maker */
 .avmk h2{margin-bottom:4px}
@@ -2260,7 +2261,7 @@ function loginView(msg){document.body.classList.remove('kiosk');$('#nav').innerH
 async function teamDlg(){formCtx=null;let {data,error}=await sbc.from('staff').select('email,name,is_admin,role').order('added_at');if(error)({data,error}=await sbc.from('staff').select('email,name,is_admin').order('added_at'));const T=Object.values(TEAM);const me=(await sbc.auth.getUser()).data.user;
   const admin=(data||[]).some(x=>x.is_admin&&me&&x.email===String(me.email).toLowerCase());
   $('#frm').innerHTML=`<h2>Team</h2><p class="meta">Everyone here can sign in with their email.${admin?'':' Only admins can add or remove people.'}</p>
-   <div class="list" style="margin-bottom:14px">${(data||[]).map(x=>{const tm=T.find(t=>String(t.email).toLowerCase()===x.email);return `<div class="att trow">${tm?avHTML(tm.id,40):`<span class="av none" style="--s:40px" title="Hasn’t signed in yet"></span>`}<div class="tinfo"><b>${esc(x.name||x.email)}</b><div class="meta">${esc(x.email)}${x.role&&ROLES.length?'':x.is_admin?' · admin':''}${tm?'':' · not signed in yet'}</div></div><div class="row" style="gap:6px">${x.role&&ROLES.length?(admin?roleSel(x.email,x.role):`<span class="brole">${esc(roleLab(x.role))}</span>`):''}${admin&&me&&x.email!==String(me.email).toLowerCase()?`<button type="button" class="btn ghost sm" data-act="resetpw" data-v="${esc(x.email)}">Reset password</button>`:''}${admin&&!x.is_admin?`<button type="button" class="btn ghost sm" data-act="rmstaff" data-v="${esc(x.email)}">Remove</button>`:''}</div></div>`}).join('')}</div>${ROLES.length?`<p style="margin:-4px 0 14px"><button type="button" class="btn ghost sm" data-act="roles">Roles &amp; permissions</button></p>`:''}
+   <div class="list" style="margin-bottom:14px">${(data||[]).map(x=>{const tm=T.find(t=>String(t.email).toLowerCase()===x.email);return `<div class="att trow">${tm?avHTML(tm.id,40):`<span class="av none" style="--s:40px" title="Hasn’t signed in yet"></span>`}<div class="tinfo"><b>${esc(x.name||x.email)}</b><div class="meta">${esc(x.email)}${x.role&&ROLES.length?'':x.is_admin?' · admin':''}${tm?'':' · not signed in yet'}</div></div><div class="row" style="gap:6px">${x.role&&ROLES.length?(admin&&x.role!=='admin'?roleSel(x.email,x.role,false,ME.role==='admin'||!(data||[]).some(y=>y.role==='admin')):`<span class="brole${x.role==='admin'?' radm':''}">${esc(roleLab(x.role))}${x.role==='admin'?' 🔒':''}</span>`):''}${admin&&me&&x.role!=='admin'&&x.email!==String(me.email).toLowerCase()?`<button type="button" class="btn ghost sm" data-act="resetpw" data-v="${esc(x.email)}">Reset password</button>`:''}${admin&&!x.is_admin&&x.role!=='admin'?`<button type="button" class="btn ghost sm" data-act="rmstaff" data-v="${esc(x.email)}">Remove</button>`:''}</div></div>`}).join('')}</div>${ROLES.length?`<p style="margin:-4px 0 14px"><button type="button" class="btn ghost sm" data-act="roles">Roles &amp; permissions</button></p>`:''}
    ${admin?`<div class="f2"><label><span>Name</span><input name="t-name" autocomplete="off"></label><label><span>Email</span><input name="t-email" type="email" autocomplete="off"></label></div><button type="button" class="btn" data-act="addstaff">Add to team</button>`:''}
    ${admin?`<h3 style="margin:18px 0 4px">Backup</h3><p class="meta">Saves everything (roasters, samples, orders, stock, recipes, settings) to a file. Keep it somewhere safe, like Google Drive. Do this every week or so: the free database plan keeps no backups of its own.</p>
    <div class="bkrow"><button type="button" class="btn sm" data-act="backup">Download backup</button><label class="btn ghost sm bkrestore">Restore from a backup<input type="file" accept=".json,application/json" id="restorefile" hidden></label></div>
@@ -2728,11 +2729,11 @@ ICONS.pin='<path d="M12 17v5M9 3h6l-1 6 4 4H6l4-4z"/>';
 GROUPS.splice(1,0,['board','Board',[['board','Message board']]]);
 
 async function loadMe(session){
-  try{const {data:rs,error}=await sbc.from('roles').select('key,label,rank,perms').order('rank',{ascending:false});if(error)throw error;ROLES=rs||[];
+  try{const {data:rs,error}=await sbc.from('roles').select('*').order('rank',{ascending:false});if(error)throw error;ROLES=rs||[];
     const {data:st,error:e2}=await sbc.from('staff').select('role').eq('email',String(session.user.email).toLowerCase()).maybeSingle();if(e2)throw e2;
     ME.role=(st&&st.role)||'barista';ME.perms=(roleOf(ME.role)||{perms:[]}).perms||[];
     const {data:pr}=await sbc.from('profiles').select('avatar,board_seen').eq('id',myId).maybeSingle();MYAV=pr&&pr.avatar;BSEEN=(pr&&pr.board_seen)||'';
-    NEED_AV=!MYAV;BOARD_OK=true;await loadTeam()}catch(_){BOARD_OK=false;ME.perms=null}
+    NEED_AV=!MYAV&&ME.role!=='till';BOARD_OK=true;await loadTeam()}catch(_){BOARD_OK=false;ME.perms=null}
   hdrAv();if(NEED_AV&&!kioskLocked&&location.hash!=='#menu')setTimeout(()=>avDlg(true),600)}
 async function loadTeam(){const {data}=await sbc.rpc('team_list');if(!data)return;TEAM={};data.forEach(t=>{TEAM[t.id]=t;NAMES[t.id]=NAMES[t.id]||t.name})}
 function hdrAv(){const b=$('#menubtn');if(!b)return;b.classList.add('avbtn');b.setAttribute('aria-label','You and settings');b.innerHTML=`${avHTML(myId,34)}<span>${esc(firstName(myId)==='You'?(NAMES[myId]||'Me').split(' ')[0]:firstName(myId))}</span>`}
@@ -2762,18 +2763,18 @@ document.addEventListener('click',async e=>{if(!AVD||!e.target.closest('.avmk'))
   if(t.hasAttribute('data-avshuffle')){AVD.a=window.SLOTH_AV.random();avRender();$('.avbig').classList.add('pop');return}
   if(t.hasAttribute('data-avlater')){AVD=null;NEED_AV=false;$('#dlg').close();tourMaybe();return}
   if(t.hasAttribute('data-avsave')){t.disabled=true;const a=AVD.a;const {error}=await sbc.from('profiles').update({avatar:a}).eq('id',myId);if(error){t.disabled=false;toast('Couldn’t save your sloth: '+error.message);return}
-    MYAV=a;if(TEAM[myId])TEAM[myId].avatar=a;const was=AVD.first;AVD=null;NEED_AV=false;$('#dlg').close();hdrAv();if(route==='board')body();toast(was?'Looking good. Welcome to the board':'Sloth saved');if(was)tourMaybe()}});
+    MYAV=a;if(TEAM[myId])TEAM[myId].avatar=a;const was=AVD.first;AVD=null;NEED_AV=false;$('#dlg').close();hdrAv();if(route!=='menu')shell();toast(was?'Looking good. Welcome to the board':'Sloth saved');if(was)tourMaybe()}});
 $('#dlg').addEventListener('close',()=>{if(AVD&&AVD.first){NEED_AV=false;setTimeout(tourMaybe,300)}AVD=null});
 
 /* ---------- Roles: Team dialog extras ---------- */
-function roleSel(email,cur,disabled){return `<select class="rolesel" data-rolefor="${esc(email)}" aria-label="Role" ${disabled?'disabled':''}>${ROLES.map(r=>`<option value="${esc(r.key)}" ${r.key===cur?'selected':''}>${esc(r.label)}</option>`).join('')}</select>`}
-document.addEventListener('change',async e=>{const s=e.target.closest('select[data-rolefor]');if(!s)return;const em=s.dataset.rolefor;s.disabled=true;
+function roleSel(email,cur,disabled,adminOk){return `<select class="rolesel" data-rolefor="${esc(email)}" aria-label="Role" ${disabled?'disabled':''}>${ROLES.filter(r=>r.key!=='admin'||adminOk||cur==='admin').map(r=>`<option value="${esc(r.key)}" ${r.key===cur?'selected':''}>${esc(r.label)}</option>`).join('')}</select>`}
+document.addEventListener('change',async e=>{const s=e.target.closest('select[data-rolefor]');if(!s)return;const em=s.dataset.rolefor;if(s.value==='admin'&&!confirm('Make this person Admin? Admin has full access, and once set it can’t be changed or removed by anyone.')){teamDlg();return}s.disabled=true;
   const {error}=await sbc.from('staff').update({role:s.value}).eq('email',em);s.disabled=false;
   if(error){toast(/admin/i.test(error.message)?'Someone has to stay an Owner or Manager':'Couldn’t change role: '+error.message);teamDlg();return}
   toast('Role changed to '+roleLab(s.value));await loadTeam();const me=(await sbc.auth.getUser()).data.user;if(me&&String(me.email).toLowerCase()===em){ME.role=s.value;ME.perms=(roleOf(s.value)||{perms:[]}).perms||[];shell()}teamDlg()});
 function rolesDlg(){formCtx=null;const ed=can('team');
-  $('#frm').innerHTML=`<h2>Roles &amp; permissions</h2><p class="meta">${ed?'Tick what each role can do. Changes apply straight away. Everyone can always post messages, take jobs, request stock and update stock counts.':'What each role can do. Only Owners and Managers can change this.'}</p>
-   <div class="rtable"><table><thead><tr><th></th>${ROLES.map(r=>`<th scope="col">${esc(r.label)}</th>`).join('')}</tr></thead><tbody>${PERMS.map(([k,l,d])=>`<tr><th scope="row"><b>${l}</b><small>${d}</small></th>${ROLES.map(r=>`<td><input type="checkbox" data-rp="${esc(r.key)}" data-pk="${k}" aria-label="${esc(r.label)}: ${l}" ${(r.perms||[]).includes(k)?'checked':''} ${ed?'':'disabled'}></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  $('#frm').innerHTML=`<h2>Roles &amp; permissions</h2><p class="meta">${ed?'Tick what each role can do. Changes apply straight away. Everyone can always post messages, take jobs, request stock and update stock counts. Admin is fixed with everything on.':'What each role can do. Only Owners and Managers can change this.'}</p>
+   <div class="rtable"><table><thead><tr><th></th>${ROLES.map(r=>`<th scope="col">${esc(r.label)}${r.locked?' 🔒':''}</th>`).join('')}</tr></thead><tbody>${PERMS.map(([k,l,d])=>`<tr><th scope="row"><b>${l}</b><small>${d}</small></th>${ROLES.map(r=>`<td><input type="checkbox" data-rp="${esc(r.key)}" data-pk="${k}" aria-label="${esc(r.label)}: ${l}" ${(r.perms||[]).includes(k)?'checked':''} ${ed&&!r.locked?'':'disabled'}></td>`).join('')}</tr>`).join('')}</tbody></table></div>
    ${ed?`<div class="f2" style="margin-top:14px"><label><span>New role</span><input name="r-new" placeholder="e.g. Weekend crew" autocomplete="off" maxlength="30"></label><div style="align-self:end;margin-bottom:12px"><button type="button" class="btn ghost" data-act="roleadd">Add role</button></div></div>`:''}
    <div class="acts" style="justify-content:flex-end"><button type="button" class="btn ghost" data-act="team">Back to team</button></div>`;if(!$('#dlg').open)$('#dlg').showModal()}
 document.addEventListener('change',async e=>{const c=e.target.closest('input[data-rp]');if(!c)return;const r=roleOf(c.dataset.rp);if(!r)return;const k=c.dataset.pk;
@@ -2799,7 +2800,7 @@ let bLive=null;function boardLive(){if(bLive||BOARD_OK!==true)return;let t=0;con
   bLive=sbc.channel('board-live').on('postgres_changes',{event:'*',schema:'public',table:'board_posts'},go).on('postgres_changes',{event:'*',schema:'public',table:'board_replies'},go).on('postgres_changes',{event:'*',schema:'public',table:'board_reacts'},go).subscribe();
   addEventListener('focus',go);document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()})}
 const onShift=id=>{const t=TEAM[id];return !!(t&&t.on_shift_until&&new Date(t.on_shift_until)>new Date())};
-const shiftIds=()=>Object.keys(TEAM).filter(onShift);
+const shiftIds=()=>Object.keys(TEAM).filter(i=>onShift(i)&&TEAM[i].role!=='till');
 const isShiftJob=p=>p.kind==='job'&&p.meta&&p.meta.shift;
 const lastHandover=()=>BP.find(p=>p.kind==='handover'&&Date.now()-new Date(p.created_at)<36*3600e3);
 const GOTIT='✅';
@@ -2807,7 +2808,7 @@ async function setShift(on){const until=on?(()=>{const d=new Date(),c=new Date()
   const {error}=await sbc.from('profiles').update({on_shift_until:until&&until.toISOString(),shift_src:on?'app':null}).eq('id',myId);if(error)return toast('Couldn’t update: '+error.message);
   if(TEAM[myId]){TEAM[myId].on_shift_until=until&&until.toISOString();TEAM[myId].shift_src=on?'app':null}toast(on?'You’re on shift until '+until.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'Clocked off. Enjoy the sofa');body()}
 function shiftBar(){const ids=shiftIds(),me=onShift(myId),sq=TEAM[myId]&&TEAM[myId].shift_src==='square';
-  return `<div class="bshift"><span class="bslab">On shift</span><div class="bsavs">${ids.length?ids.map(i=>`<span class="bsone" title="${esc(whoName(i))}${TEAM[i].shift_src==='square'?' (Square)':''}">${avHTML(i,30)}<small>${esc(firstName(i))}</small></span>`).join(''):'<span class="meta">Nobody yet</span>'}</div>${sq&&me?'<span class="meta">from Square</span>':`<button type="button" class="btn ${me?'ghost':''} sm" data-bshift="${me?'off':'on'}">${me?'Clock off':'I’m on shift'}</button>`}</div>`}
+  return `<div class="bshift"><span class="bslab">On shift</span><div class="bsavs">${ids.length?ids.map(i=>`<span class="bsone" title="${esc(whoName(i))}${TEAM[i].shift_src==='square'?' (Square)':''}">${avHTML(i,30)}<small>${esc(firstName(i))}</small></span>`).join(''):'<span class="meta">Nobody yet</span>'}</div>${ME.role==='till'?'':sq&&me?'<span class="meta">from Square</span>':`<button type="button" class="btn ${me?'ghost':''} sm" data-bshift="${me?'off':'on'}">${me?'Clock off':'I’m on shift'}</button>`}</div>`}
 function unread(){return BP.filter(p=>p.author!==myId&&(!BSEEN||p.created_at>BSEEN)).length}
 function myJobs(){return BP.filter(p=>p.kind==='job'&&p.status!=='done'&&(p.assignee===myId||(isShiftJob(p)&&!p.assignee&&(p.meta.to||[]).includes(myId))))}
 function navBadges(){const a=document.querySelector('#nav>a[href="#board"]');if(!a)return;let b=a.querySelector('.nbadge');const n=route==='board'?0:unread()+myJobs().filter(p=>!BSEEN||p.created_at>BSEEN).length;
@@ -2818,7 +2819,7 @@ function boardAttention(){const A=[];if(BOARD_OK!==true)return A;const t=today()
   {const hv=lastHandover();if(hv&&hv.author!==myId&&!((BX[hv.id]||{})[GOTIT]||[]).includes(myId))A.push(['a',`Handover from ${firstName(hv.author)}`,hv.body.split('\n')[0].slice(0,90)||'Read it before you start','board'])}
   if(can('stock_orders'))BP.filter(p=>p.kind==='stock'&&p.status==='requested').forEach(p=>A.push([p.urgency==='urgent'?'r':'a',`Stock request: ${p.item||'something'}${p.qty?' ('+p.qty+')':''}`,`Asked by ${whoName(p.author)} ${bAgo(p.created_at)}. Mark it ordered on the board.`,'board']));
   return A}
-function teamOpts(sel,incl){const L=Object.values(TEAM).sort((a,b)=>a.id===myId?-1:b.id===myId?1:String(a.name).localeCompare(b.name));return (incl||'')+L.map(t=>`<option value="${t.id}" ${t.id===sel?'selected':''}>${esc(t.id===myId?'Me':t.name)}</option>`).join('')}
+function teamOpts(sel,incl){const L=Object.values(TEAM).filter(t=>t.role!=='till'||t.id===sel).sort((a,b)=>a.id===myId?-1:b.id===myId?1:String(a.name).localeCompare(b.name));return (incl||'')+L.map(t=>`<option value="${t.id}" ${t.id===sel?'selected':''}>${esc(t.id===myId?'Me':t.name)}</option>`).join('')}
 function stockNames(){const s=new Set();['supplies','stock','retail','merch','cups'].forEach(c=>(S[c]||[]).forEach(x=>{const n=x.name||x.coffee||x.item||x.type;if(n)s.add(String(n))}));return [...s].sort()}
 function bCompose(){const k=BC.kind,K=BKINDS.filter(([v])=>v!=='announce'||can('announce'));
   let f='';
@@ -2868,7 +2869,7 @@ function vBoard(){
   const hv=lastHandover();if(hv&&!hv.pinned&&(BF==='all'||BF==='mine'))L=L.filter(p=>p!==hv);
   return `<div class="board"><div class="bfeed">${shiftBar()}${pin.map(p=>bCard(p)).join('')}${hv&&!hv.pinned&&(BF==='all'||BF==='mine')?bCard(hv):''}
    <div class="chips bfil" role="group" aria-label="Show">${F.map(([k,l])=>`<button type="button" class="chip ${BF===k?'on':''}" data-bf="${k}" aria-pressed="${BF===k}">${l}${k==='mine'&&myJobs().length?` <span class="cnt">${myJobs().length}</span>`:''}</button>`).join('')}</div>
-   ${L.length?L.map(p=>bCard(p)).join(''):`<div class="bempty"><span class="av" style="--s:72px">${window.slothAvatarSvg({...window.SLOTH_AV.fromSeed('quiet'),eyes:'sleepy',extra:'zzz'})}</span><p class="meta">${BF==='all'?'Nothing here yet. Say hello, or give someone a job.':'Nothing here.'}</p></div>`}</div>${side}</div>`}
+   ${L.length?L.map(p=>bCard(p)).join(''):`<div class="bempty"><span class="av" style="--s:72px">${window.slothAvatarSvg({...window.SLOTH_AV.norm(avOf(myId)),eyes:'sleepy',mouth:'smile',extra:'zzz'})}</span><p class="meta">${BF==='all'?'Nothing here yet. Say hello, or give someone a job.':'Nothing here.'}</p></div>`}</div>${side}</div>`}
 BODY.board=vBoard;
 function bThread(id,refresh){const p=BP.find(x=>x.id===id);if(!p){if($('#dlg').open&&formCtx&&formCtx.col==='bthread')$('#dlg').close();return}
   const keep=refresh&&$('#breply')?$('#breply').value:'';formCtx={col:'bthread',id};const R=BR[id]||[];
