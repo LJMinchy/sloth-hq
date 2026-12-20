@@ -82,7 +82,7 @@ window.pourHTML=function(d){
        <div class="pin">${window.COFFEE_MAP&&co?`<div class="wmap pmap">${mapSvg(co)}<span class="wco">${esc(co)}</span></div>`:''}${g.rate||''}</div></details></div></li>`};
   const fact=window.slothFact?`<p class="wfact"><span class="weye">Sloth fact of the day</span>${esc(window.slothFact())}</p>`:'';
   return `<div class="wv2 pv">${top}${head}${mood}${I.length?`<ol class="plist">${I.map(card).join('')}</ol>`:'<p class="pempty">The pourover menu is being brewed. Ask us at the counter what’s on.</p>'}
-   <div class="pnav"><a class="pswap" href="menu.html">Today’s guest coffees<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div>${fact?`<div class="wfoot">${fact}</div>`:''}</div>`};
+   <div class="pnav"><a class="pswap" href="${d.view?'menu.html?view':'menu.html'}">Today’s guest coffees<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a></div>${fact?`<div class="wfoot">${fact}</div>`:''}</div>`};
 
 window.menuHTML=function(d){
   const h=d.house,G=d.guests||[],N=d.next||[],isSloth=/^sloth coffee/i.test(d.cafe||'Sloth Coffee Co');

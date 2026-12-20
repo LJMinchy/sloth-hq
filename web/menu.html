@@ -31,7 +31,7 @@ let snap=null;
 /* Pourover menu mode: the pour/ QR opens menu.html?pour. Remembered for this tab while the passport is open, so a reload of the passport still comes back here. */
 const POUR=(()=>{const q=/[?&]pour\b/.test(location.search);try{if(q)sessionStorage.setItem('sloth-pour','1');else if(/[?&]p=/.test(location.search)||location.hash==='#passport')return sessionStorage.getItem('sloth-pour')==='1';else sessionStorage.removeItem('sloth-pour')}catch(_){}return q})();
 /* Share link (Instagram): menu.html?pour&view shows the pourover menu read-only, with no stamps, votes or passport. */
-const VIEW=POUR&&/[?&]view\b/.test(location.search);if(VIEW&&location.hash==='#passport')history.replaceState(null,'',location.pathname+location.search);
+const VIEW=/[?&]view\b/.test(location.search);if(VIEW&&location.hash==='#passport')history.replaceState(null,'',location.pathname+location.search);
 const withPour=d=>{if(d&&Array.isArray(d.pour)){const ids=new Set((d.guests||[]).map(g=>g.id));d.guests=(d.guests||[]).concat(d.pour.filter(p=>p&&p.id&&!ids.has(p.id)).map(p=>({...p,brew:'filter',pour:1})))}return d};
 const isPour=id=>!!(((snap&&snap.guests)||[]).find(g=>g.id===id)||{}).pour;
 const FROMHQ=(()=>{try{if(/[?&]from=hq\b/.test(location.search))sessionStorage.setItem('sloth-fromhq','1');return sessionStorage.getItem('sloth-fromhq')==='1'}catch(_){return /[?&]from=hq\b/.test(location.search)}})();
@@ -47,13 +47,13 @@ function render(){appNav();if(APPMODE&&!APPTABS.includes(location.hash)&&!/^#p=/
   const now=brews.map(b=>G.filter(g=>g.brew===b&&g.start<=t&&g.end>=t).sort((a,c)=>c.start.localeCompare(a.start))[0]).filter(Boolean);
   const next=G.filter(g=>g.start>t).sort((a,c)=>a.start.localeCompare(c.start)).slice(0,3);
   document.getElementById('m').innerHTML=menuHTML({cafe:snap.cafe,house:snap.house,
-    guests:now.map(g=>({brew:g.brew||'espresso',label:snap.filter?lab(g.brew)+' guest':'On guest now',coffee:g.coffee,roaster:g.roaster,place:g.place,origin:g.origin,varietal:g.varietal,process:g.process,altitude:g.altitude,notes:g.notes,end:g.end,bags:(g.bags||[]).map(x=>[x.size||'bag',x.price].filter(Boolean).join(' ')),rate:APPMODE?'':rateBox(g)})),
+    guests:now.map(g=>({brew:g.brew||'espresso',label:snap.filter?lab(g.brew)+' guest':'On guest now',coffee:g.coffee,roaster:g.roaster,place:g.place,origin:g.origin,varietal:g.varietal,process:g.process,altitude:g.altitude,notes:g.notes,end:g.end,bags:(g.bags||[]).map(x=>[x.size||'bag',x.price].filter(Boolean).join(' ')),rate:APPMODE||VIEW?'':rateBox(g)})),
     next:next.map(g=>({label:snap.filter?lab(g.brew):'',coffee:g.coffee,roaster:g.roaster,from:nice(g.start)}))});addReminders(next);if(APPMODE)return;
   const n=Object.keys(PP.stamps).length,grid=document.querySelector('#m .mgrid');
-  if(grid)grid.insertAdjacentHTML('afterend',`<a class="ppbtn" href="#passport">${PPLOGO}<span><b>${PP.name?'Welcome back, '+esc(PP.name):'Your coffee passport'}</b><small>${PP.name?'Your coffee passport · ':''}${n?esc(rankOf(xpNow()).name)+' · '+n+(n===1?' coffee':' coffees')+' stamped so far':'Collect a stamp for every guest you try'}</small></span></a>`)
-  const P=(snap.pour||[]).filter(x=>x&&x.id),pb=document.querySelector('#m .wv2>.ppbtn');
+  if(grid&&!VIEW)grid.insertAdjacentHTML('afterend',`<a class="ppbtn" href="#passport">${PPLOGO}<span><b>${PP.name?'Welcome back, '+esc(PP.name):'Your coffee passport'}</b><small>${PP.name?'Your coffee passport · ':''}${n?esc(rankOf(xpNow()).name)+' · '+n+(n===1?' coffee':' coffees')+' stamped so far':'Collect a stamp for every guest you try'}</small></span></a>`)
+  const P=(snap.pour||[]).filter(x=>x&&x.id),pb=VIEW?document.querySelector('#m .mgrid'):document.querySelector('#m .wv2>.ppbtn');
   if(P.length&&pb){const cols=[...new Set(P.flatMap(x=>window.flavourNotes(x.notes).map(window.flavourColor)))].slice(0,8);
-    pb.insertAdjacentHTML('afterend',`<a class="pourlink" href="menu.html?pour" style="--spec:linear-gradient(90deg,${window.flavourGrad(cols)})">${window.brewIcon('filter','plic')}<span><b>Pourover menu</b><small>${P.length===1?'One coffee':P.length+' coffees'} brewed by hand, one cup at a time</small></span><svg class="plgo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`)}}
+    pb.insertAdjacentHTML('afterend',`<a class="pourlink" href="menu.html?pour${VIEW?'&view':''}" style="--spec:linear-gradient(90deg,${window.flavourGrad(cols)})">${window.brewIcon('filter','plic')}<span><b>Pourover menu</b><small>${P.length===1?'One coffee':P.length+' coffees'} brewed by hand, one cup at a time</small></span><svg class="plgo" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>`)}}
 const voted=id=>{try{return localStorage.getItem('sloth-vote-'+id)}catch(_){return null}};
 const UNDO_MS=15*60*1000,undoInfo=id=>{try{const o=JSON.parse(localStorage.getItem('sloth-undo-'+id)||'null');return o&&Date.now()-o.at<UNDO_MS?o:null}catch(_){return null}};
 const commented=id=>{try{return localStorage.getItem('sloth-cmt-'+id)}catch(_){return null}};
