@@ -236,9 +236,40 @@ async function monthly() {
   else console.log('Report: email failed', r.status);
 }
 
+// ---------- Square shifts → "On shift" on the message board ----------
+// People clocked in on Square (open timecards), or on a published Square rota shift right now, show as on shift in HQ,
+// so Owners/Managers can push tasks to them. Matched to HQ by email (Square team member email = HQ sign-in email).
+async function shifts() {
+  const token = env.SQUARE_TOKEN;
+  if (!token) { console.log('Shifts: no Square token yet, skipped'); return; }
+  const sq = async (path, body, ver) => {
+    const r = await fetch((env.SQUARE_BASE || 'https://connect.squareup.com/v2/') + path, { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Square-Version': ver || '2025-01-23', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error('Square said: ' + ((j.errors && j.errors[0] && (j.errors[0].detail || j.errors[0].code)) || r.status));
+    return j;
+  };
+  const now = Date.now(), on = new Map(); // team member id -> until
+  try { for (const s of (await sq('labor/shifts/search', { query: { filter: { status: 'OPEN' } }, limit: 200 })).shifts || []) on.set(s.team_member_id, new Date(now + 40 * 60e3).toISOString()); }
+  catch (e) { console.log('Shifts: clocked-in check failed:', e.message); }
+  try {
+    const j = await sq('labor/scheduled-shifts/search', { query: { filter: { start: { start_at: new Date(now - 16 * 3600e3).toISOString(), end_at: new Date(now).toISOString() } } }, limit: 50 }, '2025-07-16');
+    for (const s of j.scheduled_shifts || []) { const d = s.published_shift_details; if (!d || d.is_deleted || !d.team_member_id) continue; if (new Date(d.start_at) <= now && new Date(d.end_at) > now) { const was = on.get(d.team_member_id); if (!was || was < d.end_at) on.set(d.team_member_id, d.end_at); } }
+  } catch (e) { console.log('Shifts: rota check failed:', e.message); }
+  const tm = (await sq('team-members/search', { query: { filter: { status: 'ACTIVE' } }, limit: 200 })).team_members || [];
+  const emailUntil = new Map(); tm.forEach(t => { if (on.has(t.id) && t.email_address) emailUntil.set(t.email_address.toLowerCase(), on.get(t.id)); });
+  const ur = await fetch(`${URL_}/auth/v1/admin/users?per_page=1000`, { headers: H });
+  if (!ur.ok) throw new Error('Could not list HQ users: ' + ur.status);
+  const users = (await ur.json()).users || [];
+  const hit = users.filter(u => emailUntil.has(String(u.email).toLowerCase()));
+  for (const u of hit) await rest(`profiles?id=eq.${u.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ on_shift_until: emailUntil.get(String(u.email).toLowerCase()), shift_src: 'square' }) });
+  await rest(`profiles?shift_src=eq.square${hit.length ? `&id=not.in.(${hit.map(u => u.id).join(',')})` : ''}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ on_shift_until: null, shift_src: null }) });
+  console.log(`Shifts: ${hit.length} on shift from Square (${on.size} on Square, ${emailUntil.size} with matching emails)`);
+}
+
 let failed = false;
 await loadAll();
 try { await square(); } catch (e) { failed = true; console.log('Square failed:', e.message); await saveDoc('sync', 'square', { state: 'on', at: new Date().toISOString(), msg: 'Last check failed: ' + e.message, unmatched: [] }).catch(() => {}); }
+try { await shifts(); } catch (e) { console.log('Shifts failed:', e.message); }
 try { await alerts(); } catch (e) { failed = true; console.log('Alerts failed:', e.message); }
 try { await monthly(); } catch (e) { failed = true; console.log('Report failed:', e.message); }
 if (failed) process.exit(1);

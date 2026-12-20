@@ -21,3 +21,5 @@ jobs:
           version: latest
       - name: Deploy pour-ready
         run: supabase functions deploy pour-ready --project-ref asngrqknqinbgwwewltw --use-api --yes
+      - name: Deploy board-push
+        run: supabase functions deploy board-push --project-ref asngrqknqinbgwwewltw --use-api --yes
