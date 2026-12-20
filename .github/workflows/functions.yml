@@ -20,4 +20,4 @@ jobs:
         with:
           version: latest
       - name: Deploy pour-ready
-        run: supabase functions deploy pour-ready --project-ref asngrqknqinbgwwewltw --use-api
+        run: supabase functions deploy pour-ready --project-ref asngrqknqinbgwwewltw --use-api --yes
