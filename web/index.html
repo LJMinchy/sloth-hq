@@ -749,6 +749,7 @@ label.ekours{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:w
 .tkt{margin:10px 0 2px;padding:10px 12px;border-radius:12px;background:#0f1626;color:#f0e3d5;border:1px solid #f0e3d51f}.tkt1{display:flex;align-items:center;gap:10px}.tkt1 output{font:800 26px var(--disp);font-variant-numeric:tabular-nums;min-width:70px}.tkt1 span{flex:1;font-weight:600;font-size:14.5px;line-height:1.3}.tkt1 .linkbtn{color:#f0e3d5a0;font-size:13px}
 .tkt2{font-size:13px;color:#f0e3d5a8;margin:4px 0 0 80px}.tktbar{height:4px;border-radius:4px;background:#f0e3d51a;margin-top:8px;overflow:hidden}.tktbar i{display:block;height:100%;background:#e9c98f;transition:width 1s linear}.tkt.done{border-color:#7fd39a88}.tkt.done .tktbar i{background:#7fd39a}
 @media(max-width:420px){.tkt2{margin-left:0}}
+#shview{position:fixed;inset:0;z-index:200;background:#0b1120;display:flex;flex-direction:column;color:#f0e3d5}#shview .blbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#1d2740}#shview .shimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:16px}#shview img{max-width:100%;max-height:100%;border-radius:14px;box-shadow:0 20px 50px -20px #000}#shview .shtip{text-align:center;font-size:13px;opacity:.7;margin:0 0 calc(14px + env(safe-area-inset-bottom))}#shview .shtip a{color:inherit}
 </style>
 </head>
 <body>
@@ -1720,9 +1721,9 @@ const HEAD={
  stock:()=>`<div class="bar"><h2>Guest coffee stock</h2><button class="btn ghost" data-act="price">Price calculator</button><button class="btn ghost" data-act="add" data-col="retail">Add retail bags</button><button class="btn" data-act="add" data-col="stock">Add stock</button></div>`,
  supplies:()=>`<div class="bar"><h2>Other supplies</h2>${viewBtn()}<button class="btn" data-act="add" data-col="supplies">Add an item</button></div>`,
  menu:()=>'',
- pourrecap:()=>`<div class="bar"><h2>Event recap</h2><button class="btn ghost" data-act="labels">Bean labels</button></div>`,
+ pourrecap:()=>`<div class="bar"><h2>Event recap</h2><div class="row" style="gap:8px"><button class="btn ghost" data-act="pshare" data-v="link">Share link</button><button class="btn ghost" data-act="pshare" data-v="menu">Menu card</button><button class="btn ghost" data-act="pshare" data-v="qr">QR card</button><button class="btn ghost" data-act="labels">Bean labels</button></div></div>`,
  ek43:()=>`<div class="bar"><h2>EK43 grind guide</h2></div>`,
- pour:()=>`<div class="bar"><h2>Pourover portal</h2>${POMODE?`<div class="seg poseg" role="group" aria-label="I’m">${[['brew','Brewing'],['sell','Selling']].map(([k,l])=>`<button type="button" data-po="mode" data-v="${k}" class="${POMODE===k?'on':''}" aria-pressed="${POMODE===k}">${l}</button>`).join('')}</div>`:''}</div>`,
+ pour:()=>`<div class="bar"><h2>Pourover portal</h2><button type="button" class="btn ghost sm" data-act="qr">QR &amp; share</button>${POMODE?`<div class="seg poseg" role="group" aria-label="I’m">${[['brew','Brewing'],['sell','Selling']].map(([k,l])=>`<button type="button" data-po="mode" data-v="${k}" class="${POMODE===k?'on':''}" aria-pressed="${POMODE===k}">${l}</button>`).join('')}</div>`:''}</div>`,
  merch:()=>`<div class="bar"><h2>Merch</h2>${viewBtn()}<button class="btn" data-act="add" data-col="merch">Add merch</button></div>`,
  gear:()=>`<div class="bar"><h2>Equipment</h2>${viewBtn()}<button class="btn" data-act="add" data-col="gear">Add equipment</button></div>`,
  cups:()=>`<div class="bar"><h2>HKliving cups &amp; mugs</h2>${viewBtn()}<button class="btn" data-act="add" data-col="cups">Add a colourway</button></div>`,
@@ -1836,6 +1837,7 @@ document.addEventListener('click',async e=>{
   else if(act==='stockrm'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return}if(await del('stock',id))toast('Removed');return}
   else if(act==='unit'){e.preventDefault();const s=find('stock',id);if(s)await put('stock',id,{...strip(s),unit:inG(s)?'kg':'g'});return}
   else if(act==='labels'){beanLabels();return}
+  else if(act==='pshare'){if($('#dlg').open)$('#dlg').close();pourShare(b.dataset.v);return}
   else if(act==='email')emailFor(id,b.dataset.c||'');
   else if(act==='glanceedit')glanceDlg();
   else if(act==='chk'){chkDlg(v);return}
@@ -2065,11 +2067,12 @@ function menuLink(){return siteBase()+'menu/'}
 function qrSvg(text,px){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),m=4,t=n+m*2;let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+m},${r+m}h1v1h-1z`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}" width="${px}" height="${px}" shape-rendering="crispEdges"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#1d2740"/></svg>`}
 function pourLink(){return siteBase()+'pour/'}
+function pourViewLink(){return siteBase()+'pourmenu/'}
 function qrDlg(){formCtx=null;const one=(u,name,file,what)=>`<div style="flex:1;min-width:220px"><h3 style="margin:0 0 6px">${name}</h3><div style="background:#fff;padding:8px;border-radius:12px;line-height:0;display:inline-block">${qrSvg(u,200)}</div>
     <p class="meta" style="margin:8px 0 2px">${what}</p><a href="${esc(u)}?from=hq" target="_blank" rel="noopener" style="word-break:break-all;font-weight:600">${esc(u)}</a>
-    <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn sm" data-act="qrprint" data-v="${file}">Print</button><a class="btn ghost sm" href="${'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(qrSvg(u,1200))}" download="sloth-${file}-qr.svg">Download</a></div></div>`;
-  $('#frm').innerHTML=`<h2>QR codes for customers</h2><p class="meta">Each one opens a customer page with the coffee passport. They never show HQ.</p>
-   <div style="display:flex;flex-wrap:wrap;gap:22px;margin:12px 0 14px">${one(menuLink(),'Guest coffee','guest','What’s on now, what’s coming up, and “Loved it / Not for me”.')}${one(pourLink(),'Pourover menu','pour','Every coffee marked “On the pourover menu” in Stock, with stamps and votes.')}</div>
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">${file==='view'?`<button type="button" class="btn sm" data-act="pshare" data-v="link">Share link</button><button type="button" class="btn ghost sm" data-act="pshare" data-v="menu">Menu card</button><button type="button" class="btn ghost sm" data-act="pshare" data-v="qr">QR card</button>`:`<button type="button" class="btn sm" data-act="qrprint" data-v="${file}">Print</button><a class="btn ghost sm" href="${'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(qrSvg(u,1200))}" download="sloth-${file}-qr.svg">Download</a>`}</div></div>`;
+  $('#frm').innerHTML=`<h2>QR codes and sharing</h2><p class="meta">Each one opens a customer page. They never show HQ.</p>
+   <div style="display:flex;flex-wrap:wrap;gap:22px;margin:12px 0 14px">${one(menuLink(),'Guest coffee','guest','What’s on now, what’s coming up, and “Loved it / Not for me”.')}${one(pourLink(),'Pourover menu','pour','Every coffee marked “On the pourover menu” in Stock, with stamps and votes.')}${one(pourViewLink(),'Share online','view','The pourover menu without stamps or votes, for Instagram. Menu card and QR card make ready-to-post images.')}</div>
    <p class="meta">The codes stay the same as long as this address does. Once your own domain is set up, put it below and print the new codes once.</p>
    <label><span>Address of this app</span><input name="q-url" value="${esc(S.settings.siteUrl||'')}" placeholder="${esc(siteBase())}"></label>
    <div class="acts"><button type="button" class="btn ghost" id="fcancel">Close</button><button type="button" class="btn" data-act="qrsave">Save address</button></div>`;if(!$('#dlg').open)$('#dlg').showModal()}
@@ -2382,6 +2385,55 @@ h1{font:800 25pt/1 'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-.03em;
 dl{display:grid;grid-template-columns:1fr 1fr;gap:3mm 4mm;margin:6mm 0 0;padding-top:4mm;border-top:.3mm solid #f0e3d533}dt{font-size:6.5pt;letter-spacing:.18em;text-transform:uppercase;color:#f0e3d58c;font-weight:600}dd{margin:.8mm 0 0;font-size:10pt;font-weight:500}
 .blft{margin-top:auto;display:flex;gap:4mm;align-items:center;padding-top:4mm;border-top:.3mm solid #f0e3d533}.blqr{background:#fff;border-radius:2mm;padding:1.2mm;line-height:0}.blqr svg{width:22mm;height:22mm}.blft p{margin:0;font-size:8pt;line-height:1.4;color:#f0e3d5c0}.blft b{color:#f0e3d5;font-size:9pt}.blp{display:inline-block;margin-top:1.5mm;font:800 13pt 'Bricolage Grotesque',Inter,sans-serif;color:#e9c98f}
 @media print{body{background:none}.bl{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}}`;
+/* Instagram share cards for the pourover menu (customer-screen style, no stamps) and its QR. Drawn on a canvas so they can be shared as images. */
+function pourShareData(){return pourList().map((x,k)=>{const i=shelfInfo('stock',x.id);return {n:k+1,out:!cupsLeft(x),coffee:tidy(i.coffee),roaster:i.roaster,origin:tidy(i.origin||''),process:tidy(i.process||''),altitude:i.altitude,notes:window.flavourNotes(i.notes||'').slice(0,3),price:Number(x.pourPrice)?money(x.pourPrice):''}})}
+const shImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+function shRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function shFit(c,t,font,size,max){let z=size;do{c.font=font.replace('#',z);if(c.measureText(t).width<=max)break;z-=2}while(z>14);return z}
+function shEll(c,t,max){if(c.measureText(t).width<=max)return t;while(t.length>1&&c.measureText(t+'…').width>max)t=t.slice(0,-1);return t.trimEnd()+'…'}
+function shQR(c,text,x,y,size){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),pad=Math.round(size*.07),m=(size-pad*2)/n;c.fillStyle='#fff';shRR(c,x,y,size,size,size*.08);c.fill();c.fillStyle='#121a2c';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))c.fillRect(Math.floor(x+pad+k*m),Math.floor(y+pad+r*m),Math.ceil(m),Math.ceil(m))}
+function shBg(c,W,H){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#212c48');g.addColorStop(1,'#10172a');c.fillStyle=g;c.fillRect(0,0,W,H);const r=c.createRadialGradient(W*.15,H*.05,0,W*.15,H*.05,W*.9);r.addColorStop(0,'rgba(233,201,143,.16)');r.addColorStop(1,'rgba(233,201,143,0)');c.fillStyle=r;c.fillRect(0,0,W,H)}
+async function shHead(c,W,y,center){const [lg,wm]=await Promise.all([shImg('logo.png'),shImg('wordmark-cream.png')]);const lh=104,lw=lg?lg.width*lh/lg.height:0,wh=78,ww=wm?wm.width*wh/wm.height:0,tot=lw+24+ww,x0=center?(W-tot)/2:80;
+  if(lg)c.drawImage(lg,x0,y,lw,lh);if(wm)c.drawImage(wm,x0+lw+24,y+(lh-wh)/2,ww,wh)}
+const shGrad=(c,x,w,notes)=>{const cols=(notes.length?notes:['x']).map(n=>notes.length?window.flavourColor(n):'#e9c98f'),g=c.createLinearGradient(x,0,x+w,0);cols.forEach((k,i)=>g.addColorStop(cols.length>1?i/(cols.length-1):0,k));if(cols.length===1)g.addColorStop(1,cols[0]);return g};
+async function shMenu(){const D=pourShareData(),W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  try{await Promise.all(['800 60px "Bricolage Grotesque"','600 30px Inter','500 30px Inter','400 26px Inter'].map(f=>document.fonts.load(f)))}catch(_){}
+  shBg(c,W,H);await shHead(c,W,96,false);
+  c.fillStyle='rgba(240,227,213,.6)';c.font='500 30px Inter';c.textAlign='right';c.fillText(new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}),W-80,160);c.textAlign='left';
+  c.fillStyle='#e9c98f';c.font='600 28px Inter';c.letterSpacing='6px';c.fillText('TODAY AT THE BAR',80,330);c.letterSpacing='0px';
+  c.fillStyle='#f0e3d5';c.font='800 104px "Bricolage Grotesque"';c.fillText('Pourover menu',74,440);
+  const bot=1520,n=Math.max(1,D.length),gap=22,ch=Math.min(260,(bot-500-(n-1)*gap)/n),top=500+Math.max(0,(bot-500-(n*ch+(n-1)*gap))/3);
+  D.forEach((d,i)=>{const y=top+i*(ch+gap),x=60,w=W-120;c.save();c.globalAlpha=d.out?.45:1;
+    shRR(c,x,y,w,ch,30);c.fillStyle='rgba(240,227,213,.06)';c.fill();c.strokeStyle='rgba(240,227,213,.16)';c.lineWidth=2;c.stroke();
+    c.save();shRR(c,x,y,w,ch,30);c.clip();c.fillStyle=shGrad(c,x,w,d.notes);c.fillRect(x,y,w,7);c.restore();
+    const ns=Math.round(Math.min(118,ch*.5));c.font=`800 ${ns}px "Bricolage Grotesque"`;c.strokeStyle='#e9c98f';c.lineWidth=2.5;c.textBaseline='middle';c.strokeText(String(d.n).padStart(2,'0'),x+36,y+ch/2+4);c.textBaseline='alphabetic';
+    const tx=x+36+Math.max(150,ns*1.35),tw=x+w-36-tx,big=ch>=200;let ty=y+(big?78:62);
+    c.fillStyle='#f0e3d5';const fz=shFit(c,d.coffee,'800 #px "Bricolage Grotesque"',big?54:44,tw);c.font=`800 ${fz}px "Bricolage Grotesque"`;c.fillText(shEll(c,d.coffee,tw),tx,ty);
+    ty+=big?48:40;c.font='600 30px Inter';const rs=d.roaster||'';c.fillStyle='rgba(240,227,213,.75)';const rsT=shEll(c,rs,tw-160);c.fillText(rsT,tx,ty);if(d.price){c.fillStyle='#e9c98f';c.fillText((rs?' · ':'')+d.price,tx+c.measureText(rsT).width,ty)}
+    if(d.notes.length&&ch>=150){ty+=big?50:42;let nx=tx;c.font='500 30px Inter';d.notes.forEach(nm=>{const lab=nm.charAt(0).toUpperCase()+nm.slice(1),wd=c.measureText(lab).width+44;if(nx+wd>tx+tw)return;c.fillStyle=window.flavourColor(nm);c.beginPath();c.arc(nx+9,ty-10,9,0,7);c.fill();c.fillStyle='#f0e3d5';c.fillText(lab,nx+26,ty);nx+=wd+16})}
+    const fx=[d.origin,d.altitude?window.mASL(d.altitude):'',d.process].filter(Boolean).join('  ·  ');if(fx&&big){ty+=44;c.font='400 26px Inter';c.fillStyle='rgba(240,227,213,.55)';c.fillText(shEll(c,fx,tw),tx,ty)}
+    if(d.out){c.font='600 24px Inter';const t='SOLD OUT',tw2=c.measureText(t).width+36;c.strokeStyle='rgba(240,227,213,.6)';c.lineWidth=2;shRR(c,x+w-36-tw2,y+26,tw2,46,23);c.stroke();c.fillStyle='#f0e3d5';c.fillText(t,x+w-36-tw2+18,y+58)}
+    c.restore()});
+  const qy=1580,qs=260;shQR(c,pourViewLink(),80,qy,qs);
+  c.fillStyle='#e9c98f';c.font='600 26px Inter';c.letterSpacing='5px';c.fillText('SCAN FOR TASTING NOTES',380,qy+64);c.letterSpacing='0px';
+  c.fillStyle='#f0e3d5';c.font='800 56px "Bricolage Grotesque"';c.fillText('Order by number',380,qy+140);c.fillText('at the bar',380,qy+204);
+  return cv}
+async function shQRCard(){const D=pourShareData(),W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  try{await Promise.all(['800 60px "Bricolage Grotesque"','600 30px Inter'].map(f=>document.fonts.load(f)))}catch(_){}
+  shBg(c,W,H);await shHead(c,W,80,true);c.textAlign='center';
+  c.fillStyle='#e9c98f';c.font='600 28px Inter';c.letterSpacing='6px';c.fillText('POUROVER MENU',W/2,290);c.letterSpacing='0px';
+  c.fillStyle='#f0e3d5';c.font='800 84px "Bricolage Grotesque"';c.fillText('Scan to see',W/2,390);c.fillText('every coffee',W/2,476);
+  const qs=520,qx=(W-qs)/2,qy=540;c.save();c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=60;c.shadowOffsetY=20;shRR(c,qx,qy,qs,qs,40);c.fillStyle='#fff';c.fill();c.restore();shQR(c,pourViewLink(),qx,qy,qs);
+  const g=shGrad(c,qx,qs,[...new Set(D.flatMap(d=>d.notes))].slice(0,6));c.fillStyle=g;shRR(c,qx+60,qy+qs+34,qs-120,8,4);c.fill();
+  c.font='600 32px Inter';c.fillStyle='rgba(240,227,213,.8)';const names=D.filter(d=>!d.out).map(d=>d.coffee);let line='',ly=qy+qs+110;const lines=[];names.forEach(nm=>{const t=line?line+'  ·  '+nm:nm;if(c.measureText(t).width>W-160&&line){lines.push(line);line=nm}else line=t});if(line)lines.push(line);
+  lines.slice(0,2).forEach((l,i)=>c.fillText(l,W/2,ly+i*46));c.font='500 28px Inter';c.fillStyle='rgba(240,227,213,.55)';c.fillText('Order by number at the bar',W/2,H-60);c.textAlign='left';return cv}
+async function pourShare(kind){if(!pourList().length){toast('Nothing on the pourover menu yet');return}
+  if(kind==='link'){const u=pourViewLink();try{if(navigator.share){await navigator.share({title:'Pourover menu · Sloth Coffee Co',url:u});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(u);toast('Link copied: '+u)}catch(_){toast(u)}return}toast('Making the card…');
+  const cv=kind==='qr'?await shQRCard():await shMenu(),blob=await new Promise(r=>cv.toBlob(r,'image/png')),name=kind==='qr'?'sloth-pourover-qr.png':'sloth-pourover-menu.png',file=new File([blob],name,{type:'image/png'}),url=URL.createObjectURL(blob);
+  const o=document.createElement('div');o.id='shview';o.innerHTML=`<div class="blbar"><button type="button" class="btn ghost" data-sh="x">Close</button><b>${kind==='qr'?'QR card':'Menu card'}</b><button type="button" class="btn" data-sh="s">Share</button></div><div class="shimg"><img alt="${kind==='qr'?'Pourover menu QR card':'Pourover menu card'}" src="${url}"></div><p class="shtip">Share sends it straight to Instagram, Messages and more. Or <a href="${url}" download="${name}">save the image</a>. The QR opens the read-only menu: ${esc(pourViewLink().replace(/^https?:\/\//,''))}</p>`;
+  document.body.appendChild(o);document.body.style.overflow='hidden';const close=()=>{o.remove();URL.revokeObjectURL(url);document.body.style.overflow=''};
+  o.addEventListener('click',async e=>{const b=e.target.closest('[data-sh]');if(!b)return;if(b.dataset.sh==='x'){close();return}
+    try{if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'Pourover menu'});else{const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove()}}catch(_){}})}
 function beanLabels(){const L=pourList();if(!L.length){toast('Nothing on the pourover menu yet');return}
   const doc=`<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bean labels</title><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>${BLCSS}</style>${L.map((x,k)=>beanLabelHTML(x,k+1)).join('')}`;
   const o=document.createElement('div');o.id='blview';o.innerHTML='<div class="blbar"><button type="button" class="btn ghost" data-bl="x">Close</button><b>Bean labels</b><button type="button" class="btn" data-bl="p">Print</button></div><iframe title="Bean labels"></iframe>';
