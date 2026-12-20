@@ -426,3 +426,5 @@ begin
 end $$;
 revoke all on function public.taste_guest(text, text[], int, text) from public;
 grant execute on function public.taste_guest(text, text[], int, text) to anon, authenticated;
+-- Sloth HQ: lets tills sign up for "pourover ready" push notifications. Safe to run more than once.
+alter table public.push_subs add column if not exists pour boolean not null default false;
