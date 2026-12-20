@@ -78,7 +78,7 @@ window.pourHTML=function(d){
       <p class="wroast">${esc(g.roaster)}${g.place?`<span> · ${esc(g.place)}</span>`:''}</p>${g.out?'<span class="ptag out">Sold out for today</span>':g.few?`<span class="ptag">Last ${g.few===1?'cup':g.few+' cups'}</span>`:''}
       ${nl.length?`<ul class="wnotes">${nl.map(x=>`<li style="--c:${window.flavourColor(x)}"><i></i>${esc(x)}</li>`).join('')}</ul><div class="wspec" aria-hidden="true"></div>`:''}
       ${facts.length?`<p class="pfacts">${facts.map(esc).join('<span aria-hidden="true"> · </span>')}</p>`:''}
-      <details class="pfold"${g.open?' open':''}><summary>${g.stamped?`<span class="pgot">${g.vote==='up'?'♥ Loved it · ':''}In your coffee passport</span>`:'Tried it? Stamp your passport'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <details class="pfold"${g.open?' open':''}><summary>${d.view?'Where it’s grown':g.stamped?`<span class="pgot">${g.vote==='up'?'♥ Loved it · ':''}In your coffee passport</span>`:'Tried it? Stamp your passport'}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
        <div class="pin">${window.COFFEE_MAP&&co?`<div class="wmap pmap">${mapSvg(co)}<span class="wco">${esc(co)}</span></div>`:''}${g.rate||''}</div></details></div></li>`};
   const fact=window.slothFact?`<p class="wfact"><span class="weye">Sloth fact of the day</span>${esc(window.slothFact())}</p>`:'';
   return `<div class="wv2 pv">${top}${head}${mood}${I.length?`<ol class="plist">${I.map(card).join('')}</ol>`:'<p class="pempty">The pourover menu is being brewed. Ask us at the counter what’s on.</p>'}

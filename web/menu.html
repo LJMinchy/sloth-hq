@@ -30,12 +30,14 @@ const sb=window.supabase.createClient(window.SLOTH_CONFIG.url,window.SLOTH_CONFI
 let snap=null;
 /* Pourover menu mode: the pour/ QR opens menu.html?pour. Remembered for this tab while the passport is open, so a reload of the passport still comes back here. */
 const POUR=(()=>{const q=/[?&]pour\b/.test(location.search);try{if(q)sessionStorage.setItem('sloth-pour','1');else if(/[?&]p=/.test(location.search)||location.hash==='#passport')return sessionStorage.getItem('sloth-pour')==='1';else sessionStorage.removeItem('sloth-pour')}catch(_){}return q})();
+/* Share link (Instagram): menu.html?pour&view shows the pourover menu read-only, with no stamps, votes or passport. */
+const VIEW=POUR&&/[?&]view\b/.test(location.search);if(VIEW&&location.hash==='#passport')history.replaceState(null,'',location.pathname+location.search);
 const withPour=d=>{if(d&&Array.isArray(d.pour)){const ids=new Set((d.guests||[]).map(g=>g.id));d.guests=(d.guests||[]).concat(d.pour.filter(p=>p&&p.id&&!ids.has(p.id)).map(p=>({...p,brew:'filter',pour:1})))}return d};
 const isPour=id=>!!(((snap&&snap.guests)||[]).find(g=>g.id===id)||{}).pour;
 const FROMHQ=(()=>{try{if(/[?&]from=hq\b/.test(location.search))sessionStorage.setItem('sloth-fromhq','1');return sessionStorage.getItem('sloth-fromhq')==='1'}catch(_){return /[?&]from=hq\b/.test(location.search)}})();
 const APPMODE=/[?&]app=1\b/.test(location.search)||(!FROMHQ&&(navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)));
 if(APPMODE){document.documentElement.classList.add('ppapp');document.title='Sloth Passport';document.addEventListener('visibilitychange',()=>{if(!document.hidden)ppPull()})}
-function render(){if(APPMODE&&location.hash!=='#passport'&&!/^#p=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search+'#passport');{const a=document.activeElement;if(a&&a.matches&&a.matches('.cmt textarea')&&a.value.trim()){clearTimeout(render.t);render.t=setTimeout(render,30000);return}}if(location.hash==='#passport'){passportView();return}if(!APPMODE&&/[?&]p=/.test(location.search))history.replaceState(null,'',location.pathname+(POUR?'?pour':'')+location.hash);if(!snap)return;if(POUR&&!APPMODE){pourView();return}const t=today(),G=snap.guests||[],brews=snap.filter?['espresso','filter']:['espresso'],lab=b=>b==='filter'?'Filter':'Espresso';
+function render(){if(APPMODE&&location.hash!=='#passport'&&!/^#p=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search+'#passport');{const a=document.activeElement;if(a&&a.matches&&a.matches('.cmt textarea')&&a.value.trim()){clearTimeout(render.t);render.t=setTimeout(render,30000);return}}if(location.hash==='#passport'&&!VIEW){passportView();return}if(!APPMODE&&/[?&]p=/.test(location.search))history.replaceState(null,'',location.pathname+(POUR?'?pour':'')+location.hash);if(!snap)return;if(POUR&&!APPMODE){pourView();return}const t=today(),G=snap.guests||[],brews=snap.filter?['espresso','filter']:['espresso'],lab=b=>b==='filter'?'Filter':'Espresso';
   const now=brews.map(b=>G.filter(g=>g.brew===b&&g.start<=t&&g.end>=t).sort((a,c)=>c.start.localeCompare(a.start))[0]).filter(Boolean);
   const next=G.filter(g=>g.start>t).sort((a,c)=>a.start.localeCompare(c.start)).slice(0,3);
   document.getElementById('m').innerHTML=menuHTML({cafe:snap.cafe,house:snap.house,
@@ -523,9 +525,9 @@ document.addEventListener('click',e=>{if(e.target.closest('#ppplay'))openSprint(
 
 /* ---------- Pourover menu ---------- */
 let PFAM='';const POPEN=new Set();
-function pourView(){const items=((snap&&snap.guests)||[]).filter(g=>g.pour).map(g=>{const st=PP.stamps[g.id];return {...g,stamped:!!st,vote:st&&st.vote||voted(g.id)||'',open:POPEN.has(g.id),rate:rateBox(g)}});
+function pourView(){const items=((snap&&snap.guests)||[]).filter(g=>g.pour).map(g=>{const st=PP.stamps[g.id];return VIEW?{...g,stamped:false,vote:'',open:POPEN.has(g.id),rate:''}:{...g,stamped:!!st,vote:st&&st.vote||voted(g.id)||'',open:POPEN.has(g.id),rate:rateBox(g)}});
   document.title='Pourover menu · '+((snap&&snap.cafe)||'Sloth Coffee Co');
-  const sy=scrollY,first=!document.querySelector('#m .pv');document.getElementById('m').innerHTML=pourHTML({cafe:snap.cafe,items,fam:PFAM});if(!first)scrollTo(0,sy);
+  const sy=scrollY,first=!document.querySelector('#m .pv');document.getElementById('m').innerHTML=pourHTML({cafe:snap.cafe,items,fam:PFAM,view:VIEW});if(!first)scrollTo(0,sy);if(VIEW)return;
   const n=Object.keys(PP.stamps).length,list=document.querySelector('#m .plist')||document.querySelector('#m .pempty');
   if(list)list.insertAdjacentHTML('afterend',`<a class="ppbtn" href="#passport">${PPLOGO}<span><b>${PP.name?'Welcome back, '+esc(PP.name):'Your coffee passport'}</b><small>${n?esc(rankOf(xpNow()).name)+' · '+n+(n===1?' coffee':' coffees')+' stamped so far':'Collect a stamp for every coffee you try'}</small></span></a>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('.pmood [data-pf]');if(!b)return;PFAM=b.dataset.pf;render();const l=document.querySelector('#m .pcard:not(.dim)');if(PFAM&&l&&l.getBoundingClientRect().top>innerHeight*.7)l.scrollIntoView({behavior:calm()?'auto':'smooth',block:'center'})});
